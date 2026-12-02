@@ -1,0 +1,23 @@
+{
+  "attempt_id": "env0-task2-repeat01",
+  "task_id": 2,
+  "repetition": 1,
+  "success": true,
+  "rounds": 5,
+  "valid_actions": 5,
+  "executed_actions": 5,
+  "completed_transitions": 5,
+  "no_action_rounds": 0,
+  "termination_reason": "task_success",
+  "failure_counts": {},
+  "gt_steps": 5,
+  "api": {
+    "requests": 25,
+    "responses": 25,
+    "errors": 0,
+    "prompt_tokens": 29427,
+    "completion_tokens": 6528,
+    "usage_missing_responses": 0,
+    "billing_cost": null
+  }
+}

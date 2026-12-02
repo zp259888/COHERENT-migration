@@ -1,11 +1,16 @@
 
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from planner_protocol import parse_action, run_robot_turn
+
 import copy
 import openai
 
 import json
 from openai import OpenAIError, OpenAI
 import backoff
-from model_client import create_client, request_params
+from model_client import create_client, request_params, traced_completion
 
 
 class LLM:
@@ -30,7 +35,7 @@ class LLM:
 				self.sampling_params = {
 					"max_tokens": args.max_tokens,
                     "temperature": args.t,
-                    # "top_p": 1.0,
+                    "top_p": args.top_p,
                     "n": args.n
 				}
 
@@ -44,14 +49,8 @@ class LLM:
 					try:
 						if self.chat:
 							prompt = [{"role":"system", "content":"You are a helper assistant."}] + prompt
-							response = client.chat.completions.create(
-                                model=lm_id, messages=prompt, **request_params(source, sampling_params)
-                            )
-							if self.debug:
-								with open(f"{self.args.log_dir}/chat_raw.json", 'a') as f:
-									f.write(response.model_dump_json(indent=4))
-									f.write('\n')
-							generated_samples = [response.choices[i].message.content for i in
+							response = traced_completion(self, client, prompt, sampling_params)
+							generated_samples = [(response.choices[i].message.content or "") for i in
                                                     range(sampling_params['n'])]
 							if 'gpt-4-0125-preview' in self.lm_id:
 								usage = response.usage.prompt_tokens * 0.01 / 1000 + response.usage.completion_tokens * 0.03 / 1000
@@ -62,7 +61,7 @@ class LLM:
 						else:
 							raise ValueError(f"{lm_id} not available!")
 					except OpenAIError as e:
-						print(e)
+						print(type(e).__name__)
 						raise e
 
 				else:
@@ -74,33 +73,8 @@ class LLM:
 		self.generator = lm_engine(self.source, self.lm_id, self.device)
 
 	def parse_answer(self, available_actions, text):
-		# A standalone option refers to the current request's candidate list.
-		option_text = text.strip().upper()
-		if len(option_text) == 1 and 'A' <= option_text <= 'Z':
-			index = ord(option_text) - ord('A')
-			if index < len(available_actions):
-				return available_actions[index]
-			return None
+		return parse_action(available_actions, text)["action"]
 
-		text = text.replace("_", " ")
-		text = text.replace("takeoff from", "takeoff_from")
-		text = text.replace("land on", "land_on")
-
-		for i in range(len(available_actions)):
-			action = available_actions[i]
-			if action in text:
-				return action
-		self.write_log_to_file('\nThe first action parsing failed!!!')
-
-		for i in range(len(available_actions)):
-			action = available_actions[i]
-			option = chr(ord('A') + i)
-			if f"option {option}" in text or f"{option}." in text.split(' ') or f"{option}," in text.split(' ') or f"Option {option}" in text or f"({option})" in text:
-				return action
-		self.write_log_to_file('\nThe second action parsing failed!!!')
-
-		print("WARNING! No available action parsed!!! Output plan NONE!\n")
-		return None
 
 	def get_available_plans(self, agent_node, next_rooms, all_landable_surfaces, landable_surfaces, on_surfaces,
 						 grabbed_objects, reached_objects, unreached_objecs, on_same_surface_objects
@@ -202,100 +176,15 @@ class LLM:
 		return plans, len(available_plans), available_plans
 
 
-	def run(self, agent_node, chat_agent_info,current_room, next_rooms, all_landable_surfaces,landable_surfaces, on_surfaces, grabbed_objects, reached_objects,unreached_objecs, on_same_surface_objects):
-		info = {"num_available_actions": None,
-			"prompts": None,
-			"outputs": None,
-			"plan": None,
-			"action_list": None,
-			"cost":self.total_cost,
-			f"<{agent_node['class_name']}>({agent_node['id']}) total_cost": self.total_cost}
+	def run(self, agent_node, chat_agent_info, current_room, next_rooms, all_landable_surfaces, landable_surfaces, on_surfaces, grabbed_objects, reached_objects, unreached_objecs, on_same_surface_objects):
+		plans, _, actions = self.get_available_plans(agent_node, next_rooms, all_landable_surfaces, landable_surfaces, on_surfaces, grabbed_objects, reached_objects, unreached_objecs, on_same_surface_objects)
+		return run_robot_turn(self, agent_node, chat_agent_info, plans, actions)
 
-		prompt_path = chat_agent_info['prompt_path']
-		with open(prompt_path, 'r') as f:
-			agent_prompt = f.read()
-
-		available_plans, num, available_plans_list = self.get_available_plans(agent_node, next_rooms, all_landable_surfaces,landable_surfaces, on_surfaces, grabbed_objects, reached_objects,unreached_objecs, on_same_surface_objects,
-																		 )
-
-		agent_prompt = agent_prompt.replace('#OBSERVATION#', chat_agent_info['observation'])
-		agent_prompt = agent_prompt.replace('#ACTIONLIST#', available_plans)
-		agent_prompt = agent_prompt.replace('#INSTRUCTION#', chat_agent_info['instruction'])
-
-		if self.debug:
-			print(f"cot_prompt:\n{agent_prompt}")
-		chat_prompt = [{"role": "user", "content": agent_prompt}]
-		outputs, usage = self.generator(chat_prompt, self.sampling_params)
-		output = outputs[0]
-
-		self.write_log_to_file(output+'\n111111111')
-		self.total_cost += usage
-		info['cot_outputs'] = outputs
-
-		if self.debug:
-			print(f"cot_output:\n{output}")
-			print(f"total cost: {self.total_cost}")
-		sentences = output.split(".")
-		first_sentence = sentences[0].upper()
-
-		if first_sentence == "YES I CAN":
-			chat_prompt = [{"role": "user", "content": agent_prompt},
-							{"role": "assistant", "content": output},
-							{"role": "user", "content": "Answer with only one best next action in the list of available actions. So the answer is"}]
-
-			outputs, usage = self.generator(chat_prompt, self.sampling_params)
-			output = outputs[0]
-			self.total_cost += usage
-			self.write_log_to_file(output+'\n2222222222222')
-			sentences = output.split(".")
-			first_sentence = sentences[0].upper()
-			if first_sentence != "SORRY I CANNOT":
-
-				if self.debug:
-					print(f"cot_output:\n{output}")
-					print(f"total cost: {self.total_cost}")
-
-				plan = self.parse_answer(available_plans_list, output)
-				if plan is None:
-					plan_str = 'no plan'
-				else:
-					plan_str = plan
-				print(plan)
-				if self.debug:
-					print(f"plan: {plan}\n")
-				info.update({"num_available_actions": num,
-						"prompts": chat_prompt,
-						# "outputs": outputs,
-						"plan": plan,
-						"action_list": available_plans_list,
-						f"<{agent_node['class_name']}>({agent_node['id']}) total_cost": self.total_cost})
-				message = f" The action I finally decided to perform is {plan_str}. "
-
-				prompt_path = self.args.judge_prompt_path
-				with open(prompt_path, 'r') as f:
-					prompt = f.read()
-				prompt = prompt.replace('#INSTRUCTION#', chat_agent_info['instruction'])
-				prompt = prompt.replace('#PLAN#', plan_str)
-				prompt = prompt.replace('#AGENT#', f"<{agent_node['class_name']}>")
-				prompt = [{"role": "user", "content": prompt}]
-				outputs, usage = self.generator(prompt, self.sampling_params)
-				output = outputs[0]
-				self.total_cost += usage
-				message += output
-				self.write_log_to_file(output+'\n333333333333333333')
-				info.update({"outputs": message})
-
-
-		if first_sentence == "SORRY I CANNOT":
-			output = output[16].lower() + output[17:]
-			message = f"Sorry, the current actions I can perform cannot complete this instrcution. Possible reasons would be {output} My current actionlist is: {available_plans}"
-			self.write_log_to_file(message+'\n4444444444444')
-		info['cost'] = self.total_cost
-		self.write_log_to_file(f"total cost: {self.total_cost}")
-		info.update({"outputs": message})
-		return message, info
 
 	def write_log_to_file(self,log_message, file_name=None):
 		file_name = self.record_dir
-		with open(file_name, 'a') as file:
+		recorder = getattr(self.args, 'recorder', None)
+		if recorder:
+			log_message = recorder.clean(log_message)
+		with open(file_name, 'a', encoding='utf-8') as file:
 			file.write(log_message + '\n')

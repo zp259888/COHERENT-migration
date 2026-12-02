@@ -1,0 +1,57 @@
+"""Shared API configuration for the planner and robot agents."""
+
+import warnings
+import time
+
+from openai import OpenAI, DefaultHttpxClient
+
+
+def create_client(args):
+    if not args.api_key:
+        variable = 'DEEPSEEK_API_KEY' if args.source == 'deepseek' else 'OPENAI_API_KEY'
+        raise ValueError(f'Missing API key: set {variable} before running a task')
+    options = dict(api_key=args.api_key, base_url=args.base_url,
+                   timeout=60.0, max_retries=0)
+    if args.source == 'openai' and args.organization:
+        options['organization'] = args.organization
+    if args.source == 'deepseek':
+        # Ignore shell proxy settings for both planner and robot API calls.
+        options['http_client'] = DefaultHttpxClient(trust_env=False)
+        warnings.warn('DeepSeek cost is not calculated; legacy cost=0 does not mean free.',
+                      stacklevel=2)
+    return OpenAI(**options)
+
+
+def request_params(source, sampling_params):
+    params = dict(sampling_params)
+    if source == 'deepseek':
+        # Existing callers consume one text answer, not reasoning history.
+        params.pop('n', None)
+        params['extra_body'] = {'thinking': {'type': 'disabled'}}
+    return params
+
+
+def traced_completion(owner, client, messages, sampling_params):
+    """Record every HTTP attempt, including backoff retries, without headers/keys."""
+    recorder = getattr(owner.args, 'recorder', None)
+    params = request_params(owner.source, sampling_params)
+    stage = getattr(owner, 'request_stage', 'unspecified')
+    started = time.perf_counter()
+    if recorder:
+        recorder.event('api_request', stage=stage, model=owner.lm_id,
+                       messages=messages, parameters=params)
+    try:
+        response = client.chat.completions.create(model=owner.lm_id, messages=messages, **params)
+    except Exception as exc:
+        if recorder:
+            recorder.event('api_error', stage=stage, exception_type=type(exc).__name__,
+                           error=str(exc), status_code=getattr(exc, 'status_code', None),
+                           duration_seconds=time.perf_counter() - started)
+        raise
+    if recorder:
+        usage = response.usage.model_dump() if response.usage is not None else None
+        recorder.event('api_response', stage=stage, response_id=response.id, model=response.model,
+                       usage=usage, finish_reasons=[c.finish_reason for c in response.choices],
+                       outputs=[c.message.content for c in response.choices],
+                       duration_seconds=time.perf_counter() - started)
+    return response

@@ -1,0 +1,23 @@
+{
+  "attempt_id": "env0-task9-repeat03",
+  "task_id": 9,
+  "repetition": 3,
+  "success": true,
+  "rounds": 9,
+  "valid_actions": 9,
+  "executed_actions": 9,
+  "completed_transitions": 9,
+  "no_action_rounds": 0,
+  "termination_reason": "task_success",
+  "failure_counts": {},
+  "gt_steps": 9,
+  "api": {
+    "requests": 45,
+    "responses": 45,
+    "errors": 0,
+    "prompt_tokens": 54356,
+    "completion_tokens": 15180,
+    "usage_missing_responses": 0,
+    "billing_cost": null
+  }
+}

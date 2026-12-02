@@ -1,0 +1,2 @@
+attempt_id,task_id,repetition,success,rounds,valid_actions,executed_actions,completed_transitions,termination_reason
+env0-task2-repeat01,2,1,True,6,5,5,5,task_success

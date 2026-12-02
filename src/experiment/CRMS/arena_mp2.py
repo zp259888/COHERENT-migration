@@ -1,3 +1,8 @@
+
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from planner_protocol import parse_action, run_robot_turn
 import random
 import copy
 import json
@@ -372,29 +377,5 @@ class ArenaMP(object):
 
 
     def parse_answer(self, available_actions, text):
+        return parse_action(available_actions, text)["action"]
 
-        text = text.replace("_", " ")
-        text = text.replace("takeoff from", "takeoff_from")
-        text = text.replace("land on", "land_on")
-
-        for i in range(len(available_actions)):
-            action = available_actions[i]
-            if action in text:
-                return action
-        self.write_log_to_file('\nFirst action parsing failed!!!')
-        print('\nAction parsing failed!!')
-        print('!!!')
-
-
-        for i in range(len(available_actions)):
-            action = available_actions[i]
-            option = chr(ord('A') + i)
-
-            if f"option {option}" in text or f"{option}." in text.split(' ') or f"{option}," in text.split(' ') or f"Option {option}" in text or f"({option})" in text:
-                return action
-
-        print("WARNING! No available action parsed!!! Output plan NONE!\n")
-
-        self.write_log_to_file('\nSecond action parsing failed!!!')
-
-        return None

@@ -1,3 +1,7 @@
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from planner_protocol import parse_oracle
 import copy
 import json
 from openai import OpenAIError,OpenAI
@@ -169,6 +173,7 @@ class ArenaMP(object):
             file.write(log_message + '\n')  
 
     def step(self):
+        id = [None]
         if self.env.steps == 0:
             pass
 
@@ -220,15 +225,12 @@ class ArenaMP(object):
             print('\n')
             print(f"message_oracle_outputs:\n{message}")
         try:
-            start_class_name = message.find('<') + 1  
-            end_class_name = message.find('>')        
-            start_id = message.find('(') + 1          
-            end_id = message.find(')')                
-
-            # extract class_name and real_id
-            class_name = message[start_class_name:end_class_name]
-            real_id = int(message[start_id:end_id])
-            id  = [key for key, value in id_name_dict.items() if value[1] == real_id]
+            parsed = parse_oracle(message, id_name_dict, self.env.graph)
+            if parsed['status'] != 'accepted':
+                raise ValueError(parsed['reason'])
+            class_name = parsed['class_name']
+            real_id = parsed['agent_id']
+            id = [parsed['agent_index']]
             agent_obs = self.agent_obs2text(obs, id[0])
 
             if class_name == 'quadrotor':
@@ -242,7 +244,8 @@ class ArenaMP(object):
                             "id": real_id, 
                             "observation": agent_obs, 
                             "instruction": message, 
-                            "prompt_path": prompt_path
+                            "prompt_path": prompt_path,
+                            "state_graph": obs[id[0]]
                             }
 
             agent_action, agent_message, agent_info = self.get_actions(obs,  chat_agent_info)

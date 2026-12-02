@@ -1,0 +1,80 @@
+{
+  "attempts": 1,
+  "successes": 1,
+  "success_rate": 1.0,
+  "rounds": 6,
+  "executed_actions": 5,
+  "mean_rounds_all_attempts": 6.0,
+  "mean_actions_successful_attempts": 5.0,
+  "failure_counts": {
+    "model_output_invalid": 1
+  },
+  "results": [
+    {
+      "attempt_id": "env0-task2-repeat01",
+      "task_id": 2,
+      "repetition": 1,
+      "success": true,
+      "rounds": 6,
+      "valid_actions": 5,
+      "executed_actions": 5,
+      "completed_transitions": 5,
+      "no_action_rounds": 1,
+      "termination_reason": "task_success",
+      "failure_counts": {
+        "model_output_invalid": 1
+      },
+      "gt_steps": 5,
+      "api": {
+        "requests": 28,
+        "responses": 28,
+        "errors": 0,
+        "prompt_tokens": 33351,
+        "completion_tokens": 6645,
+        "usage_missing_responses": 0,
+        "billing_cost": null
+      }
+    }
+  ],
+  "by_task": {
+    "2": {
+      "attempts": 1,
+      "successes": 1,
+      "success_rate": 1.0,
+      "rounds": 6,
+      "executed_actions": 5,
+      "mean_rounds_all_attempts": 6.0,
+      "mean_actions_successful_attempts": 5.0,
+      "failure_counts": {
+        "model_output_invalid": 1
+      },
+      "results": [
+        {
+          "attempt_id": "env0-task2-repeat01",
+          "task_id": 2,
+          "repetition": 1,
+          "success": true,
+          "rounds": 6,
+          "valid_actions": 5,
+          "executed_actions": 5,
+          "completed_transitions": 5,
+          "no_action_rounds": 1,
+          "termination_reason": "task_success",
+          "failure_counts": {
+            "model_output_invalid": 1
+          },
+          "gt_steps": 5,
+          "api": {
+            "requests": 28,
+            "responses": 28,
+            "errors": 0,
+            "prompt_tokens": 33351,
+            "completion_tokens": 6645,
+            "usage_missing_responses": 0,
+            "billing_cost": null
+          }
+        }
+      ]
+    }
+  }
+}

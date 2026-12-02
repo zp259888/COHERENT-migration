@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "run_id": "20261201T071920Z-61daa79b",
+  "created_at": "2026-12-01T07:19:20.423169+00:00",
+  "method": "PEFA",
+  "backend": "symbolic_graph",
+  "physical_execution_observed": false,
+  "config_name": "glm53_existing_simple_v1",
+  "source": "openai",
+  "model_id": "glm-5.3-flash",
+  "base_url": "https://open.bigmodel.cn/api/paas/v4/",
+  "generation": {
+    "temperature": 0,
+    "top_p": 1.0,
+    "max_tokens": 2048,
+    "n": 1
+  },
+  "repeat": 1,
+  "env": "env0",
+  "tasks": [
+    2
+  ],
+  "environment_sha256": "743e579aed00d731f840086d83f46fdaf0e9d765baea177440667e40f63c8ce0",
+  "prompts": {
+    "oracle": {
+      "original_path": "/home/ps/fhb/Coherent/Code/src/experiment/PEFA/prompt/oracle_prompt_qwen_simple.txt",
+      "sha256": "6c85d656f5a7b200750e66aac3b01906a662c2c8660a5bdc4d12e2609dcd8f18",
+      "snapshot": "prompts/oracle.txt"
+    },
+    "quadrotor": {
+      "original_path": "/home/ps/fhb/Coherent/Code/src/experiment/PEFA/prompt/quadrotor_prompt.txt",
+      "sha256": "9806629ef87a74a15ec372457e18750a76e20118aef989fd8d63519176b8ace2",
+      "snapshot": "prompts/quadrotor.txt"
+    },
+    "robot_dog": {
+      "original_path": "/home/ps/fhb/Coherent/Code/src/experiment/PEFA/prompt/robot_dog_prompt.txt",
+      "sha256": "7c7c4c3b7736263f6352dcbb88b9b62822e1c87fe90a0ab1b5c26538ce0d4be4",
+      "snapshot": "prompts/robot_dog.txt"
+    },
+    "robot_arm": {
+      "original_path": "/home/ps/fhb/Coherent/Code/src/experiment/PEFA/prompt/robot_arm_prompt.txt",
+      "sha256": "0c06e44e8728bd0fa8e92e28d6c7dc47dba5b00d1ef41bc77632986ef7f056c4",
+      "snapshot": "prompts/robot_arm.txt"
+    },
+    "judge": {
+      "original_path": "/home/ps/fhb/Coherent/Code/src/experiment/PEFA/prompt/judge_prompt.txt",
+      "sha256": "c68ffa838c6eb8e734876fb537ef72be4cc4f1d0f13e5eea96e9e7aa7befd5e8",
+      "snapshot": "prompts/judge.txt"
+    }
+  },
+  "parser_version": "coherent-protocol-1",
+  "git_commit": null,
+  "code_files": {
+    "PEFA/LLM.py": "4d39fbfa266c3e3d91e1e91eb1be215497b33dd74d88d843c163a5e72b212aea",
+    "PEFA/LLM_agent.py": "1d8bfff7f5a3a0d4eb2aed76e97ce57f3de44e661c3af1c3892a11fad22dd980",
+    "PEFA/LLM_oracle.py": "b7b5a0c6e6b314139721db79d8fb9b6e98507498dfe2ea41133ec6e1c0685eb0",
+    "PEFA/args.py": "0ed2ba91869bd112d4ac6c5ba56eaabb82fa5f7cbc7712d31b2da08f87f9104b",
+    "PEFA/experiment_record.py": "1d52bbd6066bef20ec231b6696e6edb3b7b56cd6fe7803d86ef79c8bc81bc422",
+    "PEFA/get_env_info.py": "e13b21abbfb2b9191982ee6e0934caed527dcc72e98640db501a370b9af4e677",
+    "PEFA/glm_api_smoke_test.py": "76a05ee7b59293a84b227d57e22cb3e72ca97e8d2372a7c5e68e2872d1fbc7e3",
+    "PEFA/main.py": "33f3245a4cac4e36de054e14f1a7a550a55b6e6a4f807b5c1ccf548db10d0e89",
+    "PEFA/model_client.py": "4d5d9aff178ca690967353d714c2e700256779dcbdcfee8ac877023bb65536fd",
+    "PEFA/tests/test_baseline.py": "e9a37369bf3abcef6ba465291d3594a7e3391dd71448fb4740fc9810e9255a0e",
+    "PEFA_wo_history/LLM.py": "2b15b95aba037c363e4797a7eec74d118f376f74e11315678e995271ac1a6560",
+    "PEFA_wo_history/LLM_agent.py": "e35ddeaff7a9f9d709199ed44d16b434c3d73eb1faf81b2a0bb9f17525356b75",
+    "PEFA_wo_history/agents/arguments.py": "04db701dd22bf77fc6de4b460039d5a16b16202a25672183f2974a8912fb2586",
+    "PEFA_wo_history/arena_mp2.py": "d8d3aa5f09c45c8bc03f32522362d900d70a2fb3db2137359d451a214b73a122",
+    "PEFA_wo_history/get_env_info.py": "3ae5175e3944fa1d93ddfbcd230d67d6ead6febf4f0b92c6212c835c0273f167",
+    "PEFA_wo_history/main.py": "913238c4306d813b96d81ae508251582f32a3d7f713dd323866a12d763448674",
+    "CRMS/LLM.py": "1fb9c30dd2e7e56043723cbdd7af759a46af237f1526ece789734d0f3f618b15",
+    "CRMS/LLM_agent.py": "5d4ea78ae5d6556a456c79ed24f1e614ed7c10062d2979dfac5a41d264c8a2c3",
+    "CRMS/agents/arguments.py": "4020180274727211051654e3a92ca36d4ba727a5d90c694b3623949a5bf1c345",
+    "CRMS/arena_mp2.py": "e30f36caf6e802d4b8b58cf2c8e10da7c81d4a78e3539940d908f20ffa1075ba",
+    "CRMS/get_env_info.py": "3456efc9f28dd73bbecab2e9db6bfd807967f005f632cab8dabec7c64e8bc43d",
+    "CRMS/main.py": "993723369a5e2ac8ed2202f4e8b3e5d4534ce77609774269357e79f11849e436",
+    "DRMS/LLM.py": "91885147fbc9f1840285f154c3f55e9739ea867a72ae39b0287384081c7dc61f",
+    "DRMS/LLM_agent.py": "3fa0978ac266ab4bd184ebdce89d97deec90975c67ecce64d9f022a6802b0c77",
+    "DRMS/arena_mp2.py": "5980636f231f97a297066a1184ef0c93bcb1099e8141318e17d85bd00b3c6c56",
+    "DRMS/arguments.py": "04db701dd22bf77fc6de4b460039d5a16b16202a25672183f2974a8912fb2586",
+    "DRMS/get_env_info.py": "9bc8a96a317b5ce0f9347c2c1a7a4914ddc70b78bc1cb75d565e19e396e9ac0d",
+    "DRMS/main.py": "9e89244c85b3bbbec805a39af77eafcb727d6a117dbee2d974238e13ef4e70d9",
+    "planner_protocol.py": "5fbf8d98a8dbae47ed3f70478268f48c2074c838c8368b80001c97d8d4ca7013"
+  },
+  "code_sha256": "d67a9cb903bd873e8e9a74f1002baaa82bb877eb7121508a854326496300c090",
+  "python": "3.10.22",
+  "platform": "Linux-6.14.0-37-generic-x86_64-with-glibc2.39",
+  "packages": {
+    "openai": "3.60.0",
+    "httpx": null,
+    "backoff": "2.2.1",
+    "numpy": "1.26.4",
+    "PyYAML": "6.0.4",
+    "tqdm": "4.70.1"
+  },
+  "round_budget_policy": "legacy: success requires rounds <= 2*GT; stop after 2*GT+1 rounds",
+  "billing_cost": null,
+  "billing_note": "Unknown; legacy numeric cost is not a GLM price estimate.",
+  "request_policy": {
+    "system_prompt": "You are a helper assistant.",
+    "timeout_seconds": 60,
+    "max_attempts": 3,
+    "sdk_retries": 0
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "config_name": "glm53_simple_feedback_v3",
+  "source": "openai",
+  "lm_id": "glm-5.3-flash",
+  "base_url": "https://open.bigmodel.cn/api/paas/v4/",
+  "env": "env0",
+  "task": [2, 9],
+  "repeat": 1,
+  "t": 0,
+  "top_p": 1,
+  "n": 1,
+  "max_tokens": 4096,
+  "reasoning_max_tokens": 8192,
+  "judge_max_tokens": 2048,
+  "reasoning_effort": "low",
+  "judge_policy": "advisory",
+  "api_timeout": 120,
+  "oracle_prompt_path": "../prompt/oracle_prompt_simple_v1.txt"
+}

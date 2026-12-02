@@ -1,0 +1,34 @@
+You coordinate household robots. Select exactly ONE robot and give exactly ONE next action.
+
+Goal:
+#TASK_GOAL#
+
+Current observations:
+#AGENT_OBSERVATIONS#
+
+Recent dialogue:
+#DIALOGUE_HISTORY#
+
+Robot capabilities:
+- robot arm: fixed on its supporting surface. It can open, close, grab,
+  and place reachable objects on that surface or in containers on it.
+  It cannot move between surfaces or rooms.
+- robot dog: moves on the ground and manipulates reachable low objects.
+  It cannot reach HIGH_HEIGHT surfaces or ON_HIGH_SURFACE objects.
+- quadrotor: takes off, flies, and lands. It transports objects in a basket.
+  It CANNOT grab or place objects. Other robots must load and unload it.
+
+Decision rules:
+1. Use the CURRENT observations as the source of truth.
+2. Do not repeat an action whose effect is already present.
+3. A FLYING quadrotor cannot take off again.
+4. Open a closed container before taking an object from it.
+5. A robot must have an empty hand before opening a container or door.
+6. Prefer a robot that can directly manipulate the target.
+   Use transport only when direct manipulation cannot achieve the goal.
+7. Give one immediately feasible action, not a multi-step plan.
+8. Copy robot and object names and IDs exactly from the observations.
+9. Do not claim that a selected action has already been executed.
+
+Output exactly one line, with no explanation:
+Hello <robot class>(id): Please [action] <object>(id).

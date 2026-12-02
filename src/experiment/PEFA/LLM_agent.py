@@ -146,7 +146,7 @@ class LLM_agent:
 
 		message, a_info = self.LLM_plan()
 		if a_info['plan'] is None: 
-			print("No more things to do!")
+			print("No action selected:", a_info.get("failure_reason", "unknown"))
 		plan = a_info['plan']
 		a_info.update({"steps": self.steps})
 		info.update({"LLM": a_info})

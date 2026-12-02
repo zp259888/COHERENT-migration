@@ -1,3 +1,8 @@
+
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from planner_protocol import parse_action, run_robot_turn
 import copy
 import openai
 import json
@@ -69,26 +74,8 @@ class LLM:
 		self.generator = lm_engine(self.source, self.lm_id, self.device)
 
 	def parse_answer(self, available_actions, text):
-		
-		text = text.replace("_", " ")
-		text = text.replace("takeoff from", "takeoff_from")
-		text = text.replace("land on", "land_on")
+		return parse_action(available_actions, text)["action"]
 
-		for i in range(len(available_actions)):
-			action = available_actions[i]
-			if action in text:
-				return action
-		self.write_log_to_file('\nThe first action parsing failed!!!')
-
-		for i in range(len(available_actions)):
-			action = available_actions[i]
-			option = chr(ord('A') + i)
-			if f"option {option}" in text or f"{option}." in text.split(' ') or f"{option}," in text.split(' ') or f"Option {option}" in text or f"({option})" in text:
-				return action
-		self.write_log_to_file('\nThe second action parsing failed!!!')
-
-		print("WARNING! No available action parsed!!! Output plan NONE!\n")
-		return None
 
 	def get_available_plans(self, agent_node, next_rooms, all_landable_surfaces, landable_surfaces, on_surfaces, 
 						 grabbed_objects, reached_objects, unreached_objecs, on_same_surface_objects
@@ -275,5 +262,5 @@ class LLM:
 
 	def write_log_to_file(self,log_message, file_name=None):
 		file_name = self.record_dir
-		with open(file_name, 'a') as file:  
+		with open(file_name, 'a', encoding='utf-8') as file:  
 			file.write(log_message + '\n')  

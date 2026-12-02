@@ -1,0 +1,25 @@
+{
+  "attempt_id": "env0-task9-repeat01",
+  "task_id": 9,
+  "repetition": 1,
+  "success": true,
+  "rounds": 12,
+  "valid_actions": 9,
+  "executed_actions": 9,
+  "completed_transitions": 9,
+  "no_action_rounds": 3,
+  "termination_reason": "task_success",
+  "failure_counts": {
+    "model_output_invalid": 3
+  },
+  "gt_steps": 9,
+  "api": {
+    "requests": 54,
+    "responses": 54,
+    "errors": 0,
+    "prompt_tokens": 67045,
+    "completion_tokens": 22944,
+    "usage_missing_responses": 0,
+    "billing_cost": null
+  }
+}
