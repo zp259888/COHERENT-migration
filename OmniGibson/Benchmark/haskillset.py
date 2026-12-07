@@ -597,15 +597,22 @@ class SkillSet(DistanceSet):
             # biased_goal_ori = np.array([biased_goal_ori[3], biased_goal_ori[0], biased_goal_ori[1], biased_goal_ori[2]])
             delta_pos, delta_ori, success = self.reach_pose(my_pos=ee_pos, my_ori=ee_ori, goal_pos=position, goal_ori=orientation)
             print('reach_pose---',"delta_pos:", delta_pos, "delta_ori:", delta_ori, "success:", success)
+            #if success:
+            #    done = True
+            #else:
+            #    joint_velocities = np.abs(self.agents_dict[agent_name].get_joint_velocities()).mean()
+            #
+            #    if joint_velocities < 0.01:
+            #        done = True
+            #        info["errorFlag"] = 1  # "Not reach"
             if success:
                 done = True
             else:
-                joint_velocities = np.abs(self.agents_dict[agent_name].get_joint_velocities()).mean()
+                # 尚未到达目标时继续执行。
+                # 本轮控制命令之后，外层才会调用 og.sim.step()。
+                # 因此不能仅凭当前速度很小，就立即判断运动失败。
+                done = False
             
-                if joint_velocities < 0.01:
-                    done = True
-                    info["errorFlag"] = 1  # "Not reach"
-                
             return done, success, info
 
         else:
