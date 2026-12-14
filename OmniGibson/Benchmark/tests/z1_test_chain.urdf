@@ -1,0 +1,55 @@
+<robot name="z1_test_chain">
+  <joint name="joint1" type="revolute">
+    <origin rpy="0 0 0" xyz="0 0 0.0585" />
+    <parent link="link00" />
+    <child link="link01" />
+    <axis xyz="0 0 1" />
+    <dynamics damping="1.0" friction="1.0" />
+    <limit effort="30.0" lower="-2.61799387799" upper="2.61799387799" velocity="10" />
+  </joint>
+  <joint name="joint2" type="revolute">
+    <origin rpy="0 0 0" xyz="0 0 0.045" />
+    <parent link="link01" />
+    <child link="link02" />
+    <axis xyz="0 1 0" />
+    <dynamics damping="2.0" friction="2.0" />
+    <limit effort="60.0" lower="0.0" upper="3.14159265359" velocity="10" />
+  </joint>
+  <joint name="joint3" type="revolute">
+    <origin rpy="0 0 0" xyz="-0.35 0 0" />
+    <parent link="link02" />
+    <child link="link03" />
+    <axis xyz="0 1 0" />
+    <dynamics damping="1.0" friction="1.0" />
+    <limit effort="30.0" lower="-4.78220215046" upper="0.0" velocity="10" />
+  </joint>
+  <joint name="joint4" type="revolute">
+    <origin rpy="0 0 0" xyz="0.218 0 0.057" />
+    <parent link="link03" />
+    <child link="link04" />
+    <axis xyz="0 1 0" />
+    <dynamics damping="1.0" friction="1.0" />
+    <limit effort="30.0" lower="-1.74532925199" upper="1.57079632679" velocity="10" />
+  </joint>
+  <joint name="joint5" type="revolute">
+    <origin rpy="0 0 0" xyz="0.07 0.0 0.0" />
+    <parent link="link04" />
+    <child link="link05" />
+    <axis xyz="0 0 1" />
+    <dynamics damping="1.0" friction="1.0" />
+    <limit effort="30.0" lower="-1.72787595947" upper="1.72787595947" velocity="10" />
+  </joint>
+  <joint name="joint6" type="revolute">
+    <origin rpy="0 0 0" xyz="0.0492 0.0 0.0" />
+    <parent link="link05" />
+    <child link="link06" />
+    <axis xyz="1 0 0" />
+    <dynamics damping="1.0" friction="1.0" />
+    <limit effort="30.0" lower="-2.79252680319" upper="2.79252680319" velocity="10" />
+  </joint>
+  <joint name="gripperStator" type="fixed">
+    <origin rpy="0 0 0" xyz="0.051 0.0 0.0" />
+    <parent link="link06" />
+    <child link="gripperStator" />
+  </joint>
+</robot>

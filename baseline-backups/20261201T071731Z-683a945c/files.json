@@ -1,0 +1,20 @@
+{
+  "src/experiment/CRMS/LLM.py": true,
+  "src/experiment/CRMS/arena_mp2.py": true,
+  "src/experiment/DRMS/LLM.py": true,
+  "src/experiment/PEFA/BASELINE_GUIDE_zh.md": false,
+  "src/experiment/PEFA/LLM.py": true,
+  "src/experiment/PEFA/LLM_agent.py": true,
+  "src/experiment/PEFA/LLM_oracle.py": true,
+  "src/experiment/PEFA/args.py": true,
+  "src/experiment/PEFA/configs/glm53_original.json": false,
+  "src/experiment/PEFA/configs/glm53_simple.json": false,
+  "src/experiment/PEFA/experiment_record.py": false,
+  "src/experiment/PEFA/main.py": true,
+  "src/experiment/PEFA/model_client.py": true,
+  "src/experiment/PEFA/prompt/oracle_prompt_simple_v1.txt": false,
+  "src/experiment/PEFA/tests/test_baseline.py": false,
+  "src/experiment/PEFA_wo_history/LLM.py": true,
+  "src/experiment/PEFA_wo_history/arena_mp2.py": true,
+  "src/experiment/planner_protocol.py": false
+}

@@ -284,7 +284,7 @@ class Translator:
                 'waypoint_ori': [
                                     grabori,
                                 ],
-                'waypoint_ind': 1
+                'waypoint_ind': 0
             }]
             sim_action_list.append(simactionTemplate)
 
@@ -297,7 +297,7 @@ class Translator:
                 'waypoint_ori': [
                                     init_quat
                                 ],
-                'waypoint_ind': 1
+                'waypoint_ind': 0
             }]
             # TODO
             sim_action_list.append(simactionTemplate)
@@ -314,7 +314,7 @@ class Translator:
                 'attached_prim_path': attached_prim_path,
                 'waypoint_pos': [objectpose[:3]],
                 'waypoint_ori': [grabori],
-                'waypoint_ind': 1
+                'waypoint_ind': 0
             }]
             sim_action_list.append(simactionTemplate)
 
@@ -327,7 +327,7 @@ class Translator:
                 'waypoint_ori': [
                                     init_quat
                                 ],
-                'waypoint_ind': 1
+                'waypoint_ind': 0
             }]
             sim_action_list.append(simactionTemplate)
 
@@ -342,9 +342,6 @@ class Translator:
 
 
         objectpose =  self.worldstate[other[0]]
-        agentpose = self.worldstate[agent_name]
-        signflag = (np.array(agentpose) - np.array(objectpose)) / np.linalg.norm(np.array(agentpose) - np.array(objectpose), 2)
-
         grabpos = [
             objectpose[0],
             objectpose[1],
@@ -373,7 +370,7 @@ class Translator:
             sim_action_list.append(simactionTemplate)
 
             simactionTemplate = self.getactionTemplate()
-            simactionTemplate["quadrotor"] = ["quadrotor_detach_prim_path", {}]
+            simactionTemplate[other[1]] = ["quadrotor_detach_prim_path", {}]
             sim_action_list.append(simactionTemplate)
 
             simactionTemplate = self.getactionTemplate()
@@ -385,7 +382,7 @@ class Translator:
                 'waypoint_ori': [
                                     grabori,
                                 ],
-                'waypoint_ind': 1
+                'waypoint_ind': 0
             }]
             sim_action_list.append(simactionTemplate)
 
@@ -398,7 +395,7 @@ class Translator:
                 'waypoint_ori': [
                                     init_quat
                                 ],
-                'waypoint_ind': 1
+                'waypoint_ind': 0
             }]
             sim_action_list.append(simactionTemplate)
 
@@ -417,7 +414,7 @@ class Translator:
                 # 'waypoint_pos': [objectpose[:3]],
                 "waypoint_pos": [grabpos],
                 'waypoint_ori': [grabori],
-                'waypoint_ind': 1
+                'waypoint_ind': 0
             }]
             sim_action_list.append(simactionTemplate)
 
@@ -434,7 +431,7 @@ class Translator:
                 'waypoint_ori': [
                                     init_quat
                                 ],
-                'waypoint_ind': 1
+                'waypoint_ind': 0
             }]
             print('init_pos', init_pos, 'init_quat', init_quat)
             sim_action_list.append(simactionTemplate)
@@ -476,13 +473,14 @@ class Translator:
 
             simactionTemplate = self.getactionTemplate()
             simactionTemplate[agent_name] = ["aliengo_arm_place", {
+                'support_path': '/World/'+other[1]+'/basket',
                 'waypoint_pos': [
                                     putpos,
                                 ],
                 'waypoint_ori': [
                                     putori,
                                 ],
-                'waypoint_ind': 1
+                'waypoint_ind': 0
             }]
             sim_action_list.append(simactionTemplate)
 
@@ -502,7 +500,7 @@ class Translator:
                 'waypoint_ori': [
                                     init_quat
                                 ],
-                'waypoint_ind': 1
+                'waypoint_ind': 0
             }]
             sim_action_list.append(simactionTemplate)
 
@@ -511,17 +509,18 @@ class Translator:
             init_pos, init_quat = self.get_init_EE_pose2world(initEEpose2base_list=franka_defaults["initEEpose2base"], base2world_list=self.worldstate[agent_name])
             simactionTemplate = self.getactionTemplate()
             simactionTemplate[agent_name] = ["franka_place", {
+                'support_path': '/World/'+other[1]+'/basket',
                 'waypoint_pos': [
                                     putpos
                                 ],
                 'waypoint_ori': [
                                     putori
                                 ],
-                'waypoint_ind': 1
+                'waypoint_ind': 0
             }]
             sim_action_list.append(simactionTemplate)
             simactionTemplate = self.getactionTemplate()
-            simactionTemplate["quadrotor"] = ["quadrotor_set_attached_prim_path", {
+            simactionTemplate[other[1]] = ["quadrotor_set_attached_prim_path", {
                                                 "attached_prim_path": attached_prim_path
                                             }]
             sim_action_list.append(simactionTemplate)
@@ -534,7 +533,7 @@ class Translator:
                 'waypoint_ori': [
                                     init_quat
                                 ],
-                'waypoint_ind': 1
+                'waypoint_ind': 0
             }]
             sim_action_list.append(simactionTemplate)
 
@@ -547,6 +546,11 @@ class Translator:
     def puton2Simaction(self, agent_name, operation, other):
         sim_action_list = []
 
+
+        # Location labels may include a containing table before the receiving object.
+        location = other.split('-p')[0]
+        candidates = [n for n in self.worldstate if location == n or location.endswith('_'+n)]
+        support_path = '/World/'+max(candidates, key=len) if candidates else ''
 
         putpos = [
             self.task.putpose[other][0],
@@ -568,13 +572,14 @@ class Translator:
 
             simactionTemplate = self.getactionTemplate()
             simactionTemplate[agent_name] = ["aliengo_arm_place", {
+                'support_path': support_path,
                 'waypoint_pos': [
                                     putpos,
                                 ],
                 'waypoint_ori': [
                                     putori,
                                 ],
-                'waypoint_ind': 1
+                'waypoint_ind': 0
             }]
             sim_action_list.append(simactionTemplate)
 
@@ -588,7 +593,7 @@ class Translator:
                 'waypoint_ori': [
                                     init_quat
                                 ],
-                'waypoint_ind': 1
+                'waypoint_ind': 0
             }]
             sim_action_list.append(simactionTemplate)
 
@@ -597,13 +602,14 @@ class Translator:
             init_pos, init_quat = self.get_init_EE_pose2world(initEEpose2base_list=franka_defaults["initEEpose2base"], base2world_list=self.worldstate[agent_name])
             simactionTemplate = self.getactionTemplate()
             simactionTemplate[agent_name] = ["franka_place", {
+                'support_path': support_path,
                 'waypoint_pos': [
                                     putpos
                                 ],
                 'waypoint_ori': [
                                     putori
                                 ],
-                'waypoint_ind': 1
+                'waypoint_ind': 0
             }]
             sim_action_list.append(simactionTemplate)
 
@@ -618,7 +624,7 @@ class Translator:
                                     init_quat
 
                                 ],
-                'waypoint_ind': 1
+                'waypoint_ind': 0
             }]
             sim_action_list.append(simactionTemplate)
 
@@ -660,7 +666,7 @@ class Translator:
             'waypoint_ori': [
                                 init_quat
                             ],
-            'waypoint_ind': 1
+            'waypoint_ind': 0
         }]
         sim_action_list.append(simactionTemplate)
 
@@ -707,7 +713,7 @@ class Translator:
                 'waypoint_ori': [
                                     landori,
                                 ],
-                'waypoint_ind': 1
+                'waypoint_ind': 0
             }]
         sim_action_list.append(simactionTemplate)
 
@@ -753,7 +759,7 @@ class Translator:
                     "waypoint_ori": [
                         [goalpose[6], goalpose[3], goalpose[4], goalpose[5]]
                     ],
-                    "waypoint_ind": 1
+                    "waypoint_ind": 0
                 }
 
     def quatrear2quatfirst(self, quatrear):
@@ -824,28 +830,31 @@ class ActionPublishandResultSubscribe(Node):
 
         self.warmup = True
         self.pub_flag = False
+        self.halted = False
 
 
 
     # action_list, pub action
     def callback(self, result_msg):
         assert isinstance(result_msg, Result)
-        if self.warmup:
+        if self.halted:
+            return
+        if result_msg.message_kind == 'ready':
+            if not self.warmup:
+                self.halted = True
+                self.get_logger().error('Unexpected reconnect; halt dependent plan')
+                return
             self.warmup = False
-        else:
+        elif result_msg.message_kind == 'result' and not self.warmup:
+            if not self.check_success_from_result_msg(result_msg):
+                self.halted = True
+                self.get_logger().error('Execution failed or result incomplete; dependent plan halted: %s' % result_msg)
+                return
             self.sim_action_list.pop(0)
-
-            print("*******************************")
-            print("Receive result:")
-            print(result_msg)
-            print("*******************************")
-
-            # print(worldmodel.get_state(self.task_name))
-            # print("+++++++++++++++++++++++++++++++++++++++++++++++++++++++")
-        # check sub_data
-        # if not self.check_success_from_result_msg(result_msg):
-        #     # LLM needs to re-plan
-        #     return
+        else:
+            self.halted = True
+            self.get_logger().error('Unexpected result protocol; dependent plan halted')
+            return
 
         if len(self.sim_action_list)==0:
             self.TextPlanList.pop(0)
@@ -902,8 +911,10 @@ class ActionPublishandResultSubscribe(Node):
 
                         args_msg.waypoint_pos = waypoint_pos_msg  # list(np.array(next_step_action[1]["waypoint_pos"]).flatten())
                         args_msg.waypoint_ori = waypoint_ori_msg  # list(np.array(next_step_action[1]["waypoint_ori"]).flatten())
-                        args_msg.waypoint_ind = 0
-                        if 'pick' in next_step_action[0]:
+                        args_msg.waypoint_ind = next_step_action[1]["waypoint_ind"]
+                        if next_step_action[0].endswith('_place'):
+                            args_msg.attached_prim_path = next_step_action[1]['support_path']
+                        elif 'pick' in next_step_action[0]:
                             args_msg.attached_prim_path = next_step_action[1]["attached_prim_path"]
                     # print(args_msg)
                     # print("####################################")
@@ -929,8 +940,11 @@ class ActionPublishandResultSubscribe(Node):
         return action_msg
 
     def check_success_from_result_msg(self, result_msg):
-
-        return True
+        if not self.sim_action_list:
+            return False
+        expected = [name for name, command in self.sim_action_list[0].items() if command]
+        return bool(expected) and all(getattr(result_msg, name).has_result and
+                                      getattr(result_msg, name).success for name in expected)
 
 
 def parse_args():

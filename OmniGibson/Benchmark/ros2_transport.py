@@ -72,11 +72,9 @@ class SocketActionTransport:
             self._connection.sendall(payload)
 
     def publish_feedback_result(self, feedback_result):
-        # The ROS 1 implementation published an empty Result message too; keep
-        # that behavior until detailed skill feedback is defined by the project.
         with self._lock:
             self._next_step_action = None
-        self._send({"type": "result"})
+        self._send({"type": "result", "results": feedback_result})
 
     def close(self):
         if self._connection is not None:

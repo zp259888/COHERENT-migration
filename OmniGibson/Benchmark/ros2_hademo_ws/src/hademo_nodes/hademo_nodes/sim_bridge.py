@@ -41,13 +41,28 @@ def action_to_dict(message):
                         waypoint_ori=list(command.args.waypoint_ori.data),
                         waypoint_ind=command.args.waypoint_ind,
                     )
-                    if "pick" in command.func_name:
+                    if command.func_name.endswith("_place"):
+                        arguments["support_path"] = command.args.attached_prim_path
+                    elif "pick" in command.func_name:
                         arguments["attached_prim_path"] = command.args.attached_prim_path
             else:
                 arguments = {"agent_name": agent_name}
             decoded.append(arguments)
         action[agent_name] = decoded
     return action
+
+
+def result_from_dict(message):
+    result = Result()
+    result.message_kind = message['type']
+    for name, item in message.get('results', {}).items():
+        if name not in AGENT_FIELDS or not item:
+            continue
+        field = getattr(result, name)
+        field.has_result = bool(item.get('has_result', False))
+        field.success = bool(item.get('success', False))
+        field.info = json.dumps(item.get('info', {}), ensure_ascii=False, allow_nan=False)
+    return result
 
 
 class SimulationBridge(Node):
@@ -81,7 +96,7 @@ class SimulationBridge(Node):
                     for line in reader:
                         message = json.loads(line)
                         if message.get("type") in ("ready", "result"):
-                            self._result_publisher.publish(Result())
+                            self._result_publisher.publish(result_from_dict(message))
                 if rclpy.ok():
                     self.get_logger().warning("OmniGibson connection closed; retrying")
             except (ConnectionError, OSError, ValueError) as error:

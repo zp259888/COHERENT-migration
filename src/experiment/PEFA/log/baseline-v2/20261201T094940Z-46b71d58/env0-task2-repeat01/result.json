@@ -1,0 +1,29 @@
+{
+  "attempt_id": "env0-task2-repeat01",
+  "task_id": 2,
+  "repetition": 1,
+  "success": true,
+  "rounds": 7,
+  "valid_actions": 7,
+  "executed_actions": 7,
+  "completed_transitions": 7,
+  "no_action_rounds": 0,
+  "termination_reason": "task_success",
+  "failure_counts": {},
+  "failure_reason_counts": {},
+  "failure_stage_counts": {},
+  "gt_steps": 5,
+  "api": {
+    "requests": 35,
+    "responses": 35,
+    "errors": 0,
+    "prompt_tokens": 40372,
+    "completion_tokens": 11081,
+    "usage_missing_responses": 0,
+    "truncated_responses": 0,
+    "empty_responses": 0,
+    "reasoning_tokens": 7720,
+    "reasoning_usage_missing_responses": 0,
+    "billing_cost": null
+  }
+}

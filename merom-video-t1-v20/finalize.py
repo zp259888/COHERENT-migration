@@ -1,0 +1,110 @@
+"""Finalize even after a native process exit/timeout; compact original logs."""
+import argparse
+import gzip
+import json
+from pathlib import Path
+import shutil
+from policy import (native_findings, blocking_collision_meshes,
+                    allowed_collision_warnings, VALIDATION_POLICY)
+
+parser=argparse.ArgumentParser()
+parser.add_argument('--output',required=True)
+parser.add_argument('--exit-code',required=True,type=int)
+args=parser.parse_args()
+root=Path(args.output)
+report=root/'result.json'
+result=json.loads(report.read_text()) if report.exists() else {'status':'no_result'}
+raw=root/'native.log'
+native=native_findings(raw.read_text(errors='replace')) if raw.exists() else {}
+result['container_exit_code']=args.exit_code
+expected_failure = (result.get('status') in ('health_blocked', 'goal_unverified', 'error', 'skill_failed', 'budget_not_observed')
+                    and args.exit_code == result.get('exit_code'))
+# A normal Python exit can preserve our semantic failure code. Native Kit
+# shutdown sometimes instead returns zero; neither should erase the diagnosis.
+if args.exit_code!=0 and not expected_failure:
+    result['status']='timeout' if args.exit_code==124 else 'process_failed'
+    result['exit_code']=args.exit_code
+elif result.get('status') in ('running','no_result'):
+    result['status']='incomplete';result['exit_code']=1
+elif native.get('invalid_physx_transforms') or blocking_collision_meshes(native):
+    if result.get('status') in ('goal_verified','health_passed','budget_verified'):
+        result['status']='health_blocked';result['exit_code']=2
+result['native_warning_summary']=native
+# 始终标记调试策略，即使技能失败或容器超时，也不能混入严格基线。
+result['validation_policy'] = VALIDATION_POLICY
+result['allowed_collision_warnings'] = allowed_collision_warnings(native)
+result['collision_fallback_verified'] = False
+if (root/'shutdown-error.json').exists(): result['status']='shutdown_failed';result['exit_code']=1
+result['transport']='direct_skill_calls_not_ROS'
+variant_path = root/'scene-variant.json'
+if variant_path.exists():
+    result['scene_variant'] = json.loads(variant_path.read_text())
+video_path = root/'video.json'
+if video_path.exists(): result['video'] = json.loads(video_path.read_text())
+result.setdefault('execution_completed', False)
+result['t1_case'] = result.get('case', 'normal')
+result['t1_failure_info'] = result.get('failure_result', {}).get('info', {})
+goal_path=root/'goal.json'
+if goal_path.exists():
+    goal=json.loads(goal_path.read_text(encoding='utf-8'))
+    result['goal_checks']={k:goal[k] for k in (
+        'released','carry_joint_present','stable','inside','on_top','inside_error','on_top_error',
+        'basket_probe','basket_probe_error','physical_thresholds','goal_policy','native_relation_verified',
+        'physical_containment_verified','physical_issues','verification_basis','goal_blockers',
+        'goal_conditions_met') if k in goal}
+result['test_outcome'] = ('passed' if result['status'] in ('goal_verified','budget_verified','health_passed')
+                          else 'failed')
+result['test_scope'] = ('budget_mechanism_only' if result['status']=='budget_verified' else
+                        'scene_health_only' if result['status']=='health_passed' else 'normal_task')
+report.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
+lines=['test_outcome: '+result['test_outcome'], 'test_scope: '+result['test_scope'],
+       'status: '+result['status'],'phase: '+str(result.get('phase','unknown')),
+       'container_exit_code: '+str(args.exit_code),
+       'cooperation: '+str(result.get('cooperation','not_verified')),
+       'invalid_physx_transforms: '+str(sum(native.get('invalid_physx_transforms',{}).values())),
+       'invalid_collision_meshes: '+str(len(native.get('invalid_collision_meshes',[]))),
+       'transport: direct skill calls; ROS not tested']
+lines.append('scene_variant: microwave_isolated_v1; original microwave asset NOT repaired')
+lines.append('validation_policy: ' + VALIDATION_POLICY)
+lines.append('allowed_collision_warnings: ' + str(len(allowed_collision_warnings(native))))
+lines.append('t1_case: ' + str(result['t1_case']))
+lines.append('limit_source: ' + str(result['t1_failure_info'].get('limit_source')))
+lines.append('execution_completed: ' + str(result['execution_completed']))
+if result.get('failure_skill'):
+    failure=result['t1_failure_info']
+    lines.extend(['failure_skill: '+str(result['failure_skill']),
+                  'failure_phase: '+str(failure.get('phase')),
+                  'failure_reason: '+str(failure.get('reason'))])
+    for key in ('open_command_count','floor_enclosed','retreat_corrections',
+                'release_verification_frames','speed_m_s','spin_rad_s'):
+        if key in failure: lines.append(key+': '+str(failure[key]))
+    for key in ('gap_m','xy_error_m','retreat_height_m','required_retreat_m','retreat_margin_m'):
+        if isinstance(failure.get(key),(int,float)):
+            lines.append(key+'m: {:.4f}'.format(failure[key]*1000))
+if 'goal_checks' in result:
+    for key in ('goal_policy','verification_basis','native_relation_verified',
+                'physical_containment_verified','goal_conditions_met','goal_blockers','physical_issues'):
+        if key in result['goal_checks']:
+            lines.append(key+': '+str(result['goal_checks'][key]))
+    lines.append('goal_checks: '+json.dumps(result['goal_checks'],ensure_ascii=False))
+if result.get('video',{}).get('basket_last_file'):
+    lines.append('basket_image: '+result['video']['basket_last_file'])
+lines.append('video_status: ' + str(result.get('video',{}).get('status','not_created')))
+for view in ('third_person','first_person'):
+    stream=result.get('video',{}).get('streams',{}).get(view,{})
+    lines.append(view+'_video_status: '+str(stream.get('status','not_created')))
+    if stream.get('last_error'): lines.append(view+'_video_error: '+str(stream['last_error']))
+lines.append('video_file: ' + str([v.get('file') for v in result.get('video',{}).get('streams',{}).values()]))
+if result.get('error'): lines.append('error: '+result['error'])
+(root/'feedback.txt').write_text('\n'.join(lines)+'\n')
+# Preserve every original log byte in gzip, while avoiding duplicate raw logs.
+if raw.exists():
+    compressed=root/'native.log.gz'
+    with raw.open('rb') as inp, gzip.open(str(compressed),'wb') as out:
+        shutil.copyfileobj(inp,out)
+    with gzip.open(str(compressed),'rb') as check:
+        for _ in iter(lambda:check.read(1024*1024),b''): pass
+    raw.unlink()
+print('\n'.join(lines))
+print('OUTPUT_DIRECTORY='+str(root))
+raise SystemExit(result.get('exit_code',1))

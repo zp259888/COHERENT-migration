@@ -1,0 +1,1 @@
+/home/ps/fhb/Coherent/Code-T1/OmniGibson/Benchmark/ros2_hademo_ws/build.sh: line 7: /opt/ros/humble/setup.bash: No such file or directory

@@ -1,0 +1,42 @@
+{
+  "attempts": 1,
+  "successes": 1,
+  "success_rate": 1.0,
+  "rounds": 11,
+  "executed_actions": 9,
+  "mean_rounds_all_attempts": 11.0,
+  "mean_actions_successful_attempts": 9.0,
+  "failure_counts": {
+    "agent_declined": 2
+  },
+  "failure_reason_counts": {
+    "agent_declined": 2
+  },
+  "failure_stage_counts": {
+    "agent_reasoning": 2
+  },
+  "warning_counts": {},
+  "format_recoveries": 0,
+  "by_task": {
+    "9": {
+      "attempts": 1,
+      "successes": 1,
+      "success_rate": 1.0,
+      "rounds": 11,
+      "executed_actions": 9,
+      "mean_rounds_all_attempts": 11.0,
+      "mean_actions_successful_attempts": 9.0,
+      "failure_counts": {
+        "agent_declined": 2
+      },
+      "failure_reason_counts": {
+        "agent_declined": 2
+      },
+      "failure_stage_counts": {
+        "agent_reasoning": 2
+      },
+      "warning_counts": {},
+      "format_recoveries": 0
+    }
+  }
+}

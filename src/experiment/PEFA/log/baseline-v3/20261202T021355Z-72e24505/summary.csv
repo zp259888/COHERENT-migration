@@ -1,0 +1,7 @@
+attempt_id,task_id,repetition,success,rounds,valid_actions,executed_actions,completed_transitions,termination_reason
+env0-task4-repeat01,4,1,True,10,9,9,9,task_success
+env0-task9-repeat01,9,1,True,10,9,9,9,task_success
+env0-task4-repeat02,4,2,True,8,8,8,8,task_success
+env0-task9-repeat02,9,2,True,11,9,9,9,task_success
+env0-task4-repeat03,4,3,True,8,8,8,8,task_success
+env0-task9-repeat03,9,3,True,12,9,9,9,task_success

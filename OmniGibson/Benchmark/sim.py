@@ -16,6 +16,7 @@ from omni.isaac.core.utils.stage import get_current_stage
 
 
 from haskillset import SkillSet, LogSet
+from execution_runtime import ExecutionRunner, append_execution_event
 import worldmodel
 from constants import *
 from tasks import TASKSET, TASK_OCCUPANCY_MAP_CONFIG
@@ -99,8 +100,7 @@ class HASimulationSystem:
         
 
         if len(env.agents) == 0:
-            while True:
-                og.sim.step()
+            raise ValueError("Cannot execute a task without agents")
         
         self.world_entity_name = self.getWorldEntityName(env.config)
         # print(self.world_entity_name)
@@ -125,6 +125,7 @@ class HASimulationSystem:
         self.update_worldmodel()
 
         self.skillset = SkillSet(self.task_name, env.agents)
+        self.execution_runner = ExecutionRunner(self.skillset, og.sim.step, record=append_execution_event)
         print(env.agents)
         # input('stop')
         self.logger = LogSet()
@@ -230,62 +231,7 @@ class HASimulationSystem:
     
 
     def running_next_step_action(self, next_step_action):
-        action_num = 0
-        finish_flag = {}
-        feedback_result = {}
-        # print(next_step_action)
-        for agent_name in self.skillset.agents_dict.keys():
-            if len(next_step_action[agent_name]):
-                action_num += 1
-            finish_flag[agent_name] = False if len(next_step_action[agent_name]) else True
-            feedback_result[agent_name] = {}
-                
-        assert action_num, "current recerived next_step_action is empty"
-        # if action_num == 0:
-            
-        #     # Run simulation step
-        #     og.sim.step()
-        ########################################
-        ## 
-        print("============== Action Round %d ==============" % self.logger.action_round)
-        print(finish_flag)
-        while action_num:
-            
-
-            for agent_name, agent_finish_flag in finish_flag.items():
-                if not agent_finish_flag:
-                    func_name, func_args = next_step_action[agent_name]
-                    print('next_step_action:', next_step_action)
-                    done, success, info = eval(f"self.skillset.{func_name}")(**func_args)
-                    print('skillset:', func_name, 'done:', done, 'success:', success, 'info:', info,'\n')
-
-                    if "waypoint_ind" in func_args.keys():
-                        func_args["waypoint_ind"] = info["waypoint_ind"]
-                    if done:
-                        finish_flag[agent_name] = True
-                        feedback_result[agent_name] = {"has_result": True, "success": success, "info": self.logger.get_single_agent_result_info(success, info)}
-                        print("%s: %s%s" % (func_name, "success" if success else "failed, ", "" if success else self.logger.get_single_agent_result_info(success, info)))
-                        
-                        if "franka" in agent_name:
-                            self.skillset.reset_franka_waypoint_ind(agent_name)
-                        if "aliengo" in agent_name:
-                            self.skillset.reset_aliengo_waypoint_ind(agent_name)
-                        if "quadrotor" in agent_name:
-                            self.skillset.reset_quadrotor_waypoint_ind(agent_name)
-                            
-                        action_num -= 1
-                else:
-                    # If there is no action for the aliengo/quadrotor, then remain stationary.
-                    if "aliengo" in agent_name:
-                        self.skillset.aliengo_dog_stand_still(agent_name)
-                    if "quadrotor" in agent_name:
-                        self.skillset.quadrotor_hover(agent_name)
-
-
-            # Run simulation step
-            og.sim.step()
-
-        return feedback_result
+        return self.execution_runner.run(next_step_action)
 
     # def test_with_defined_next_step_action(self):
     #     ########################################

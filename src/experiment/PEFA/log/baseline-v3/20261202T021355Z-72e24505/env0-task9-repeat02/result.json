@@ -1,0 +1,39 @@
+{
+  "attempt_id": "env0-task9-repeat02",
+  "task_id": 9,
+  "repetition": 2,
+  "success": true,
+  "rounds": 11,
+  "valid_actions": 9,
+  "executed_actions": 9,
+  "completed_transitions": 9,
+  "no_action_rounds": 2,
+  "termination_reason": "task_success",
+  "failure_counts": {
+    "agent_declined": 1,
+    "precondition_unmet": 1
+  },
+  "failure_reason_counts": {
+    "agent_declined": 1,
+    "carrier_not_landed": 1
+  },
+  "failure_stage_counts": {
+    "agent_reasoning": 2
+  },
+  "warning_counts": {},
+  "format_recoveries": 0,
+  "gt_steps": 9,
+  "api": {
+    "requests": 51,
+    "responses": 51,
+    "errors": 0,
+    "prompt_tokens": 56397,
+    "completion_tokens": 2877,
+    "usage_missing_responses": 0,
+    "truncated_responses": 0,
+    "empty_responses": 0,
+    "reasoning_tokens": 407,
+    "reasoning_usage_missing_responses": 0,
+    "billing_cost": null
+  }
+}

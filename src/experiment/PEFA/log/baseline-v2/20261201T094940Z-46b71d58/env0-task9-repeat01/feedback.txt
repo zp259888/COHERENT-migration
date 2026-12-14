@@ -1,0 +1,19 @@
+Round 01 | rejected | Robot(22): NOT_EXECUTED; agent_selection/action_not_available.
+Round 02 | rejected | Planner: NOT_EXECUTED; oracle_reasoning/output_truncated. Incomplete response; no downstream extraction or execution.
+Round 03 | rejected | Planner: NOT_EXECUTED; oracle_reasoning/output_truncated. Incomplete response; no downstream extraction or execution.
+Round 04 | executed | Robot(22): EXECUTED [takeoff_from] <livingroom floor>(5); symbolic_effect=passed.
+Round 05 | executed | Robot(22): EXECUTED [movetowards] <dining table>(13); symbolic_effect=passed.
+Round 06 | rejected | Planner: NOT_EXECUTED; oracle_reasoning/output_truncated. Incomplete response; no downstream extraction or execution.
+Round 07 | rejected | Planner: NOT_EXECUTED; oracle_reasoning/output_truncated. Incomplete response; no downstream extraction or execution.
+Round 08 | executed | Robot(24): EXECUTED [grab] <plate>(51); symbolic_effect=passed.
+Round 09 | blocked | Robot(24): NOT_EXECUTED; agent_reasoning/carrier_not_landed. Quadrotor(22) must land on surface(13) before loading basket(25).
+Round 10 | executed | Robot(22): EXECUTED [land_on] <dining table>(13); symbolic_effect=passed.
+Round 11 | rejected | Robot(24): NOT_EXECUTED; agent_selection/action_not_available.
+Round 12 | rejected | Planner: NOT_EXECUTED; oracle_reasoning/output_truncated. Incomplete response; no downstream extraction or execution.
+Round 13 | rejected | Planner: NOT_EXECUTED; oracle_reasoning/output_truncated. Incomplete response; no downstream extraction or execution.
+Round 14 | executed | Robot(24): EXECUTED [putinto] <plate>(51) into <basket>(25); symbolic_effect=passed.
+Round 15 | executed | Robot(22): EXECUTED [takeoff_from] <dining table>(13); symbolic_effect=passed.
+Round 16 | rejected | Robot(22): NOT_EXECUTED; agent_selection/action_not_available.
+Round 17 | rejected | Robot(22): NOT_EXECUTED; agent_judge/output_truncated. Incomplete response; no downstream extraction or execution.
+Round 18 | executed | Robot(22): EXECUTED [movetowards] <kitchen>(6); symbolic_effect=passed.
+Round 19 | executed | Robot(22): EXECUTED [movetowards] <high kitchen table>(35); symbolic_effect=passed.

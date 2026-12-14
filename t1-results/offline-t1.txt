@@ -1,0 +1,448 @@
+test_aliengo_pick_state_machine (test_t1_execution.ExecutionTests.test_aliengo_pick_state_machine) ... ok
+test_aliengo_stagnation_not_arrival (test_t1_execution.ExecutionTests.test_aliengo_stagnation_not_arrival) ... ok
+test_attachment_without_actual_object_lift_fails (test_t1_execution.ExecutionTests.test_attachment_without_actual_object_lift_fails) ... ok
+test_direct_nonzero_start_rejected_not_silent_success (test_t1_execution.ExecutionTests.test_direct_nonzero_start_rejected_not_silent_success) ... ok
+test_empty_grasp_no_contact_no_attachment (test_t1_execution.ExecutionTests.test_empty_grasp_no_contact_no_attachment) ... ok
+test_exception_is_terminal_and_recorded (test_t1_execution.ExecutionTests.test_exception_is_terminal_and_recorded) ... ok
+test_frozen_plant_is_not_success_and_stalls (test_t1_execution.ExecutionTests.test_frozen_plant_is_not_success_and_stalls) ... compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.15 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.15 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.13 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.13 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.10999999999999999 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.10999999999999999 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.09 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.09 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.06999999999999999 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.06999999999999999 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.04999999999999999 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.04999999999999999 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.029999999999999985 delta_ori 0.0
+reach_pose succ_pos True succ_ori True
+reach_pose--- delta_pos: 0.029999999999999985 delta_ori: 0.0 success: True
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.06]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.06 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.06 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.06]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.039999999999999994 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.039999999999999994 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.06]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.019999999999999997 delta_ori 0.0
+reach_pose succ_pos True succ_ori True
+reach_pose--- delta_pos: 0.019999999999999997 delta_ori: 0.0 success: True
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.15 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.15 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.15 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.15 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.15 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.15 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.15 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.15 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.15 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.15 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.13 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.13 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.10999999999999999 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.10999999999999999 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.09 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.09 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.06999999999999999 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.06999999999999999 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.04999999999999999 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.04999999999999999 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.029999999999999985 delta_ori 0.0
+reach_pose succ_pos True succ_ori True
+reach_pose--- delta_pos: 0.029999999999999985 delta_ori: 0.0 success: True
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.06]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.06 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.06 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.06]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.039999999999999994 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.039999999999999994 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.06]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.019999999999999997 delta_ori 0.0
+reach_pose succ_pos True succ_ori True
+reach_pose--- delta_pos: 0.019999999999999997 delta_ori: 0.0 success: True
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.15 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.15 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.13 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.13 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.10999999999999999 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.10999999999999999 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.09 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.09 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.06999999999999999 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.06999999999999999 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.04999999999999999 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.04999999999999999 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.029999999999999985 delta_ori 0.0
+reach_pose succ_pos True succ_ori True
+reach_pose--- delta_pos: 0.029999999999999985 delta_ori: 0.0 success: True
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.15 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.15 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.15 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.15 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.]))ok
+test_global_budget_accumulates_across_batches (test_t1_execution.ExecutionTests.test_global_budget_accumulates_across_batches) ... ok
+test_global_budget_wins_tie (test_t1_execution.ExecutionTests.test_global_budget_wins_tie) ... ok
+test_gripper_open_does_not_complete_pick (test_t1_execution.ExecutionTests.test_gripper_open_does_not_complete_pick) ... ok
+test_ik_unreachable_fails (test_t1_execution.ExecutionTests.test_ik_unreachable_fails) ... ok
+test_independent_batch_member_can_finish_after_other_fails (test_t1_execution.ExecutionTests.test_independent_batch_member_can_finish_after_other_fails) ... ok
+test_initialization_is_bounded (test_t1_execution.ExecutionTests.test_initialization_is_bounded) ... ok
+test_invalid_waypoints_rejected (test_t1_execution.ExecutionTests.test_invalid_waypoints_rejected) ... ok
+test_legacy_reset_starts_new_command (test_t1_execution.ExecutionTests.test_legacy_reset_starts_new_command) ... ok
+test_missing_target_not_success (test_t1_execution.ExecutionTests.test_missing_target_not_success) ... ok
+test_multi_waypoint_all_executed (test_t1_execution.ExecutionTests.test_multi_waypoint_all_executed) ... ok
+test_nonfinite_progress_is_failure (test_t1_execution.ExecutionTests.test_nonfinite_progress_is_failure) ... ok
+test_physics_exception_is_terminal (test_t1_execution.ExecutionTests.test_physics_exception_is_terminal) ... ok
+test_pick_timeout_cleans_up_its_attachment (test_t1_execution.ExecutionTests.test_pick_timeout_cleans_up_its_attachment) ...  succ: True
+delta_pos 0.15 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.15 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.15 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.15 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.15 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.15 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.15 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.15 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.13 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.13 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.10999999999999999 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.10999999999999999 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.09 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.09 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.06999999999999999 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.06999999999999999 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.04999999999999999 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.04999999999999999 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.029999999999999985 delta_ori 0.0
+reach_pose succ_pos True succ_ori True
+reach_pose--- delta_pos: 0.029999999999999985 delta_ori: 0.0 success: True
+compute_inverse_kinematics--- actions: (array([0.3, 0. , 0. ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.15999999999999998 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.15999999999999998 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.15 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.15 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.13 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.13 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.10999999999999999 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.10999999999999999 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.09 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.09 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.06999999999999999 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.06999999999999999 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.04999999999999999 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.04999999999999999 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.029999999999999985 delta_ori 0.0
+reach_pose succ_pos True succ_ori True
+reach_pose--- delta_pos: 0.029999999999999985 delta_ori: 0.0 success: True
+compute_inverse_kinematics--- actions: (array([0.3, 0. , 0. ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.15999999999999998 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.15999999999999998 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.3, 0. , 0. ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.13999999999999999 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.13999999999999999 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.3, 0. , 0. ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.12 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.12 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.3, 0. , 0. ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.1 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.1 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.3, 0. , 0. ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.08000000000000002 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.08000000000000002 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.3, 0. , 0. ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.060000000000000026 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.060000000000000026 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.3, 0. , 0. ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.040000000000000036 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.040000000000000036 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.3, 0. , 0. ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.020000000000000018 delta_ori 0.0
+reach_pose succ_pos True succ_ori True
+reach_pose--- delta_pos: 0.020000000000000018 delta_ori: 0.0 success: True
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.15 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.15 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.15 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.15 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.13 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.13 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.10999999999999999 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.10999999999999999 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.09 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.09 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.06999999999999999 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.06999999999999999 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.04999999999999999 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.04999999999999999 delta_ori: 0.0 success: False
+compute_inverse_kinematics---ok
+test_single_waypoint_moves_before_success (test_t1_execution.ExecutionTests.test_single_waypoint_moves_before_success) ... ok
+test_skill_budget_exact_limit (test_t1_execution.ExecutionTests.test_skill_budget_exact_limit) ... ok
+test_successful_pick_requires_lift_and_five_frames (test_t1_execution.ExecutionTests.test_successful_pick_requires_lift_and_five_frames) ... ok
+test_hold_replaces_pending_joint_target (test_t1_execution.ObservationTests.test_hold_replaces_pending_joint_target) ... ok
+test_native_adapter_requires_both_finger_contacts (test_t1_execution.ObservationTests.test_native_adapter_requires_both_finger_contacts) ... ok
+test_nonfinite_rigid_pose_rejected (test_t1_execution.ObservationTests.test_nonfinite_rigid_pose_rejected) ... ok
+test_unrelated_robot_contact_not_grasp (test_t1_execution.ObservationTests.test_unrelated_robot_contact_not_grasp) ... ok
+test_encode_decode_and_execute_single_waypoint (test_t1_execution.ProtocolTests.test_encode_decode_and_execute_single_waypoint) ... ok
+test_failed_callback_does_not_pop_or_publish (test_t1_execution.ProtocolTests.test_failed_callback_does_not_pop_or_publish) ... ok
+test_incomplete_result_rejected (test_t1_execution.ProtocolTests.test_incomplete_result_rejected) ... ok
+test_ready_reconnect_cannot_advance_plan (test_t1_execution.ProtocolTests.test_ready_reconnect_cannot_advance_plan) ... ok
+test_result_bridge_preserves_failure (test_t1_execution.ProtocolTests.test_result_bridge_preserves_failure) ... ok
+test_socket_result_keeps_budget_reason (test_t1_execution.ProtocolTests.test_socket_result_keeps_budget_reason) ... ok
+test_translator_pathplanning_zero_based (test_t1_execution.ProtocolTests.test_translator_pathplanning_zero_based) ...  actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.029999999999999985 delta_ori 0.0
+reach_pose succ_pos True succ_ori True
+reach_pose--- delta_pos: 0.029999999999999985 delta_ori: 0.0 success: True
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.06]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.06 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.06 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.06]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.06 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.06 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.06]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.06 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.06 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.06]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.06 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.06 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.15 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.15 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.13 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.13 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.10999999999999999 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.10999999999999999 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.09 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.09 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.06999999999999999 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.06999999999999999 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.04999999999999999 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.04999999999999999 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.029999999999999985 delta_ori 0.0
+reach_pose succ_pos True succ_ori True
+reach_pose--- delta_pos: 0.029999999999999985 delta_ori: 0.0 success: True
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.15 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.15 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.13 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.13 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.10999999999999999 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.10999999999999999 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.09 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.09 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.06999999999999999 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.06999999999999999 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.04999999999999999 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.04999999999999999 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.029999999999999985 delta_ori 0.0
+reach_pose succ_pos True succ_ori True
+reach_pose--- delta_pos: 0.029999999999999985 delta_ori: 0.0 success: True
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.06]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.06 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.06 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.06]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.039999999999999994 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.039999999999999994 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.06]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.019999999999999997 delta_ori 0.0
+reach_pose succ_pos True succ_ori True
+reach_pose--- delta_pos: 0.019999999999999997 delta_ori: 0.0 success: True
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.15 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.15 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.13 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.13 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.10999999999999999 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.10999999999999999 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.09 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.09 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.06999999999999999 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.06999999999999999 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.04999999999999999 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.04999999999999999 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.029999999999999985 delta_ori 0.0
+reach_pose succ_pos True succ_ori True
+reach_pose--- delta_pos: 0.029999999999999985 delta_ori: 0.0 success: True
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.15 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.15 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.13 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.13 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.10999999999999999 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.10999999999999999 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.09 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.09 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.]))ok
+
+----------------------------------------------------------------------
+Ran 34 tests in 0.040s
+
+OK
+ succ: True
+delta_pos 0.06999999999999999 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.06999999999999999 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.04999999999999999 delta_ori 0.0
+reach_pose succ_pos False succ_ori True
+reach_pose--- delta_pos: 0.04999999999999999 delta_ori: 0.0 success: False
+compute_inverse_kinematics--- actions: (array([0.15, 0.  , 0.  ]), array([1., 0., 0., 0.])) succ: True
+delta_pos 0.029999999999999985 delta_ori 0.0
+reach_pose succ_pos True succ_ori True
+reach_pose--- delta_pos: 0.029999999999999985 delta_ori: 0.0 success: True

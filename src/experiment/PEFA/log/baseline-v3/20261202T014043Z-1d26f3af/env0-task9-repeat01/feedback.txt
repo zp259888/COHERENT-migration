@@ -1,0 +1,10 @@
+Round 01 | executed | Robot(22): EXECUTED [takeoff_from] <livingroom floor>(5); symbolic_effect=passed.
+Round 02 | executed | Robot(22): EXECUTED [movetowards] <dining table>(13); symbolic_effect=passed.
+Round 03 | executed | Robot(24): EXECUTED [grab] <plate>(51); symbolic_effect=passed.
+Round 04 | blocked | Robot(24): NOT_EXECUTED; agent_reasoning/carrier_not_landed. Quadrotor(22) must land on surface(13) before loading basket(25).
+Round 05 | executed | Robot(22): EXECUTED [land_on] <dining table>(13); symbolic_effect=passed.
+Round 06 | executed | Robot(24): EXECUTED [putinto] <plate>(51) into <basket>(25); symbolic_effect=passed.
+Round 07 | executed | Robot(22): EXECUTED [takeoff_from] <dining table>(13); symbolic_effect=passed.
+Round 08 | executed | Robot(22): EXECUTED [movetowards] <kitchen>(6); symbolic_effect=passed.
+Round 09 | executed | Robot(22): EXECUTED [movetowards] <high kitchen table>(35); symbolic_effect=passed.
+Round 10 | executed | Robot(22): EXECUTED [land_on] <high kitchen table>(35); symbolic_effect=passed.

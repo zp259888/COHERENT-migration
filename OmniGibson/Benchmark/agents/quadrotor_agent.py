@@ -14,6 +14,7 @@ import omni
 from pxr import Gf
 import omnigibson as og
 from constants import *
+from physical_agent_pose import read_body_pose, write_root_pose
 from scipy.spatial.transform import Rotation as R
 from agents.crazyflie import Crazyflie
 from omnigibson.prims.xform_prim import XFormPrim
@@ -34,6 +35,7 @@ import omni.isaac.dynamic_control._dynamic_control as omni_dc
 ## Quadrotor
 #############################################################################################
 class QuadrotorAgent(XFormPrim, Crazyflie):
+    base_pose_source = "PhysX_dynamic_control/articulation_root"
     def __init__(
             self, 
             name, 
@@ -59,6 +61,7 @@ class QuadrotorAgent(XFormPrim, Crazyflie):
             cam_height=256,
             cam_width=256
         ):
+        self._flight_target = None
         self._active = False
         self.keyboard_mode = keyboard_mode
 
@@ -272,6 +275,7 @@ class QuadrotorAgent(XFormPrim, Crazyflie):
         """
         super().post_reset()
         # reset
+        self._flight_target = None
         self._active = False
         
         self._controller.reset()
@@ -491,7 +495,15 @@ class QuadrotorAgent(XFormPrim, Crazyflie):
         self.active = False
         og.sim.add_physics_callback("quadrotor_move", callback_fn=self.on_physics_step)
 
+    def set_flight_target(self, position, orientation):
+        self._flight_target = (np.array(position, copy=True), np.array(orientation, copy=True))
+        self.set_curr_position_orientation(*self._flight_target)
+
     def on_physics_step(self, dt):
+        if self._flight_target is not None:
+            # Direct benchmark flight owns the root for all physics substeps.
+            self.set_curr_position_orientation(*self._flight_target)
+            return
         
         self.update()
         if dt is None:
@@ -548,56 +560,10 @@ class QuadrotorAgent(XFormPrim, Crazyflie):
 
     # 6D
     def set_curr_position_orientation(self, position, orientation):
-        # if position is not None:
-        #     position = self._backend_utils.convert(position, self._device)
-        #     position = self._backend_utils.expand_dims(position, 0)
-        # if orientation is not None:
-        #     orientation = self._backend_utils.convert(orientation, self._device)
-        #     orientation = self._backend_utils.expand_dims(orientation, 0)
-        # self._articulation_view.set_world_poses(position, orientation)
+        self.check_dc_interface()
+        write_root_pose(self._dc_interface, self._handle, self._root_handle,
+                        position, orientation, omni_dc.Transform, omni_dc.INVALID_HANDLE)
 
-        # handle = self._dc_interface.get_articulation(self.prim_path)
-        # print(self._prim_path)
-        # og.sim.step()
-        # handle = self._dc_interface.get_rigid_body(self._prim_path)
-        # # self._dc_interface.wake_up_articulation(handle)
-        # # orientation: scalar-first
-        # quat_back = orientation[[1, 2, 3, 0]]
-        # # set base state
-        # base_pose = omni_dc.Transform(position, quat_back)
-        
-        # self._dc_interface.set_rigid_body_pose(handle, base_pose)
-        # self._dc_interface.set_rigid_body_linear_velocity(handle, np.zeros(3))
-        # self._dc_interface.set_rigid_body_angular_velocity(handle, np.zeros(3))
-
-
-
-
-        # orientation: scalar-first
-        # quat_back = orientation[[1, 2, 3, 0]]
-        # # set base state
-        # base_pose = omni_dc.Transform(position, quat_back)
-        # self._dc_interface.set_rigid_body_pose(self._root_handle, base_pose)
-        # self._dc_interface.set_rigid_body_linear_velocity(self._root_handle, np.zeros(3))
-        # self._dc_interface.set_rigid_body_angular_velocity(self._root_handle, np.zeros(3))
-
-
-        # print(*list(position))
-        # translation = Gf.Vec3d(position)
-        
-        position = np.asarray(position, dtype=np.float32).tolist()
-        # xform = get_prim_at_path(self.prim_path)
-        self._prim.GetAttribute('xformOp:translate').Set(Gf.Vec3d(*position))
-        # self._prim.GetAttribute('xformOp:translate').Set(translation)
-        
-        if self._prim.GetAttribute("xformOp:orient").GetTypeName() == "quatf":
-            orientation = np.asarray(orientation, dtype=np.float16).tolist()
-            rotq = Gf.Quatf(*orientation)
-        else:
-            orientation = np.asarray(orientation, dtype=np.float32).tolist()
-            # print(*orientation)
-            rotq = Gf.Quatd(*orientation)
-        self._prim.GetAttribute("xformOp:orient").Set(rotq)
 
 
         # print("EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE")
@@ -608,24 +574,24 @@ class QuadrotorAgent(XFormPrim, Crazyflie):
 
     # 6D
     def get_curr_position_orientation(self):
-        # tmp_pose = self._dc_interface.get_rigid_body_pose(self._root_handle)
-        # pos = np.asarray(tmp_pose.p, dtype=np.float32)
-        # quat_back = np.asarray(tmp_pose.r, dtype=np.float32)
-        # quat_first = quat_back[[3, 0, 1, 2]]
+        self.check_dc_interface()
+        return read_body_pose(self._dc_interface, self._root_handle, omni_dc.INVALID_HANDLE)
 
-        pos = np.array(self._prim.GetAttribute('xformOp:translate').Get())
-        Gf_Quatd = self._prim.GetAttribute("xformOp:orient").Get()
-        orientaton = np.array([Gf_Quatd.real, Gf_Quatd.imaginary[0], Gf_Quatd.imaginary[1], Gf_Quatd.imaginary[2]])
-
-        return pos, orientaton
     
     
     def set_attach_prim(self, attached_prim_path):
         # self.attached_prim_path = attached_prim_path
-        self.attached_prim_list.append(attached_prim_path)
-        self.attached_prim_list.append(attached_prim_path+'/base_link')
+        if self.attached_prim_list and self.attached_prim_list[0] != attached_prim_path:
+            raise ValueError("Agent already holds a different target")
+        from apple_constraint import APPLE, bind
+        if attached_prim_path == APPLE and not self.attached_prim_list:
+            bind(self.prim_path+'/basket')
+            self._t1_carry_joint = True
+        self.attached_prim_list = [attached_prim_path, attached_prim_path+'/base_link']
 
     def attach(self):
+        if getattr(self, "_t1_carry_joint", False):
+            return
         # if self.attached_prim_path is not None:
         #     tmp_pose = self._dc_interface.get_rigid_body_pose(self._links[self.attach_link_names[0]]["handle"])
         #     attach_pos = np.asarray(tmp_pose.p, dtype=np.float32).tolist()
@@ -656,6 +622,10 @@ class QuadrotorAgent(XFormPrim, Crazyflie):
 
 
     def detach(self):
+        if getattr(self, "_t1_carry_joint", False):
+            from apple_constraint import unbind
+            unbind()
+            self._t1_carry_joint = False
         self.attached_prim_path = None
         self.attached_prim_list = []
 

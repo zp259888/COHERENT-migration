@@ -93,21 +93,15 @@ class UnitreeArm(Quadruped):
                 self._end_effector_prim_path = prim_path + "/gripperStator"
             else:
                 self._end_effector_prim_path = prim_path + "/" + end_effector_prim_name
-            if gripper_open_position is None:
-                gripper_open_position = np.array([-math.pi/2]) / get_stage_units()
-            if gripper_closed_position is None:
-                gripper_closed_position = np.array([-math.pi/4])
         else:
             if self._end_effector_prim_name is None:
                 self._end_effector_prim_path = prim_path + "/gripperStator"
             else:
                 self._end_effector_prim_path = prim_path + "/" + end_effector_prim_name
-            if gripper_open_position is None:
-                gripper_open_position = np.array([-math.pi/2]) / get_stage_units()
-            if gripper_closed_position is None:
-                gripper_closed_position = np.array([-math.pi/4])
-        gripper_open_position = np.array([-math.pi/2]) / get_stage_units()
-        gripper_closed_position = np.array([-math.pi/4])
+        if gripper_open_position is None:
+            gripper_open_position = np.array([-math.pi/2])
+        if gripper_closed_position is None:
+            gripper_closed_position = np.array([0.0])
 
         
         self._init_position = np.array(position) if position is not None else np.array([0.0, 0.0, 0.0])
@@ -806,7 +800,7 @@ class Z1ArmGripper(Gripper):
     def post_reset(self):
         Gripper.post_reset(self)
         self._set_joint_positions_func(
-            positions=self._default_state, joint_indices=[self._joint_dof_indicies[0], self._joint_dof_indicies[1]]
+            positions=self._default_state, joint_indices=[self._joint_dof_indicies[0]]
         )
         return
 
@@ -852,7 +846,7 @@ class Z1ArmGripper(Gripper):
                 current_joint_positions = self._get_joint_positions_func()
                 current_left_finger_position = current_joint_positions[self._joint_dof_indicies[0]]
                 target_joint_positions[self._joint_dof_indicies[0]] = (
-                    current_left_finger_position + self._action_deltas[0]
+                    max(self._joint_opened_positions[0], current_left_finger_position + self._action_deltas[0])
                 )
         elif action == "close":
             target_joint_positions = [None] * self._articulation_num_dofs

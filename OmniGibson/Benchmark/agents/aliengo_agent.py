@@ -12,6 +12,7 @@ from omnigibson.robots.robot_base import BaseRobot
 ###
 import omnigibson as og
 from constants import *
+from physical_agent_pose import read_body_pose, write_root_pose
 from agents.unitree_arm import UnitreeArm
 from agents.unitree_arm_controller import KinematicsSolver
 from omnigibson.prims.xform_prim import XFormPrim
@@ -37,6 +38,8 @@ from pxr import Gf
 ## Aliengo
 #############################################################################################
 class AliengoAgent(XFormPrim, UnitreeArm):
+    ee_pose_source = "PhysX_dynamic_control/gripperStator"
+    base_pose_source = "PhysX_dynamic_control/articulation_root"
     def __init__(
             self, 
             name,
@@ -339,65 +342,42 @@ class AliengoAgent(XFormPrim, UnitreeArm):
     #######################
     ## 
     def get_ee_position_orientation(self):
+        # Control/arrival must observe the actual gripper body, not model-only FK.
+        return self._physics_link_pose(self.eef_link_names)
+
+    def get_ee_fk_position_orientation(self):
+        # FK remains useful diagnostics, independently of the live-body reading.
+        base_pos, base_ori = self.get_arm_base_position_orientation()
+        self._ik_solver.get_kinematics_solver().set_robot_base_pose(base_pos, base_ori)
         ee_pos, ee_mat = self._ik_solver.compute_end_effector_pose()
-        quat_back = R.from_matrix(ee_mat).as_quat()
-        ee_quat = np.array([quat_back[3], quat_back[0], quat_back[1], quat_back[2]])
-        # scalar-first
-        return ee_pos, ee_quat
+        xyzw = R.from_matrix(ee_mat).as_quat()
+        return np.asarray(ee_pos), xyzw[[3, 0, 1, 2]]
+
+    def _physics_link_pose(self, link_name=None):
+        self.check_dc_interface()
+        handle = (self._root_handle if link_name is None else
+                  self._dc_interface.find_articulation_body(self._handle, link_name))
+        return read_body_pose(self._dc_interface, handle, omni_dc.INVALID_HANDLE)
+
     
 
     def get_arm_base_position_orientation(self):
-        # tmp_pose = self._dc_interface.get_rigid_body_pose(self._links[self.arm_link_names[0]]["handle"])
-        # arm_base_pos = np.asarray(tmp_pose.p, dtype=np.float32)
-        # quat_back = np.asarray(tmp_pose.r, dtype=np.float32)
-        # arm_base_ori = quat_back[[3, 0, 1, 2]]
-        # # scalar-first
-        # # print(arm_base_pos, "---------------------------------------------")
-        # return arm_base_pos, arm_base_ori
-    
+        return self._physics_link_pose(self.arm_link_names[0])
 
-
-        # armbase2base_pos = self._armbase_prim.GetAttribute('xformOp:translate').Get()
-        # armbase2base_orientaton = self._armbase_prim.GetAttribute("xformOp:orient").Get()
-        # base2world_pos = self._prim.GetAttribute('xformOp:translate').Get()
-        # base2world_orientaton = self._prim.GetAttribute("xformOp:orient").Get()
-        
-
-        # armbase2base = Gf.Matrix4d(1.0)
-        # armbase2base = armbase2base.SetTranslateOnly(armbase2base_pos)
-        # # print(armbase2base.SetTranslate(armbase2base_pos))
-        # armbase2base = armbase2base.SetRotateOnly(armbase2base_orientaton)
-        # # print(armbase2base.SetRotate(armbase2base_orientaton))
-        # # print(armbase2base)
-
-
-        # base2world = Gf.Matrix4d(1.0)
-        # base2world = base2world.SetTranslateOnly(base2world_pos)
-        # base2world = base2world.SetRotateOnly(base2world_orientaton)
-        # # print(base2world)
-
-        # armbase2world = base2world * armbase2base
-        armbase2world = omni.usd.get_world_transform_matrix(self._armbase_prim)
-        pos = np.array(armbase2world.ExtractTranslation())
-        
-        # print(armbase2base)
-        # quatd = Gf.Quatd(armbase2world.rotmx)
-        quatd = armbase2world.ExtractRotationQuat()
-        orientaton = np.array([quatd.real, 
-                               quatd.imaginary[0], 
-                               quatd.imaginary[1], 
-                               quatd.imaginary[2]])
-
-
-
-        return pos, orientaton
 
     def set_attach_prim(self, attached_prim_path):
         # self.attached_prim_path = attached_prim_path
-        self.attached_prim_list.append(attached_prim_path)
-        self.attached_prim_list.append(attached_prim_path+'/base_link')
+        if self.attached_prim_list and self.attached_prim_list[0] != attached_prim_path:
+            raise ValueError("Agent already holds a different target")
+        from apple_constraint import APPLE, bind
+        if attached_prim_path == APPLE and not self.attached_prim_list:
+            bind(self.prim_path+'/gripperStator')
+            self._t1_carry_joint = True
+        self.attached_prim_list = [attached_prim_path, attached_prim_path+'/base_link']
 
     def attach(self):
+        if getattr(self, "_t1_carry_joint", False):
+            return
         # if self.attached_prim_path is not None:
         #     tmp_pose = self._dc_interface.get_rigid_body_pose(self._links[self.attach_link_names[0]]["handle"])
         #     attach_pos = np.asarray(tmp_pose.p, dtype=np.float32).tolist()
@@ -456,6 +436,10 @@ class AliengoAgent(XFormPrim, UnitreeArm):
 
 
     def detach(self):
+        if getattr(self, "_t1_carry_joint", False):
+            from apple_constraint import unbind
+            unbind()
+            self._t1_carry_joint = False
         self.attached_prim_path = None
         self.attached_prim_list = []
 
@@ -796,39 +780,12 @@ class AliengoAgent(XFormPrim, UnitreeArm):
 
     # 6D
     def set_curr_position_orientation(self, position, orientation):
+        # Move the live articulation root. Authoring only the parent Xform moved
+        # the visual/model frame without moving the physical fingers in v1-v3.
+        self.check_dc_interface()
+        write_root_pose(self._dc_interface, self._handle, self._root_handle,
+                        position, orientation, omni_dc.Transform, omni_dc.INVALID_HANDLE)
 
-        # if position is not None:
-        #     position = self._backend_utils.convert(position, self._device)
-        #     position = self._backend_utils.expand_dims(position, 0)
-        # if orientation is not None:
-        #     orientation = self._backend_utils.convert(orientation, self._device)
-        #     orientation = self._backend_utils.expand_dims(orientation, 0)
-        # self._articulation_view.set_world_poses(position, orientation)
-
-        # print(og.sim.is_playing())
-        # handle = self._dc_interface.get_articulation(self.prim_path)
-        # # orientation: scalar-first
-        # quat_back = orientation[[1, 2, 3, 0]]
-        # # set base state
-        # base_pose = omni_dc.Transform(position, quat_back)
-        # self._dc_interface.set_rigid_body_pose(handle, base_pose)
-        # self._dc_interface.set_rigid_body_linear_velocity(handle, np.zeros(3))
-        # self._dc_interface.set_rigid_body_angular_velocity(handle, np.zeros(3))
-        
-
-        position = np.asarray(position, dtype=np.float32).tolist()
-        # xform = get_prim_at_path(self.prim_path)
-        self._prim.GetAttribute('xformOp:translate').Set(Gf.Vec3d(*position))
-        # self._prim.GetAttribute('xformOp:translate').Set(translation)
-        
-        if self._prim.GetAttribute("xformOp:orient").GetTypeName() == "quatf":
-            orientation = np.asarray(orientation, dtype=np.float16).tolist()
-            rotq = Gf.Quatf(*orientation)
-        else:
-            orientation = np.asarray(orientation, dtype=np.float32).tolist()
-            # print(*orientation)
-            rotq = Gf.Quatd(*orientation)
-        self._prim.GetAttribute("xformOp:orient").Set(rotq)
         
         # # orientation: scalar-first
         # quat_back = orientation[[1, 2, 3, 0]]
@@ -841,16 +798,8 @@ class AliengoAgent(XFormPrim, UnitreeArm):
 
     # 6D
     def get_curr_position_orientation(self):
-        # tmp_pose = self._dc_interface.get_rigid_body_pose(self._root_handle)
-        # pos = np.asarray(tmp_pose.p, dtype=np.float32)
-        # quat_back = np.asarray(tmp_pose.r, dtype=np.float32)
-        # quat_first = quat_back[[3, 0, 1, 2]]
-        # return pos, quat_first
-        pos = np.array(self._prim.GetAttribute('xformOp:translate').Get())
-        Gf_Quatd = self._prim.GetAttribute("xformOp:orient").Get()
-        orientaton = np.array([Gf_Quatd.real, Gf_Quatd.imaginary[0], Gf_Quatd.imaginary[1], Gf_Quatd.imaginary[2]])
+        return self._physics_link_pose()
 
-        return pos, orientaton
     
     def always_z_up(self, quat):
         _mat = R.from_quat(quat).as_matrix()

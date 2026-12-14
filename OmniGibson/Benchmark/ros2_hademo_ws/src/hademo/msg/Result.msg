@@ -1,3 +1,4 @@
+string message_kind
 hademo/ResultInfo franka_0
 hademo/ResultInfo franka_1
 hademo/ResultInfo franka_2

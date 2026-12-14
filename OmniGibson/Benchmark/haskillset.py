@@ -13,6 +13,7 @@ from omni.isaac.dynamic_control import _dynamic_control
 
 
 from tasks import *
+from t1_skills import T1SkillMixin
 
 class DistanceSet:
     def __init__(self):
@@ -42,21 +43,14 @@ class DistanceSet:
 
 
     def _judge_qua_close(self, q0_scalar_first,q1_scalar_first):
-        # input (w, x, y, z)
-        q0 = np.array([q0_scalar_first[1], q0_scalar_first[2], q0_scalar_first[3], q0_scalar_first[0]])
-        q1 = np.array([q1_scalar_first[1], q1_scalar_first[2], q1_scalar_first[3], q1_scalar_first[0]])
+        a = np.asarray(q0_scalar_first, dtype=float)
+        b = np.asarray(q1_scalar_first, dtype=float)
+        scale = np.linalg.norm(a)*np.linalg.norm(b)
+        if not np.isfinite(scale) or scale < 1e-12:
+            raise ValueError('Invalid orientation in arrival check')
+        angle = 2*np.arccos(np.clip(abs(np.dot(a,b))/scale, 0., 1.))
+        return angle, angle < self.threshold_delta_quat
 
-        #input   q0,q1  (x,y,z,w)
-        q11 = np.array([-q1[0],-q1[1],-q1[2],q1[3]])   
-        mul = self._qua_multi(q11,q0,0)    
-        logq = self._qua_log(mul)
-        dis_qua = np.linalg.norm(logq) *2.0
-        # print('dis_qua', dis_qua)
-        if dis_qua < self.threshold_delta_quat:
-            return dis_qua, True
-        else:
-            return dis_qua, False
-    
     def _quat_first_from_XYZ_euler(self, euler):
         quat_first = get_quaternion_from_euler(euler)
         return quat_first
@@ -183,7 +177,7 @@ class LogSet:
 
 
 
-class SkillSet(DistanceSet):
+class SkillSet(T1SkillMixin, DistanceSet):
     def __init__(self, task_name, agents):
         super().__init__()
         self.task_name = task_name
@@ -242,6 +236,7 @@ class SkillSet(DistanceSet):
         self._default_quadrotor_delta_turn = 6. / 180. * math.pi  # euler-format
         
 
+        self._init_execution()
         self.reset()
         # not done & not success: is ok
         # done & success: action is executed successfully
@@ -277,113 +272,24 @@ class SkillSet(DistanceSet):
 
 
     def reset_franka_default_states(self):
-        # franka
-        
-        default_gripper_opened = False
-        ####################################################
+        for name in self.franka_name_list:
+            self._initialization_skill(name, self.franka_close_gripper)
+            self.reset_franka_cache(name)
 
-        for agent_name in self.agents_dict.keys():
-            if "franka" not in agent_name:
-                continue
-            if default_gripper_opened:
-                franka_gripper_opened = False
-                while not franka_gripper_opened:
-                    _, franka_gripper_opened, _ = self.franka_open_gripper(agent_name)
-                    
-                    og.sim.step()
-            else:
-                franka_gripper_closed = False
-                while not franka_gripper_closed:
-                    _, franka_gripper_closed, _ = self.franka_close_gripper(agent_name)
-                    
-                    og.sim.step()
-
-            print("***************** Franka *****************")
-            print("%s Gripper: %s" % (agent_name, "opened" if self.agents_dict[agent_name].is_gripper_fully_opened() else "closed"))
-    
-            self.reset_franka_cache(agent_name)
 
 
     def reset_aliengo_default_states(self):
-        # aliengo
+        for name in self.aliengo_name_list:
+            self._initialization_skill(name, self.aliengo_dog_stand_begin_to_manipulate)
+            self._initialization_skill(name, self.aliengo_arm_close_gripper)
+            self.reset_aliengo_cache(name)
 
-        default_dog_active = False
-        default_gripper_opened = False
-        ####################################################
-
-        for agent_name in self.agents_dict.keys():
-            if "aliengo" not in agent_name:
-                continue
-            begin_to_mani = False
-            while not begin_to_mani:
-                _, begin_to_mani, _ = self.aliengo_dog_stand_begin_to_manipulate(agent_name)
-                og.sim.step()
-            
-            if default_gripper_opened:
-                aliengo_gripper_opened = False
-                while not aliengo_gripper_opened:
-                    _, aliengo_gripper_opened, _ = self.aliengo_arm_open_gripper(agent_name)
-                    
-                    og.sim.step()
-            else:
-                aliengo_gripper_closed = False
-                while not aliengo_gripper_closed:
-                    _, aliengo_gripper_closed, _ = self.aliengo_arm_close_gripper(agent_name)
-                    
-                    og.sim.step()
-
-            if default_dog_active:
-                begin_to_move = False
-                while not begin_to_move:
-                    _, begin_to_move, _ = self.aliengo_dog_stand_begin_to_move(agent_name)
-                    og.sim.step()
-
-                # for i in range(300):
-                #     og.sim.step()
-            else:
-                begin_to_mani = False
-                while not begin_to_mani:
-                    _, begin_to_mani, _ = self.aliengo_dog_stand_begin_to_manipulate(agent_name)
-                    og.sim.step()
-
-                    
-            print("***************** Aliengo *****************")
-            print("%s Dog is active: %s" % (agent_name, "True" if self.agents_dict[agent_name].dog_active else "False"))
-            print("%s Gripper: %s" % (agent_name, "opened" if self.agents_dict[agent_name].is_gripper_fully_opened() else "closed"))
-
-
-            self.reset_aliengo_cache(agent_name)
 
     def reset_quadrotor_default_states(self):
-        # aliengo
+        for name in self.quadrotor_name_list:
+            self.agents_dict[name].active = False
+            self.reset_quadrotor_cache(name)
 
-        default_quadrotor_active = False
-        if not default_quadrotor_active:
-            default_quadrotor_state = "land"
-        else:
-            default_quadrotor_state = "takeoff"
-        ####################################################
-
-
-
-        for agent_name in self.agents_dict.keys():
-            if "quadrotor" not in agent_name:
-                continue
-            self.agents_dict[agent_name].active = default_quadrotor_active
-
-            if default_quadrotor_state == "takeoff":
-                reach_default_state = False
-                while not reach_default_state:
-                    _, reach_default_state, _ = self.quadrotor_takeoff(agent_name)
-
-                og.sim.step()
-
-            print("***************** Quadrotor *****************")
-            print("%s is active: %s" % (agent_name, "True" if self.agents_dict[agent_name].active else "False"))
-            print("%s  state: %s" % (agent_name, default_quadrotor_state))
-
-    
-            self.reset_quadrotor_cache(agent_name)
     
 
 
@@ -394,6 +300,7 @@ class SkillSet(DistanceSet):
 
     def reset_franka_waypoint_ind(self, agent_name):
         assert "franka" in agent_name
+        self.begin_command(agent_name)
         self.agents_waypoint_dict[agent_name] = {
                     "cnt": 0,
                 }
@@ -414,6 +321,7 @@ class SkillSet(DistanceSet):
         
     def reset_aliengo_waypoint_ind(self, agent_name):
         assert "aliengo" in agent_name
+        self.begin_command(agent_name)
         self.agents_waypoint_dict[agent_name] = {
             "arm_cnt": 0,
             "dog_cnt": 0
@@ -427,6 +335,7 @@ class SkillSet(DistanceSet):
 
     def reset_quadrotor_waypoint_ind(self, agent_name):
         assert "quadrotor" in agent_name
+        self.begin_command(agent_name)
         self.agents_waypoint_dict[agent_name] = {
             "cnt": 0,
         }
@@ -479,93 +388,21 @@ class SkillSet(DistanceSet):
         return done, success, info
 
     def franka_pick(self, agent_name, attached_prim_path, waypoint_pos, waypoint_ori, waypoint_ind):
-        
-
-        done = False
-        success = False
-        info = {"waypoint_ind": waypoint_ind}
-
-        if not self.agents_dict[agent_name].is_gripper_fully_opened():
-            # "`Pick` can only be done when the gripper is fully opened"
-            done, success, info = self.franka_open_gripper(agent_name)
-            return done, success, info
-        
-        
-        move_done, move_success, move_info = self.franka_move_with_waypoints(agent_name, waypoint_pos, waypoint_ori, waypoint_ind)
-        info.update(move_info)
-        if move_done and move_success:
-            if attached_prim_path is not None:
-                self.agents_dict[agent_name].set_attach_prim(attached_prim_path)
-                done, success, _ = self.franka_close_gripper(agent_name)
-            else:
-                done = success = True
-
-        if move_done and not move_success:
-            done = True
-            return done, success, info
-        
-        return done, success, info
-
-    def franka_place(self, agent_name, waypoint_pos, waypoint_ori, waypoint_ind):
+        return self._t1_pick(agent_name, attached_prim_path, waypoint_pos, waypoint_ori, waypoint_ind, 'franka')
 
 
-        done = False
-        success = False
-        info = {"waypoint_ind": waypoint_ind}
-
-        
-        move_done, move_success, move_info = self.franka_move_with_waypoints(agent_name, waypoint_pos, waypoint_ori, waypoint_ind)
-        print('franka_move_with_waypoints---',"move_done:", move_done, "move_success:", move_success, "move_info:", move_info)
-        info.update(move_info)
-        if move_done and move_success:
-            done, success, _ = self.franka_open_gripper(agent_name)
-            print('franka_open_gripper---',"done:", done, "success:", success)
-            self.agents_dict[agent_name].detach()
-        if move_done and not move_success:
-            done = True
-            return done, success, info
-        
-        return done, success, info
+    def franka_place(self, agent_name, waypoint_pos, waypoint_ori, waypoint_ind, support_path=None):
+        if support_path == '/World/wicker_basket_dgkhyn_0':
+            from container_place import place_in_container
+            return place_in_container(self, agent_name, support_path, waypoint_pos, waypoint_ori, waypoint_ind)
+        return self._supported_place(agent_name, waypoint_pos, waypoint_ori, waypoint_ind,
+                                     'franka', support_path)
 
     def franka_move_with_waypoints(self, agent_name, waypoint_pos, waypoint_ori, waypoint_ind):
-        done = False
-        success = False
-        info = {"waypoint_ind": waypoint_ind}
-        
-        
-        if len(waypoint_pos) != len(waypoint_ori):
-            done = True
-            info["errorFlag"] = 4  # "Illegal dimenstions"
-            return done, success, info
-        
+        return self._t1_move_waypoints(agent_name, waypoint_pos, waypoint_ori, waypoint_ind, 'franka')
 
-        if waypoint_ind >= len(waypoint_pos):
-            done = success = True
-            return done, success, info
-
-        sub_done, sub_success, sub_info = self._franka_move_to_pose(agent_name, waypoint_pos[waypoint_ind], waypoint_ori[waypoint_ind])
-        print('_franka_move_to_pose---',"move_done:", sub_done, "move_success:", sub_success, "move_info:", sub_info)
-        if sub_done and sub_success:
-            waypoint_ind += 1
-            if waypoint_ind == len(waypoint_pos):
-                done = success = True
-                info["waypoint_ind"] = len(waypoint_pos)  # Number of completed waypoints
-                return done, success, info
-            else:
-                info["waypoint_ind"] = waypoint_ind
-                return done, success, info
-        if sub_done and not sub_success:
-            # failed in waypoints[ind]
-
-            done = True
-            info.update(sub_info)
-            
-            return done, success, info
-
-
-        return done, success, info
     
-    def _franka_move_to_pose(self, agent_name, position, orientation):
+    def _franka_move_to_pose(self, agent_name, position, orientation, position_tolerance=None):
         # quat scalar-first
         done = False
         success = False
@@ -575,18 +412,26 @@ class SkillSet(DistanceSet):
             info["errorFlag"] = 4  # "Illegal dimenstions"
             return done, success, info
         
+        agent = self.agents_dict[agent_name]
+        base, base_q = agent.get_arm_base_position_orientation()
+        agent._ik_solver.get_kinematics_solver().set_robot_base_pose(base, base_q)
         more_check_num = 3
+        ik_options = {} if position_tolerance is None else {'position_tolerance': position_tolerance}
         
         for i in range(more_check_num):
             actions, succ = self.agents_dict[agent_name]._ik_solver.compute_inverse_kinematics(
                 target_position=position,
                 target_orientation=orientation,
+                **ik_options
             )
             if succ:
                 break
         print('compute_inverse_kinematics---',"actions:", actions, "succ:", succ)
 
         if succ:
+            if self.agents_memory_dict[agent_name].get('placement') and hasattr(actions,'joint_positions'):
+                from t1_skills import _limit_placement_joint_step
+                info['ik_step_scale'] = _limit_placement_joint_step(agent, actions)
             self.agents_dict[agent_name].apply_action(actions)
             self.agents_dict[agent_name].attach()
             
@@ -618,6 +463,7 @@ class SkillSet(DistanceSet):
         else:
             done = True
             info["errorFlag"] = 0  # "IK failed"
+            info["reason"] = "ik_failed"
             return done, success, info
         
             # carb.log_warn("IK did not converge to a solution.  No action is being taken.")
@@ -665,55 +511,8 @@ class SkillSet(DistanceSet):
         return done, success, {}
     
     def aliengo_dog_move_with_waypoints(self, agent_name, waypoint_pos, waypoint_ori, waypoint_ind):
-        
-        done = False
-        success = False
-        info = {"waypoint_ind": waypoint_ind}
+        return self._t1_move_waypoints(agent_name, waypoint_pos, waypoint_ori, waypoint_ind, 'aliengo_dog')
 
-        self.agents_dict[agent_name].dog_active = True
-        
-        
-        if len(waypoint_pos) != len(waypoint_ori):
-            done = True
-            info["errorFlag"] = 4  # "Illegal dimenstions"
-            return done, success, info
-        
-
-        if waypoint_ind >= len(waypoint_pos):
-            done = success = True
-            return done, success, info
-
-        waypoint_pos[:, 2] = self.agents_dict[agent_name].default_begin_to_move_height
-        
-
-        if waypoint_ind != self.agents_waypoint_dict[agent_name]['dog_cnt']:
-            self.agents_waypoint_dict[agent_name]['dog_cnt'] = waypoint_ind
-            self.reset_aliengo_cache(agent_name)
-            
-
-            
-
-        sub_done, sub_success, sub_info = self._aliengo_dog_move_to_pose(agent_name, waypoint_pos[waypoint_ind], waypoint_ori[waypoint_ind])
-        
-        if sub_done and sub_success:
-            waypoint_ind += 1
-            if waypoint_ind == len(waypoint_pos):
-                done = success = True
-                info["waypoint_ind"] = len(waypoint_pos)  # Number of completed waypoints
-                return done, success, info
-            else:
-                info["waypoint_ind"] = waypoint_ind
-                return done, success, info
-        if sub_done and not sub_success:
-            # failed in waypoints[ind]
-
-            done = True
-            info.update(sub_info)
-            
-            return done, success, info
-
-
-        return done, success, info
 
 
     def _aliengo_dog_move_to_pose(self, agent_name, position, orientation):
@@ -739,7 +538,7 @@ class SkillSet(DistanceSet):
         goal_yaw = get_xyz_euler_from_quaternion(orientation)[2]
 
         diff_pos = position - curr_pos
-        diff_yaw = goal_yaw - curr_yaw
+        diff_yaw = (goal_yaw - curr_yaw + np.pi) % (2*np.pi) - np.pi
 
         if np.linalg.norm(diff_pos) <= self._default_aliengo_delta_pos and abs(diff_yaw) <= self._default_aliengo_delta_turn:
             self.agents_dict[agent_name].set_curr_position_orientation(position, orientation)
@@ -759,7 +558,7 @@ class SkillSet(DistanceSet):
             temp_goal_yaw += diff_yaw
         else:
             # temp_goal_yaw += diff_yaw / abs(diff_yaw) * self._default_aliengo_delta_turn
-            temp_goal_yaw += diff_yaw / diff_yaw * self._default_aliengo_delta_turn
+            temp_goal_yaw += np.sign(diff_yaw) * self._default_aliengo_delta_turn
 
         temp_goal_quat = get_quaternion_from_euler(np.array([0, 0, temp_goal_yaw]))
         # work when sim.step()
@@ -770,99 +569,16 @@ class SkillSet(DistanceSet):
 
 
     def aliengo_arm_pick(self, agent_name, attached_prim_path, waypoint_pos, waypoint_ori, waypoint_ind):
-        # self._aliengo_stand_still_state = None
-        self.aliengo_dog_stand_still(agent_name)
-        done = False
-        success = False
-        info = {"waypoint_ind": waypoint_ind}
-
-        
-        
-        move_done, move_success, move_info = self.aliengo_arm_move_with_waypoints(agent_name, waypoint_pos, waypoint_ori, waypoint_ind)
-        print('aliengo_arm_move_with_waypoints---',"move_done:", move_done, "move_success:", move_success, "move_info:", move_info)
-        info.update(move_info)
-        # import ipdb
-        # ipdb.set_trace()
-        if move_done and move_success:
-            # pass
-            # time.sleep(1)
-            if attached_prim_path is not None:
-                self.agents_dict[agent_name].set_attach_prim(attached_prim_path)
-                done, success, _ = self.aliengo_arm_close_gripper(agent_name)
-            else:
-                done = success = True
-
-        if move_done and not move_success:
-            done = True
-            return done, success, info
-        
-        return done, success, info
-
-    def aliengo_arm_place(self, agent_name, waypoint_pos, waypoint_ori, waypoint_ind):
-        # self._aliengo_stand_still_state = None
-        self.aliengo_dog_stand_still(agent_name)
-        done = False
-        success = False
-        info = {"waypoint_ind": waypoint_ind}
+        return self._t1_pick(agent_name, attached_prim_path, waypoint_pos, waypoint_ori, waypoint_ind, 'aliengo_arm')
 
 
-        move_done, move_success, move_info = self.aliengo_arm_move_with_waypoints(agent_name, waypoint_pos, waypoint_ori, waypoint_ind)
-        
-        info.update(move_info)
-        if move_done and move_success:
-            done, success, _ = self.aliengo_arm_open_gripper(agent_name)
-            self.agents_dict[agent_name].detach()
-        if move_done and not move_success:
-            done = True
-            return done, success, info
-        
-        return done, success, info
-
+    def aliengo_arm_place(self, agent_name, waypoint_pos, waypoint_ori, waypoint_ind, support_path=None):
+        return self._supported_place(agent_name, waypoint_pos, waypoint_ori, waypoint_ind,
+                                     'aliengo_arm', support_path)
 
     def aliengo_arm_move_with_waypoints(self, agent_name, waypoint_pos, waypoint_ori, waypoint_ind):
-        # self._aliengo_stand_still_state = None
-        self.aliengo_dog_stand_still(agent_name)
-        done = False
-        success = False
-        info = {"waypoint_ind": waypoint_ind}
+        return self._t1_move_waypoints(agent_name, waypoint_pos, waypoint_ori, waypoint_ind, 'aliengo_arm')
 
-        
-        
-        
-        if len(waypoint_pos) != len(waypoint_ori):
-            done = True
-            info["errorFlag"] = 4  # "Illegal dimenstions"
-            return done, success, info
-        
-        if waypoint_ind >= len(waypoint_pos):
-            done = success = True
-            return done, success, info
-
-        if self.agents_memory_dict[agent_name]['arm_base_pos'] is None:
-            self.agents_memory_dict[agent_name]['arm_base_pos'], self.agents_memory_dict[agent_name]['arm_base_quat_first'] = self.agents_dict[agent_name].get_arm_base_position_orientation()
-            self.agents_dict[agent_name]._ik_solver.get_kinematics_solver().set_robot_base_pose(self.agents_memory_dict[agent_name]['arm_base_pos'], self.agents_memory_dict[agent_name]['arm_base_quat_first'])
-            # print("I am here!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")
-        sub_done, sub_success, sub_info = self._aliengo_arm_move_to_pose(agent_name, waypoint_pos[waypoint_ind], waypoint_ori[waypoint_ind])
-        print('_aliengo_arm_move_to_pose---',"move_done:", sub_done, "move_success:", sub_success, "move_info:", sub_info)
-        if sub_done and sub_success:
-            waypoint_ind += 1
-            if waypoint_ind == len(waypoint_pos):
-                done = success = True
-                info["waypoint_ind"] = len(waypoint_pos) # Number of completed waypoints
-                return done, success, info
-            else:
-                info["waypoint_ind"] = waypoint_ind
-                return done, success, info
-        if sub_done and not sub_success:
-            # failed in waypoints[ind]
-
-            done = True
-            info.update(sub_info)
-            
-            return done, success, info
-
-
-        return done, success, info
         
 
     def _aliengo_arm_move_to_pose(self, agent_name, position, orientation):
@@ -900,30 +616,14 @@ class SkillSet(DistanceSet):
             ee_pos, ee_quat_first = self.agents_dict[agent_name].get_ee_position_orientation()
             delta_pos, delta_ori, success = self.reach_pose(my_pos=ee_pos, my_ori=ee_quat_first, goal_pos=position, goal_ori=orientation)
             print('reach_pose---',"delta_pos:", delta_pos, "delta_ori:", delta_ori, "success:", success)
-            # print(self.agents_memory_dict[agent_name]['prev_ee_pos'])
-            # print("-------------------------------------------------------")
-            if self.agents_memory_dict[agent_name]['prev_ee_pos'] is not None:
-                _, _, success = self.reach_pose(my_pos=self.agents_memory_dict[agent_name]['prev_ee_pos'], 
-                                                my_ori=self.agents_memory_dict[agent_name]['prev_ee_quat_first'], 
-                                                goal_pos=ee_pos, 
-                                                goal_ori=ee_quat_first)  
-                
-                self.agents_memory_dict[agent_name]['prev_ee_pos'] = ee_pos
-                self.agents_memory_dict[agent_name]['prev_ee_quat_first'] = ee_quat_first
-        
-                if success:
-                    done = True
-                    info["errorFlag"] = 1  # "Not reach"
-            else:
-                self.agents_memory_dict[agent_name]['prev_ee_pos'] = ee_pos
-                self.agents_memory_dict[agent_name]['prev_ee_quat_first'] = ee_quat_first
-                
-                
-                
+            # Only proximity to the requested target is success. Stagnation is
+            # handled by the bounded runner; two similar frames are not arrival.
+            done = bool(success)
 
         else:
             done = True
             info["errorFlag"] = 0  # "IK failed"
+            info["reason"] = "ik_failed"
 
         return done, success, info
         
@@ -1000,6 +700,13 @@ class SkillSet(DistanceSet):
     ## Quadrotor
 
     def quadrotor_set_attached_prim_path(self, agent_name, attached_prim_path):
+        from apple_constraint import APPLE, basket_contacts
+        if attached_prim_path == APPLE:
+            import omnigibson as og
+            obj = og.sim.scene.object_registry('name', APPLE.rsplit('/', 1)[-1])
+            support = basket_contacts(self.agents_dict[agent_name], obj)
+            if not support:
+                return False, False, dict(phase='await_basket_contact', support_links=[])
         self.agents_dict[agent_name].set_attach_prim(attached_prim_path)
         done = success = True
         return done, success, {}
@@ -1012,45 +719,39 @@ class SkillSet(DistanceSet):
         return done, success, {}
 
     def quadrotor_hover(self, agent_name):
-        # if not self.agents_dict[agent_name].active:
-        #     return True, True, {}
-        
-        if self.agents_memory_dict[agent_name]['hover_state'] is None:
-            self.agents_memory_dict[agent_name]['hover_state'] = self.agents_dict[agent_name].get_state()
-            self.agents_memory_dict[agent_name]['hover_state'].base_frame.quat = self.agents_dict[agent_name].always_z_up(self.agents_memory_dict[agent_name]['hover_state'].base_frame.quat)
-        
-        done = success = True
-
-        # cast joint state to numpy float32
-        self.agents_dict[agent_name].set_body_pose_from_state(self.agents_memory_dict[agent_name]['hover_state'])
-        return done, success, {}
-    
+        agent = self.agents_dict[agent_name]
+        memory = self.agents_memory_dict[agent_name]
+        if memory.get('hover_state') is None:
+            position, orientation = agent.get_curr_position_orientation()
+            yaw = get_xyz_euler_from_quaternion(orientation)[2]
+            memory['hover_state'] = (position.copy(), get_quaternion_from_euler(np.array([0., 0., yaw])))
+        agent.set_flight_target(*memory['hover_state'])
+        return True, True, {}
 
     def quadrotor_takeoff(self, agent_name):
-        # start_time = time.time()
-        # while time.time() - start_time < 5:
-            
-        #     og.sim.step()
-        self.agents_memory_dict[agent_name]['hover_state'] = None
-        self.agents_dict[agent_name].active = True
-        pos, quat_first = self.agents_dict[agent_name].get_curr_position_orientation()
-        print("takeoff:", pos)
-        print("takeoff:", quat_first)
-        pos[2] = quadrotor_defaults["hover_height"]
-        done, success, info = self._quadrotor_move_to_pose(agent_name, position=pos, orientation=quat_first)
+        from constants import quadrotor_defaults
+        agent = self.agents_dict[agent_name]
+        memory = self.agents_memory_dict[agent_name]
+        if 'takeoff_goal' not in memory:
+            position, orientation = agent.get_curr_position_orientation()
+            goal = position.copy()
+            goal[2] = quadrotor_defaults['hover_height']
+            memory['takeoff_goal'] = (goal, orientation.copy())
+            agent.active = True
+        return self._quadrotor_move_to_pose(agent_name, *memory['takeoff_goal'])
 
-        return done, success, info
-        
     def quadrotor_land(self, agent_name, waypoint_pos, waypoint_ori, waypoint_ind):
-        self.reset_quadrotor_cache(agent_name)
-        
         done = False
         success = False
         info = {"waypoint_ind": waypoint_ind}
         
+        if (not len(waypoint_pos) or waypoint_ind != self._waypoint_progress.get((agent_name,'quadrotor'),0)):
+            return True, False, dict(info, reason='invalid_waypoint_index')
         if waypoint_ind < len(waypoint_pos):
             move_done, move_success, move_info = self.quadrotor_move_with_waypoints(agent_name, waypoint_pos, waypoint_ori, waypoint_ind)
             info.update(move_info)
+            if move_done and not move_success:
+                return True, False, info
         else:
             land_pos = waypoint_pos[-1]
             land_ori = waypoint_ori[-1]
@@ -1067,94 +768,49 @@ class SkillSet(DistanceSet):
 
     
     def quadrotor_move_with_waypoints(self, agent_name, waypoint_pos, waypoint_ori, waypoint_ind):
-        self.reset_quadrotor_cache(agent_name)
-        
-        done = False
-        success = False
-        info = {"waypoint_ind": waypoint_ind}
+        return self._t1_move_waypoints(agent_name, waypoint_pos, waypoint_ori, waypoint_ind, 'quadrotor')
 
-        if len(waypoint_pos) != len(waypoint_ori):
-            done = True
-            info["errorFlag"] = 4  # "Illegal dimenstions"
-            return done, success, info
-        if not self.agents_dict[agent_name].active:
-            info["errorFlag"] = 7  # "Not takeoff"
-            done = True
-            return done, success, info
-        if waypoint_ind != self.agents_waypoint_dict[agent_name]['cnt']:
-            self.agents_waypoint_dict[agent_name]['cnt'] = waypoint_ind
-            
-        _waypoint_pos = waypoint_pos.copy()
-        _waypoint_ori = waypoint_ori.copy()
-        _waypoint_pos[:, 2] = quadrotor_defaults["hover_height"]
-
-        sub_done, sub_success, sub_info = self._quadrotor_move_to_pose(agent_name, _waypoint_pos[waypoint_ind], _waypoint_ori[waypoint_ind])
-        
-        if sub_done and sub_success:
-            waypoint_ind += 1
-            if waypoint_ind == len(waypoint_pos):
-                done = success = True
-                info["waypoint_ind"] = len(waypoint_pos)  # Number of completed waypoints
-                return done, success, info
-            else:
-                info["waypoint_ind"] = waypoint_ind
-                return done, success, info
-        if sub_done and not sub_success:
-            # failed in waypoints[ind]
-
-            done = True
-            info.update(sub_info)
-            
-            return done, success, info
-
-
-        return done, success, info
     
     
     def _quadrotor_move_to_pose(self, agent_name, position, orientation):
-        self.reset_quadrotor_cache(agent_name)
-        
-        done = False
-        success = False
-        info = {}
-
-        
-        # scalar-first
-        curr_pos, curr_ori = self.agents_dict[agent_name].get_curr_position_orientation()
-        curr_yaw = get_xyz_euler_from_quaternion(curr_ori)[2]
-        goal_yaw = get_xyz_euler_from_quaternion(orientation)[2]
-
-        # print("goal:", position)
-        # print("curr_pos:", curr_pos)
-        diff_pos = position - curr_pos
-        diff_yaw = goal_yaw - curr_yaw
-        # print("diff_pos:", diff_pos)
-        if np.linalg.norm(diff_pos) <= self._default_quadrotor_delta_pos and abs(diff_yaw) <= self._default_quadrotor_delta_turn:
-            self.agents_dict[agent_name].attach()
-            self.agents_dict[agent_name].set_curr_position_orientation(position, orientation)
-
-            done = success = True
-            return done, success, info
-        
-
-
-        temp_goal_pos = curr_pos.copy()
-        temp_goal_yaw = curr_yaw
-        if np.linalg.norm(diff_pos) <= self._default_quadrotor_delta_pos:
-            temp_goal_pos += diff_pos
-        else:
-            temp_goal_pos += diff_pos / np.linalg.norm(diff_pos) * self._default_quadrotor_delta_pos
-            
-        if abs(diff_yaw) <= self._default_quadrotor_delta_turn:
-            temp_goal_yaw += diff_yaw
-        else:
-            temp_goal_yaw += diff_yaw / abs(diff_yaw) * self._default_quadrotor_delta_turn
-            
-
-        temp_goal_quat = get_quaternion_from_euler(np.array([0, 0, temp_goal_yaw]))
-        # work when sim.step()
-        self.agents_dict[agent_name].attach()
-        self.agents_dict[agent_name].set_curr_position_orientation(temp_goal_pos, temp_goal_quat)
-
-        return done, success, info
-
+        agent = self.agents_dict[agent_name]
+        memory = self.agents_memory_dict[agent_name]
+        current, quat = agent.get_curr_position_orientation()
+        goal = np.asarray(position, dtype=float)
+        yaw = get_xyz_euler_from_quaternion(quat)[2]
+        target_yaw = get_xyz_euler_from_quaternion(orientation)[2]
+        key = tuple(goal) + (float(target_yaw),)
+        segment = memory.get('flight_segment')
+        if segment is None or segment['key'] != key:
+            segment = dict(key=key, reference=current.copy(), previous=current.copy(), stable=0,
+                           min_z=float(current[2]), max_z=float(current[2]), max_xy_error=0.)
+            memory['flight_segment'] = segment
+        # Advance along a fixed world-space segment. Physics drift must not
+        # redefine the takeoff column or the cruise altitude.
+        reference = segment['reference']
+        segment['min_z'] = min(segment['min_z'], float(current[2]))
+        segment['max_z'] = max(segment['max_z'], float(current[2]))
+        segment['max_xy_error'] = max(segment['max_xy_error'],
+                                      float(np.linalg.norm(current[:2]-reference[:2])))
+        delta = goal-reference
+        length = np.linalg.norm(delta)
+        if np.linalg.norm(reference-current) <= .045:
+            reference = reference + delta*min(1., self._default_quadrotor_delta_pos/max(length,1e-12))
+            segment['reference'] = reference
+        yaw_error = (target_yaw-yaw+np.pi) % (2*np.pi)-np.pi
+        yaw_cmd = yaw + np.clip(yaw_error, -self._default_quadrotor_delta_turn,
+                                self._default_quadrotor_delta_turn)
+        agent.set_flight_target(reference, get_quaternion_from_euler(np.array([0., 0., yaw_cmd])))
+        error = np.linalg.norm(current-goal)
+        motion = np.linalg.norm(current-segment['previous'])
+        tilt = np.linalg.norm(get_xyz_euler_from_quaternion(quat)[:2])
+        at_goal = (np.linalg.norm(reference-goal)<1e-6 and error<=.02 and motion<=.005
+                   and abs(yaw_error)<=.06 and tilt<=.08)
+        segment['stable'] = segment['stable']+1 if at_goal else 0
+        segment['previous'] = current.copy()
+        settled = segment['stable'] >= 3
+        return settled, settled, dict(flight_goal_m=goal.tolist(), reference_m=reference.tolist(),
+                                      measured_m=current.tolist(), error_m=float(error),
+                                      stable_frames=segment['stable'],
+                                      measured_z_range_m=[segment['min_z'], segment['max_z']],
+                                      max_xy_tracking_error_m=segment['max_xy_error'])

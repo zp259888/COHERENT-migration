@@ -77,8 +77,7 @@ class FrankaAgent(XFormPrim, Franka):
         self._end_effector_prim_name =  self.eef_link_names if end_effector_prim_name is None else end_effector_prim_name
         self._gripper_dof_names = self.gripper_joint_names if gripper_dof_names is None else gripper_dof_names
         
-        # full open is 0.05, cost 5 sim step to fully open a gripper when it is fully closed
-        self._gripper_action_deltas = np.array([0.01, 0.01]) / get_stage_units() if deltas is None else deltas
+        self._gripper_action_deltas = deltas
         
 
         self._obs_modalities = obs_modalities
@@ -121,10 +120,11 @@ class FrankaAgent(XFormPrim, Franka):
             load_config=load_config
         )
 
+        # The Panda prismatic finger joints have a 40 mm upper limit.
         if gripper_open_position is None:
-            gripper_open_position = np.array([0.05, 0.05]) / get_stage_units()
+            gripper_open_position = np.array([0.04, 0.04]) / get_stage_units()
         if gripper_closed_position is None:
-            gripper_closed_position = np.array([0.025, 0.025])
+            gripper_closed_position = np.array([0.025, 0.025]) / get_stage_units()
         # s_dc_interface, _articulation_view, _articulation_controller
         Franka.__init__(
             self,
@@ -139,6 +139,10 @@ class FrankaAgent(XFormPrim, Franka):
             gripper_closed_position=gripper_closed_position,
             deltas=deltas,
         )
+        # Isaac 2022.2 Franka replaces None with a 50 mm relative step. Restore
+        # ParallelGripper's absolute mode so repeated calls keep the same targets.
+        if deltas is None:
+            self.gripper.set_action_deltas(None)
 
         self.attached_prim_path = None
         self.attached_prim_list = []
@@ -345,27 +349,42 @@ class FrankaAgent(XFormPrim, Franka):
 
     #######################
     ## 
+    ee_pose_source = 'PhysX_dynamic_control/panda_hand + Lula right_gripper'
+
     def get_ee_position_orientation(self):
+        # Isaac 2022.2 Lula: hand and right_gripper yaw in link8 are -45 and +135 degrees.
+        from physical_agent_pose import read_body_pose
+        from omni.isaac.dynamic_control import _dynamic_control
+        dc = _dynamic_control.acquire_dynamic_control_interface()
+        pos, quat = read_body_pose(dc, dc.get_rigid_body(self.prim_path+'/panda_hand'),
+                                   _dynamic_control.INVALID_HANDLE)
+        link = R.from_quat(quat[[1, 2, 3, 0]])
+        tcp = link * R.from_euler('z', np.pi)
+        return pos + link.apply([0., 0., .1]), tcp.as_quat()[[3, 0, 1, 2]]
+
+    def get_ee_fk_position_orientation(self):
         ee_pos, ee_mat = self._ik_solver.compute_end_effector_pose()
         quat_back = R.from_matrix(ee_mat).as_quat()
         ee_quat = np.array([quat_back[3], quat_back[0], quat_back[1], quat_back[2]])
         return ee_pos, ee_quat
 
+    base_pose_source = 'PhysX_dynamic_control/panda_link0'
+
+    def get_curr_position_orientation(self):
+        return self.get_arm_base_position_orientation()
+
     def get_arm_base_position_orientation(self):
-        tmp_pose = self._dc_interface.get_rigid_body_pose(self._links[self.arm_link_names[0]]["handle"])
-        arm_base_pos = np.asarray(tmp_pose.p, dtype=np.float32)
-        quat_back = np.asarray(tmp_pose.r, dtype=np.float32)
-        arm_base_ori = quat_back[[3, 0, 1, 2]]
-        # scalar-first
-        return arm_base_pos, arm_base_ori
-    
-
-
+        from physical_agent_pose import read_body_pose
+        from omni.isaac.dynamic_control import _dynamic_control
+        dc = _dynamic_control.acquire_dynamic_control_interface()
+        return read_body_pose(dc, dc.get_rigid_body(self.prim_path+'/panda_link0'),
+                              _dynamic_control.INVALID_HANDLE)
 
     def set_attach_prim(self, attached_prim_path):
         # self.attached_prim_path = attached_prim_path
-        self.attached_prim_list.append(attached_prim_path)
-        self.attached_prim_list.append(attached_prim_path+'/base_link')
+        if self.attached_prim_list and self.attached_prim_list[0] != attached_prim_path:
+            raise ValueError("Agent already holds a different target")
+        self.attached_prim_list = [attached_prim_path, attached_prim_path+'/base_link']
 
     def attach(self):
         # if self.attached_prim_path is not None:
@@ -574,14 +593,25 @@ class FrankaAgent(XFormPrim, Franka):
     
     def set_attach_prim(self, attached_prim_path):
         # self.attached_prim_path = attached_prim_path
-        self.attached_prim_list.append(attached_prim_path)
-        self.attached_prim_list.append(attached_prim_path+'/base_link')
+        if self.attached_prim_list and self.attached_prim_list[0] != attached_prim_path:
+            raise ValueError("Agent already holds a different target")
+        from apple_constraint import APPLE, bind
+        if attached_prim_path == APPLE and not self.attached_prim_list:
+            bind(self.prim_path+'/panda_hand')
+            self._t1_carry_joint = True
+        self.attached_prim_list = [attached_prim_path, attached_prim_path+'/base_link']
     
 
     def detach(self):
+        if getattr(self, "_t1_carry_joint", False):
+            from apple_constraint import unbind
+            unbind()
+            self._t1_carry_joint = False
         self.attached_prim_path = None
         self.attached_prim_list = []
     def attach(self):
+        if getattr(self, "_t1_carry_joint", False):
+            return
         # if self.attached_prim_path is not None:
         #     tmp_pose = self._dc_interface.get_rigid_body_pose(self._links[self.attach_link_names[0]]["handle"])
         #     attach_pos = np.asarray(tmp_pose.p, dtype=np.float32).tolist()
@@ -685,14 +715,18 @@ class FrankaAgent(XFormPrim, Franka):
 
     ########################
     ## gripper
+    def command_finger_positions(self, targets):
+        """Send a drive target to the two fingers without writing a joint state."""
+        from omni.isaac.core.utils.types import ArticulationAction
+        self.gripper.apply_action(ArticulationAction(joint_positions=np.asarray(targets,dtype=float)))
+
     def is_gripper_fully_opened(self):
 
         current_position = self.gripper.get_joint_positions()
         target_position = self.gripper.joint_opened_positions
-        if np.linalg.norm(current_position-target_position, ord=1) < 0.03:
-            return True
-        else:
-            return False
+        # Both sides must clear the fruit. A stalled finger can be hidden by a
+        # sum-of-errors test when the opposite finger is already fully open.
+        return bool(np.all(np.abs(current_position-target_position) <= .0015 / get_stage_units()))
 
 
     def create_ee_dummy(self):

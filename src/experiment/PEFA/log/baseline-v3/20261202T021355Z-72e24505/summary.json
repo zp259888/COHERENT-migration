@@ -1,0 +1,504 @@
+{
+  "attempts": 6,
+  "successes": 6,
+  "success_rate": 1.0,
+  "rounds": 59,
+  "executed_actions": 52,
+  "mean_rounds_all_attempts": 9.833333333333334,
+  "mean_actions_successful_attempts": 8.666666666666666,
+  "failure_counts": {
+    "agent_declined": 5,
+    "precondition_unmet": 1,
+    "output_format_error": 1
+  },
+  "failure_reason_counts": {
+    "agent_declined": 5,
+    "carrier_not_landed": 1,
+    "conflicting_capability_declarations": 1
+  },
+  "failure_stage_counts": {
+    "agent_reasoning": 7
+  },
+  "warning_counts": {},
+  "format_recoveries": 0,
+  "results": [
+    {
+      "attempt_id": "env0-task4-repeat01",
+      "task_id": 4,
+      "repetition": 1,
+      "success": true,
+      "rounds": 10,
+      "valid_actions": 9,
+      "executed_actions": 9,
+      "completed_transitions": 9,
+      "no_action_rounds": 1,
+      "termination_reason": "task_success",
+      "failure_counts": {
+        "agent_declined": 1
+      },
+      "failure_reason_counts": {
+        "agent_declined": 1
+      },
+      "failure_stage_counts": {
+        "agent_reasoning": 1
+      },
+      "warning_counts": {},
+      "format_recoveries": 0,
+      "gt_steps": 8,
+      "api": {
+        "requests": 48,
+        "responses": 48,
+        "errors": 0,
+        "prompt_tokens": 60934,
+        "completion_tokens": 2135,
+        "usage_missing_responses": 0,
+        "truncated_responses": 0,
+        "empty_responses": 0,
+        "reasoning_tokens": 200,
+        "reasoning_usage_missing_responses": 0,
+        "billing_cost": null
+      }
+    },
+    {
+      "attempt_id": "env0-task9-repeat01",
+      "task_id": 9,
+      "repetition": 1,
+      "success": true,
+      "rounds": 10,
+      "valid_actions": 9,
+      "executed_actions": 9,
+      "completed_transitions": 9,
+      "no_action_rounds": 1,
+      "termination_reason": "task_success",
+      "failure_counts": {
+        "agent_declined": 1
+      },
+      "failure_reason_counts": {
+        "agent_declined": 1
+      },
+      "failure_stage_counts": {
+        "agent_reasoning": 1
+      },
+      "warning_counts": {},
+      "format_recoveries": 0,
+      "gt_steps": 9,
+      "api": {
+        "requests": 48,
+        "responses": 48,
+        "errors": 0,
+        "prompt_tokens": 52597,
+        "completion_tokens": 2436,
+        "usage_missing_responses": 0,
+        "truncated_responses": 0,
+        "empty_responses": 0,
+        "reasoning_tokens": 410,
+        "reasoning_usage_missing_responses": 0,
+        "billing_cost": null
+      }
+    },
+    {
+      "attempt_id": "env0-task4-repeat02",
+      "task_id": 4,
+      "repetition": 2,
+      "success": true,
+      "rounds": 8,
+      "valid_actions": 8,
+      "executed_actions": 8,
+      "completed_transitions": 8,
+      "no_action_rounds": 0,
+      "termination_reason": "task_success",
+      "failure_counts": {},
+      "failure_reason_counts": {},
+      "failure_stage_counts": {},
+      "warning_counts": {},
+      "format_recoveries": 0,
+      "gt_steps": 8,
+      "api": {
+        "requests": 40,
+        "responses": 40,
+        "errors": 0,
+        "prompt_tokens": 50748,
+        "completion_tokens": 1852,
+        "usage_missing_responses": 0,
+        "truncated_responses": 0,
+        "empty_responses": 0,
+        "reasoning_tokens": 286,
+        "reasoning_usage_missing_responses": 0,
+        "billing_cost": null
+      }
+    },
+    {
+      "attempt_id": "env0-task9-repeat02",
+      "task_id": 9,
+      "repetition": 2,
+      "success": true,
+      "rounds": 11,
+      "valid_actions": 9,
+      "executed_actions": 9,
+      "completed_transitions": 9,
+      "no_action_rounds": 2,
+      "termination_reason": "task_success",
+      "failure_counts": {
+        "agent_declined": 1,
+        "precondition_unmet": 1
+      },
+      "failure_reason_counts": {
+        "agent_declined": 1,
+        "carrier_not_landed": 1
+      },
+      "failure_stage_counts": {
+        "agent_reasoning": 2
+      },
+      "warning_counts": {},
+      "format_recoveries": 0,
+      "gt_steps": 9,
+      "api": {
+        "requests": 51,
+        "responses": 51,
+        "errors": 0,
+        "prompt_tokens": 56397,
+        "completion_tokens": 2877,
+        "usage_missing_responses": 0,
+        "truncated_responses": 0,
+        "empty_responses": 0,
+        "reasoning_tokens": 407,
+        "reasoning_usage_missing_responses": 0,
+        "billing_cost": null
+      }
+    },
+    {
+      "attempt_id": "env0-task4-repeat03",
+      "task_id": 4,
+      "repetition": 3,
+      "success": true,
+      "rounds": 8,
+      "valid_actions": 8,
+      "executed_actions": 8,
+      "completed_transitions": 8,
+      "no_action_rounds": 0,
+      "termination_reason": "task_success",
+      "failure_counts": {},
+      "failure_reason_counts": {},
+      "failure_stage_counts": {},
+      "warning_counts": {},
+      "format_recoveries": 0,
+      "gt_steps": 8,
+      "api": {
+        "requests": 40,
+        "responses": 40,
+        "errors": 0,
+        "prompt_tokens": 50733,
+        "completion_tokens": 1490,
+        "usage_missing_responses": 0,
+        "truncated_responses": 0,
+        "empty_responses": 0,
+        "reasoning_tokens": 251,
+        "reasoning_usage_missing_responses": 0,
+        "billing_cost": null
+      }
+    },
+    {
+      "attempt_id": "env0-task9-repeat03",
+      "task_id": 9,
+      "repetition": 3,
+      "success": true,
+      "rounds": 12,
+      "valid_actions": 9,
+      "executed_actions": 9,
+      "completed_transitions": 9,
+      "no_action_rounds": 3,
+      "termination_reason": "task_success",
+      "failure_counts": {
+        "agent_declined": 2,
+        "output_format_error": 1
+      },
+      "failure_reason_counts": {
+        "agent_declined": 2,
+        "conflicting_capability_declarations": 1
+      },
+      "failure_stage_counts": {
+        "agent_reasoning": 3
+      },
+      "warning_counts": {},
+      "format_recoveries": 0,
+      "gt_steps": 9,
+      "api": {
+        "requests": 54,
+        "responses": 54,
+        "errors": 0,
+        "prompt_tokens": 59918,
+        "completion_tokens": 3010,
+        "usage_missing_responses": 0,
+        "truncated_responses": 0,
+        "empty_responses": 0,
+        "reasoning_tokens": 898,
+        "reasoning_usage_missing_responses": 0,
+        "billing_cost": null
+      }
+    }
+  ],
+  "by_task": {
+    "4": {
+      "attempts": 3,
+      "successes": 3,
+      "success_rate": 1.0,
+      "rounds": 26,
+      "executed_actions": 25,
+      "mean_rounds_all_attempts": 8.666666666666666,
+      "mean_actions_successful_attempts": 8.333333333333334,
+      "failure_counts": {
+        "agent_declined": 1
+      },
+      "failure_reason_counts": {
+        "agent_declined": 1
+      },
+      "failure_stage_counts": {
+        "agent_reasoning": 1
+      },
+      "warning_counts": {},
+      "format_recoveries": 0,
+      "results": [
+        {
+          "attempt_id": "env0-task4-repeat01",
+          "task_id": 4,
+          "repetition": 1,
+          "success": true,
+          "rounds": 10,
+          "valid_actions": 9,
+          "executed_actions": 9,
+          "completed_transitions": 9,
+          "no_action_rounds": 1,
+          "termination_reason": "task_success",
+          "failure_counts": {
+            "agent_declined": 1
+          },
+          "failure_reason_counts": {
+            "agent_declined": 1
+          },
+          "failure_stage_counts": {
+            "agent_reasoning": 1
+          },
+          "warning_counts": {},
+          "format_recoveries": 0,
+          "gt_steps": 8,
+          "api": {
+            "requests": 48,
+            "responses": 48,
+            "errors": 0,
+            "prompt_tokens": 60934,
+            "completion_tokens": 2135,
+            "usage_missing_responses": 0,
+            "truncated_responses": 0,
+            "empty_responses": 0,
+            "reasoning_tokens": 200,
+            "reasoning_usage_missing_responses": 0,
+            "billing_cost": null
+          }
+        },
+        {
+          "attempt_id": "env0-task4-repeat02",
+          "task_id": 4,
+          "repetition": 2,
+          "success": true,
+          "rounds": 8,
+          "valid_actions": 8,
+          "executed_actions": 8,
+          "completed_transitions": 8,
+          "no_action_rounds": 0,
+          "termination_reason": "task_success",
+          "failure_counts": {},
+          "failure_reason_counts": {},
+          "failure_stage_counts": {},
+          "warning_counts": {},
+          "format_recoveries": 0,
+          "gt_steps": 8,
+          "api": {
+            "requests": 40,
+            "responses": 40,
+            "errors": 0,
+            "prompt_tokens": 50748,
+            "completion_tokens": 1852,
+            "usage_missing_responses": 0,
+            "truncated_responses": 0,
+            "empty_responses": 0,
+            "reasoning_tokens": 286,
+            "reasoning_usage_missing_responses": 0,
+            "billing_cost": null
+          }
+        },
+        {
+          "attempt_id": "env0-task4-repeat03",
+          "task_id": 4,
+          "repetition": 3,
+          "success": true,
+          "rounds": 8,
+          "valid_actions": 8,
+          "executed_actions": 8,
+          "completed_transitions": 8,
+          "no_action_rounds": 0,
+          "termination_reason": "task_success",
+          "failure_counts": {},
+          "failure_reason_counts": {},
+          "failure_stage_counts": {},
+          "warning_counts": {},
+          "format_recoveries": 0,
+          "gt_steps": 8,
+          "api": {
+            "requests": 40,
+            "responses": 40,
+            "errors": 0,
+            "prompt_tokens": 50733,
+            "completion_tokens": 1490,
+            "usage_missing_responses": 0,
+            "truncated_responses": 0,
+            "empty_responses": 0,
+            "reasoning_tokens": 251,
+            "reasoning_usage_missing_responses": 0,
+            "billing_cost": null
+          }
+        }
+      ]
+    },
+    "9": {
+      "attempts": 3,
+      "successes": 3,
+      "success_rate": 1.0,
+      "rounds": 33,
+      "executed_actions": 27,
+      "mean_rounds_all_attempts": 11.0,
+      "mean_actions_successful_attempts": 9.0,
+      "failure_counts": {
+        "agent_declined": 4,
+        "precondition_unmet": 1,
+        "output_format_error": 1
+      },
+      "failure_reason_counts": {
+        "agent_declined": 4,
+        "carrier_not_landed": 1,
+        "conflicting_capability_declarations": 1
+      },
+      "failure_stage_counts": {
+        "agent_reasoning": 6
+      },
+      "warning_counts": {},
+      "format_recoveries": 0,
+      "results": [
+        {
+          "attempt_id": "env0-task9-repeat01",
+          "task_id": 9,
+          "repetition": 1,
+          "success": true,
+          "rounds": 10,
+          "valid_actions": 9,
+          "executed_actions": 9,
+          "completed_transitions": 9,
+          "no_action_rounds": 1,
+          "termination_reason": "task_success",
+          "failure_counts": {
+            "agent_declined": 1
+          },
+          "failure_reason_counts": {
+            "agent_declined": 1
+          },
+          "failure_stage_counts": {
+            "agent_reasoning": 1
+          },
+          "warning_counts": {},
+          "format_recoveries": 0,
+          "gt_steps": 9,
+          "api": {
+            "requests": 48,
+            "responses": 48,
+            "errors": 0,
+            "prompt_tokens": 52597,
+            "completion_tokens": 2436,
+            "usage_missing_responses": 0,
+            "truncated_responses": 0,
+            "empty_responses": 0,
+            "reasoning_tokens": 410,
+            "reasoning_usage_missing_responses": 0,
+            "billing_cost": null
+          }
+        },
+        {
+          "attempt_id": "env0-task9-repeat02",
+          "task_id": 9,
+          "repetition": 2,
+          "success": true,
+          "rounds": 11,
+          "valid_actions": 9,
+          "executed_actions": 9,
+          "completed_transitions": 9,
+          "no_action_rounds": 2,
+          "termination_reason": "task_success",
+          "failure_counts": {
+            "agent_declined": 1,
+            "precondition_unmet": 1
+          },
+          "failure_reason_counts": {
+            "agent_declined": 1,
+            "carrier_not_landed": 1
+          },
+          "failure_stage_counts": {
+            "agent_reasoning": 2
+          },
+          "warning_counts": {},
+          "format_recoveries": 0,
+          "gt_steps": 9,
+          "api": {
+            "requests": 51,
+            "responses": 51,
+            "errors": 0,
+            "prompt_tokens": 56397,
+            "completion_tokens": 2877,
+            "usage_missing_responses": 0,
+            "truncated_responses": 0,
+            "empty_responses": 0,
+            "reasoning_tokens": 407,
+            "reasoning_usage_missing_responses": 0,
+            "billing_cost": null
+          }
+        },
+        {
+          "attempt_id": "env0-task9-repeat03",
+          "task_id": 9,
+          "repetition": 3,
+          "success": true,
+          "rounds": 12,
+          "valid_actions": 9,
+          "executed_actions": 9,
+          "completed_transitions": 9,
+          "no_action_rounds": 3,
+          "termination_reason": "task_success",
+          "failure_counts": {
+            "agent_declined": 2,
+            "output_format_error": 1
+          },
+          "failure_reason_counts": {
+            "agent_declined": 2,
+            "conflicting_capability_declarations": 1
+          },
+          "failure_stage_counts": {
+            "agent_reasoning": 3
+          },
+          "warning_counts": {},
+          "format_recoveries": 0,
+          "gt_steps": 9,
+          "api": {
+            "requests": 54,
+            "responses": 54,
+            "errors": 0,
+            "prompt_tokens": 59918,
+            "completion_tokens": 3010,
+            "usage_missing_responses": 0,
+            "truncated_responses": 0,
+            "empty_responses": 0,
+            "reasoning_tokens": 898,
+            "reasoning_usage_missing_responses": 0,
+            "billing_cost": null
+          }
+        }
+      ]
+    }
+  }
+}

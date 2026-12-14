@@ -1,0 +1,8 @@
+Round 01 | executed | Robot(23): EXECUTED [movetowards] <kitchen>(6); symbolic_effect=passed.
+Round 02 | executed | Robot(23): EXECUTED [movetowards] <fridge>(14); symbolic_effect=passed.
+Round 03 | executed | Robot(23): EXECUTED [open] <fridge>(14); symbolic_effect=passed.
+Round 04 | executed | Robot(23): EXECUTED [movetowards] <cup>(19); symbolic_effect=passed.
+Round 05 | executed | Robot(23): EXECUTED [grab] <cup>(19); symbolic_effect=passed.
+Round 06 | executed | Robot(23): EXECUTED [movetowards] <livingroom>(4); symbolic_effect=passed.
+Round 07 | executed | Robot(23): EXECUTED [movetowards] <coffee table>(12); symbolic_effect=passed.
+Round 08 | executed | Robot(23): EXECUTED [puton] <cup>(19) on <coffee table>(12); symbolic_effect=passed.

@@ -1,0 +1,39 @@
+{
+  "attempt_id": "env0-task9-repeat01",
+  "task_id": 9,
+  "repetition": 1,
+  "success": false,
+  "rounds": 0,
+  "valid_actions": 0,
+  "executed_actions": 0,
+  "completed_transitions": 0,
+  "termination_reason": "setup_or_program_error",
+  "failure_counts": {
+    "program_error": 1
+  },
+  "failure_reason_counts": {
+    "ValueError": 1
+  },
+  "failure_stage_counts": {
+    "setup_or_program": 1
+  },
+  "warning_counts": {},
+  "format_recoveries": 0,
+  "no_action_rounds": 0,
+  "exception_type": "ValueError",
+  "error": "Missing API key: set OPENAI_API_KEY before running a task",
+  "gt_steps": 9,
+  "api": {
+    "requests": 0,
+    "responses": 0,
+    "errors": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "usage_missing_responses": 0,
+    "truncated_responses": 0,
+    "empty_responses": 0,
+    "reasoning_tokens": 0,
+    "reasoning_usage_missing_responses": 0,
+    "billing_cost": null
+  }
+}

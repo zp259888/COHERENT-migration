@@ -1,0 +1,6185 @@
+[
+  {
+    "task_id": 9,
+    "env_id": 0,
+    "step": 1,
+    "subgoal": "Hello <robot arm>(24): Please grab <plate>(51).",
+    "agent_id": 2,
+    "action": "[grab] <plate>(51)",
+    "agent_message": "Robot(24): EXECUTED [grab] <plate>(51); symbolic_effect=passed.",
+    "satisfied": [],
+    "unsatisfied": {
+      "inside_<plate>(51)_<basket>(25)": [
+        1,
+        []
+      ],
+      "on_<quadrotor>(22)_<high kitchen table>(35)": [
+        1,
+        []
+      ]
+    },
+    "env_graph": {
+      "nodes": [
+        {
+          "id": 0,
+          "category": "Rooms",
+          "class_name": "bedroom",
+          "prefab_name": "bedroom_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 1,
+          "category": "Floor",
+          "class_name": "bedroom floor",
+          "prefab_name": "bedroom_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 2,
+          "category": "Rooms",
+          "class_name": "childroom",
+          "prefab_name": "childroom_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 3,
+          "category": "Floor",
+          "class_name": "childroom floor",
+          "prefab_name": "childroom_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 4,
+          "category": "Rooms",
+          "class_name": "livingroom",
+          "prefab_name": "livingroom_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 5,
+          "category": "Floor",
+          "class_name": "livingroom floor",
+          "prefab_name": "livingroom_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 6,
+          "category": "Rooms",
+          "class_name": "kitchen",
+          "prefab_name": "kitchen_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 7,
+          "category": "Floor",
+          "class_name": "kitchen floor",
+          "prefab_name": "kitchen_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 8,
+          "category": "Doors",
+          "class_name": "door",
+          "prefab_name": "Door_0_4",
+          "properties": [
+            "CAN_OPEN"
+          ],
+          "states": [
+            "CLOSED"
+          ]
+        },
+        {
+          "id": 9,
+          "category": "Doors",
+          "class_name": "door",
+          "prefab_name": "Door_2_4",
+          "properties": [
+            "CAN_OPEN"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 10,
+          "category": "Doors",
+          "class_name": "door",
+          "prefab_name": "Door_4_6",
+          "properties": [],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 11,
+          "category": "Furniture",
+          "class_name": "sofa",
+          "prefab_name": "sofa_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 12,
+          "category": "Furniture",
+          "class_name": "coffee table",
+          "prefab_name": "coffeetable_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 13,
+          "category": "Furniture",
+          "class_name": "dining table",
+          "prefab_name": "diningtable_0",
+          "properties": [
+            "SURFACES",
+            "HIGH_HEIGHT",
+            "LANDABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 14,
+          "category": "Appliances",
+          "class_name": "fridge",
+          "prefab_name": "fridge_0",
+          "properties": [
+            "CAN_OPEN",
+            "HAS_SWITCH",
+            "CONTAINERS",
+            "HAS_PLUG"
+          ],
+          "states": [
+            "CLOSED"
+          ]
+        },
+        {
+          "id": 22,
+          "category": "Agents",
+          "class_name": "quadrotor",
+          "prefab_name": "quadrotor_0",
+          "properties": [
+            "MOVABLE",
+            "FLYABLE",
+            "HAVE_A_BASKET"
+          ],
+          "states": [
+            "LAND"
+          ]
+        },
+        {
+          "id": 23,
+          "category": "Agents",
+          "class_name": "robot dog",
+          "prefab_name": "aliengo_0",
+          "properties": [
+            "MOVABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 24,
+          "category": "Agents",
+          "class_name": "robot arm",
+          "prefab_name": "franka_0",
+          "properties": [
+            "ON_HIGH_SURFACE"
+          ],
+          "states": []
+        },
+        {
+          "id": 25,
+          "category": "AgentTool",
+          "class_name": "basket",
+          "prefab_name": "quadrotor_0_basket",
+          "properties": [
+            "MOVABLE",
+            "CONTAINERS",
+            "WITH_QUADROTOR"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 27,
+          "category": "Furniture",
+          "class_name": "bed",
+          "prefab_name": "bed_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 28,
+          "category": "Furniture",
+          "class_name": "bed",
+          "prefab_name": "bed_1",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 32,
+          "category": "Furniture",
+          "class_name": "kitchen table",
+          "prefab_name": "kitchentable_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 33,
+          "category": "Furniture",
+          "class_name": "high table",
+          "prefab_name": "high_table_bedroom",
+          "properties": [
+            "SURFACES",
+            "HIGH_HEIGHT",
+            "LANDABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 34,
+          "category": "Furniture",
+          "class_name": "cabinet",
+          "prefab_name": "cabinet_childroom",
+          "properties": [
+            "CONTAINERS",
+            "CAN_OPEN",
+            "LOW_HEIGHT",
+            "SURFACES"
+          ],
+          "states": [
+            "CLOSED"
+          ]
+        },
+        {
+          "id": 35,
+          "category": "Furniture",
+          "class_name": "high kitchen table",
+          "prefab_name": "high_kitchentable_kitchen",
+          "properties": [
+            "SURFACES",
+            "HIGH_HEIGHT",
+            "LANDABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 39,
+          "category": "Electronics",
+          "class_name": "battery",
+          "prefab_name": "battery_bedroom",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE",
+            "ON_HIGH_SURFACE"
+          ],
+          "states": []
+        },
+        {
+          "id": 50,
+          "category": "Agents",
+          "class_name": "robot arm",
+          "prefab_name": "robot_arm_bedroom",
+          "properties": [
+            "ON_HIGH_SURFACE"
+          ],
+          "states": []
+        },
+        {
+          "id": 51,
+          "category": "Tableware",
+          "class_name": "plate",
+          "prefab_name": "plate_0",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE",
+            "ON_HIGH_SURFACE",
+            "CONTAINERS"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 52,
+          "category": "Containers",
+          "class_name": "box",
+          "prefab_name": "box_0",
+          "properties": [
+            "CONTAINERS",
+            "MOVABLE",
+            "ON_HIGH_SURFACE"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 53,
+          "category": "Tableware",
+          "class_name": "plate",
+          "prefab_name": "plate_1",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE",
+            "CONTAINERS"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 54,
+          "category": "Tools",
+          "class_name": "knife",
+          "prefab_name": "knife_0",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE"
+          ],
+          "states": []
+        }
+      ],
+      "edges": [
+        {
+          "from_id": 1,
+          "to_id": 0,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 3,
+          "to_id": 2,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 5,
+          "to_id": 4,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 7,
+          "to_id": 6,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 8,
+          "to_id": 0,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 8,
+          "to_id": 4,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 9,
+          "to_id": 2,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 9,
+          "to_id": 4,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 10,
+          "to_id": 4,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 10,
+          "to_id": 6,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 11,
+          "to_id": 5,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 12,
+          "to_id": 5,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 13,
+          "to_id": 5,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 14,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 22,
+          "to_id": 5,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 22,
+          "to_id": 4,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 23,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 23,
+          "to_id": 6,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 24,
+          "to_id": 13,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 24,
+          "to_id": 4,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 22,
+          "to_id": 25,
+          "relation_type": "WITH"
+        },
+        {
+          "from_id": 25,
+          "to_id": 5,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 27,
+          "to_id": 1,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 28,
+          "to_id": 3,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 32,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 33,
+          "to_id": 1,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 34,
+          "to_id": 3,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 35,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 39,
+          "to_id": 33,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 50,
+          "to_id": 33,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 50,
+          "to_id": 0,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 52,
+          "to_id": 33,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 53,
+          "to_id": 14,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 54,
+          "to_id": 12,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 24,
+          "to_id": 51,
+          "relation_type": "HOLD"
+        }
+      ]
+    },
+    "failure_category": null,
+    "failure_reason": null,
+    "decision_id": "env0-task9-repeat02:round-1"
+  },
+  {
+    "task_id": 9,
+    "env_id": 0,
+    "step": 2,
+    "subgoal": "Hello <robot arm>(24): Please place <plate>(51) in <basket>(25).",
+    "agent_id": 2,
+    "action": null,
+    "agent_message": "Robot(24): NOT_EXECUTED; agent_reasoning/agent_declined. Model explanation (unverified): The instruction asks me to place the <plate>(51) in the <basket>(25). However, the <basket>(25) is on the <livingroom floor>(5), together with the <quadrotor>(22) which is currently LANDed on the floor — not on my din...",
+    "satisfied": [],
+    "unsatisfied": {
+      "inside_<plate>(51)_<basket>(25)": [
+        1,
+        []
+      ],
+      "on_<quadrotor>(22)_<high kitchen table>(35)": [
+        1,
+        []
+      ]
+    },
+    "env_graph": {
+      "nodes": [
+        {
+          "id": 0,
+          "category": "Rooms",
+          "class_name": "bedroom",
+          "prefab_name": "bedroom_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 1,
+          "category": "Floor",
+          "class_name": "bedroom floor",
+          "prefab_name": "bedroom_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 2,
+          "category": "Rooms",
+          "class_name": "childroom",
+          "prefab_name": "childroom_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 3,
+          "category": "Floor",
+          "class_name": "childroom floor",
+          "prefab_name": "childroom_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 4,
+          "category": "Rooms",
+          "class_name": "livingroom",
+          "prefab_name": "livingroom_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 5,
+          "category": "Floor",
+          "class_name": "livingroom floor",
+          "prefab_name": "livingroom_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 6,
+          "category": "Rooms",
+          "class_name": "kitchen",
+          "prefab_name": "kitchen_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 7,
+          "category": "Floor",
+          "class_name": "kitchen floor",
+          "prefab_name": "kitchen_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 8,
+          "category": "Doors",
+          "class_name": "door",
+          "prefab_name": "Door_0_4",
+          "properties": [
+            "CAN_OPEN"
+          ],
+          "states": [
+            "CLOSED"
+          ]
+        },
+        {
+          "id": 9,
+          "category": "Doors",
+          "class_name": "door",
+          "prefab_name": "Door_2_4",
+          "properties": [
+            "CAN_OPEN"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 10,
+          "category": "Doors",
+          "class_name": "door",
+          "prefab_name": "Door_4_6",
+          "properties": [],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 11,
+          "category": "Furniture",
+          "class_name": "sofa",
+          "prefab_name": "sofa_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 12,
+          "category": "Furniture",
+          "class_name": "coffee table",
+          "prefab_name": "coffeetable_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 13,
+          "category": "Furniture",
+          "class_name": "dining table",
+          "prefab_name": "diningtable_0",
+          "properties": [
+            "SURFACES",
+            "HIGH_HEIGHT",
+            "LANDABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 14,
+          "category": "Appliances",
+          "class_name": "fridge",
+          "prefab_name": "fridge_0",
+          "properties": [
+            "CAN_OPEN",
+            "HAS_SWITCH",
+            "CONTAINERS",
+            "HAS_PLUG"
+          ],
+          "states": [
+            "CLOSED"
+          ]
+        },
+        {
+          "id": 22,
+          "category": "Agents",
+          "class_name": "quadrotor",
+          "prefab_name": "quadrotor_0",
+          "properties": [
+            "MOVABLE",
+            "FLYABLE",
+            "HAVE_A_BASKET"
+          ],
+          "states": [
+            "LAND"
+          ]
+        },
+        {
+          "id": 23,
+          "category": "Agents",
+          "class_name": "robot dog",
+          "prefab_name": "aliengo_0",
+          "properties": [
+            "MOVABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 24,
+          "category": "Agents",
+          "class_name": "robot arm",
+          "prefab_name": "franka_0",
+          "properties": [
+            "ON_HIGH_SURFACE"
+          ],
+          "states": []
+        },
+        {
+          "id": 25,
+          "category": "AgentTool",
+          "class_name": "basket",
+          "prefab_name": "quadrotor_0_basket",
+          "properties": [
+            "MOVABLE",
+            "CONTAINERS",
+            "WITH_QUADROTOR"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 27,
+          "category": "Furniture",
+          "class_name": "bed",
+          "prefab_name": "bed_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 28,
+          "category": "Furniture",
+          "class_name": "bed",
+          "prefab_name": "bed_1",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 32,
+          "category": "Furniture",
+          "class_name": "kitchen table",
+          "prefab_name": "kitchentable_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 33,
+          "category": "Furniture",
+          "class_name": "high table",
+          "prefab_name": "high_table_bedroom",
+          "properties": [
+            "SURFACES",
+            "HIGH_HEIGHT",
+            "LANDABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 34,
+          "category": "Furniture",
+          "class_name": "cabinet",
+          "prefab_name": "cabinet_childroom",
+          "properties": [
+            "CONTAINERS",
+            "CAN_OPEN",
+            "LOW_HEIGHT",
+            "SURFACES"
+          ],
+          "states": [
+            "CLOSED"
+          ]
+        },
+        {
+          "id": 35,
+          "category": "Furniture",
+          "class_name": "high kitchen table",
+          "prefab_name": "high_kitchentable_kitchen",
+          "properties": [
+            "SURFACES",
+            "HIGH_HEIGHT",
+            "LANDABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 39,
+          "category": "Electronics",
+          "class_name": "battery",
+          "prefab_name": "battery_bedroom",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE",
+            "ON_HIGH_SURFACE"
+          ],
+          "states": []
+        },
+        {
+          "id": 50,
+          "category": "Agents",
+          "class_name": "robot arm",
+          "prefab_name": "robot_arm_bedroom",
+          "properties": [
+            "ON_HIGH_SURFACE"
+          ],
+          "states": []
+        },
+        {
+          "id": 51,
+          "category": "Tableware",
+          "class_name": "plate",
+          "prefab_name": "plate_0",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE",
+            "ON_HIGH_SURFACE",
+            "CONTAINERS"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 52,
+          "category": "Containers",
+          "class_name": "box",
+          "prefab_name": "box_0",
+          "properties": [
+            "CONTAINERS",
+            "MOVABLE",
+            "ON_HIGH_SURFACE"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 53,
+          "category": "Tableware",
+          "class_name": "plate",
+          "prefab_name": "plate_1",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE",
+            "CONTAINERS"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 54,
+          "category": "Tools",
+          "class_name": "knife",
+          "prefab_name": "knife_0",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE"
+          ],
+          "states": []
+        }
+      ],
+      "edges": [
+        {
+          "from_id": 1,
+          "to_id": 0,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 3,
+          "to_id": 2,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 5,
+          "to_id": 4,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 7,
+          "to_id": 6,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 8,
+          "to_id": 0,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 8,
+          "to_id": 4,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 9,
+          "to_id": 2,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 9,
+          "to_id": 4,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 10,
+          "to_id": 4,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 10,
+          "to_id": 6,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 11,
+          "to_id": 5,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 12,
+          "to_id": 5,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 13,
+          "to_id": 5,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 14,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 22,
+          "to_id": 5,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 22,
+          "to_id": 4,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 23,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 23,
+          "to_id": 6,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 24,
+          "to_id": 13,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 24,
+          "to_id": 4,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 22,
+          "to_id": 25,
+          "relation_type": "WITH"
+        },
+        {
+          "from_id": 25,
+          "to_id": 5,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 27,
+          "to_id": 1,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 28,
+          "to_id": 3,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 32,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 33,
+          "to_id": 1,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 34,
+          "to_id": 3,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 35,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 39,
+          "to_id": 33,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 50,
+          "to_id": 33,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 50,
+          "to_id": 0,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 52,
+          "to_id": 33,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 53,
+          "to_id": 14,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 54,
+          "to_id": 12,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 24,
+          "to_id": 51,
+          "relation_type": "HOLD"
+        }
+      ]
+    },
+    "failure_category": "agent_declined",
+    "failure_reason": "agent_declined",
+    "decision_id": "env0-task9-repeat02:round-2"
+  },
+  {
+    "task_id": 9,
+    "env_id": 0,
+    "step": 3,
+    "subgoal": "Hello <quadrotor>(22): Please fly to <dining table>(13).",
+    "agent_id": 0,
+    "action": "[takeoff_from] <livingroom floor>(5)",
+    "agent_message": "Robot(22): EXECUTED [takeoff_from] <livingroom floor>(5); symbolic_effect=passed.",
+    "satisfied": [],
+    "unsatisfied": {
+      "inside_<plate>(51)_<basket>(25)": [
+        1,
+        []
+      ],
+      "on_<quadrotor>(22)_<high kitchen table>(35)": [
+        1,
+        []
+      ]
+    },
+    "env_graph": {
+      "nodes": [
+        {
+          "id": 0,
+          "category": "Rooms",
+          "class_name": "bedroom",
+          "prefab_name": "bedroom_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 1,
+          "category": "Floor",
+          "class_name": "bedroom floor",
+          "prefab_name": "bedroom_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 2,
+          "category": "Rooms",
+          "class_name": "childroom",
+          "prefab_name": "childroom_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 3,
+          "category": "Floor",
+          "class_name": "childroom floor",
+          "prefab_name": "childroom_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 4,
+          "category": "Rooms",
+          "class_name": "livingroom",
+          "prefab_name": "livingroom_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 5,
+          "category": "Floor",
+          "class_name": "livingroom floor",
+          "prefab_name": "livingroom_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 6,
+          "category": "Rooms",
+          "class_name": "kitchen",
+          "prefab_name": "kitchen_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 7,
+          "category": "Floor",
+          "class_name": "kitchen floor",
+          "prefab_name": "kitchen_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 8,
+          "category": "Doors",
+          "class_name": "door",
+          "prefab_name": "Door_0_4",
+          "properties": [
+            "CAN_OPEN"
+          ],
+          "states": [
+            "CLOSED"
+          ]
+        },
+        {
+          "id": 9,
+          "category": "Doors",
+          "class_name": "door",
+          "prefab_name": "Door_2_4",
+          "properties": [
+            "CAN_OPEN"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 10,
+          "category": "Doors",
+          "class_name": "door",
+          "prefab_name": "Door_4_6",
+          "properties": [],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 11,
+          "category": "Furniture",
+          "class_name": "sofa",
+          "prefab_name": "sofa_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 12,
+          "category": "Furniture",
+          "class_name": "coffee table",
+          "prefab_name": "coffeetable_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 13,
+          "category": "Furniture",
+          "class_name": "dining table",
+          "prefab_name": "diningtable_0",
+          "properties": [
+            "SURFACES",
+            "HIGH_HEIGHT",
+            "LANDABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 14,
+          "category": "Appliances",
+          "class_name": "fridge",
+          "prefab_name": "fridge_0",
+          "properties": [
+            "CAN_OPEN",
+            "HAS_SWITCH",
+            "CONTAINERS",
+            "HAS_PLUG"
+          ],
+          "states": [
+            "CLOSED"
+          ]
+        },
+        {
+          "id": 22,
+          "category": "Agents",
+          "class_name": "quadrotor",
+          "prefab_name": "quadrotor_0",
+          "properties": [
+            "MOVABLE",
+            "FLYABLE",
+            "HAVE_A_BASKET"
+          ],
+          "states": [
+            "FLYING"
+          ]
+        },
+        {
+          "id": 23,
+          "category": "Agents",
+          "class_name": "robot dog",
+          "prefab_name": "aliengo_0",
+          "properties": [
+            "MOVABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 24,
+          "category": "Agents",
+          "class_name": "robot arm",
+          "prefab_name": "franka_0",
+          "properties": [
+            "ON_HIGH_SURFACE"
+          ],
+          "states": []
+        },
+        {
+          "id": 25,
+          "category": "AgentTool",
+          "class_name": "basket",
+          "prefab_name": "quadrotor_0_basket",
+          "properties": [
+            "CONTAINERS",
+            "WITH_QUADROTOR",
+            "MOVABLE",
+            "ON_HIGH_SURFACE"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 27,
+          "category": "Furniture",
+          "class_name": "bed",
+          "prefab_name": "bed_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 28,
+          "category": "Furniture",
+          "class_name": "bed",
+          "prefab_name": "bed_1",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 32,
+          "category": "Furniture",
+          "class_name": "kitchen table",
+          "prefab_name": "kitchentable_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 33,
+          "category": "Furniture",
+          "class_name": "high table",
+          "prefab_name": "high_table_bedroom",
+          "properties": [
+            "SURFACES",
+            "HIGH_HEIGHT",
+            "LANDABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 34,
+          "category": "Furniture",
+          "class_name": "cabinet",
+          "prefab_name": "cabinet_childroom",
+          "properties": [
+            "CONTAINERS",
+            "CAN_OPEN",
+            "LOW_HEIGHT",
+            "SURFACES"
+          ],
+          "states": [
+            "CLOSED"
+          ]
+        },
+        {
+          "id": 35,
+          "category": "Furniture",
+          "class_name": "high kitchen table",
+          "prefab_name": "high_kitchentable_kitchen",
+          "properties": [
+            "SURFACES",
+            "HIGH_HEIGHT",
+            "LANDABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 39,
+          "category": "Electronics",
+          "class_name": "battery",
+          "prefab_name": "battery_bedroom",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE",
+            "ON_HIGH_SURFACE"
+          ],
+          "states": []
+        },
+        {
+          "id": 50,
+          "category": "Agents",
+          "class_name": "robot arm",
+          "prefab_name": "robot_arm_bedroom",
+          "properties": [
+            "ON_HIGH_SURFACE"
+          ],
+          "states": []
+        },
+        {
+          "id": 51,
+          "category": "Tableware",
+          "class_name": "plate",
+          "prefab_name": "plate_0",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE",
+            "ON_HIGH_SURFACE",
+            "CONTAINERS"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 52,
+          "category": "Containers",
+          "class_name": "box",
+          "prefab_name": "box_0",
+          "properties": [
+            "CONTAINERS",
+            "MOVABLE",
+            "ON_HIGH_SURFACE"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 53,
+          "category": "Tableware",
+          "class_name": "plate",
+          "prefab_name": "plate_1",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE",
+            "CONTAINERS"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 54,
+          "category": "Tools",
+          "class_name": "knife",
+          "prefab_name": "knife_0",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE"
+          ],
+          "states": []
+        }
+      ],
+      "edges": [
+        {
+          "from_id": 1,
+          "to_id": 0,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 3,
+          "to_id": 2,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 5,
+          "to_id": 4,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 7,
+          "to_id": 6,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 8,
+          "to_id": 0,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 8,
+          "to_id": 4,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 9,
+          "to_id": 2,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 9,
+          "to_id": 4,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 10,
+          "to_id": 4,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 10,
+          "to_id": 6,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 11,
+          "to_id": 5,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 12,
+          "to_id": 5,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 13,
+          "to_id": 5,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 14,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 22,
+          "to_id": 5,
+          "relation_type": "ABOVE"
+        },
+        {
+          "from_id": 22,
+          "to_id": 4,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 23,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 23,
+          "to_id": 6,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 24,
+          "to_id": 13,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 24,
+          "to_id": 4,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 22,
+          "to_id": 25,
+          "relation_type": "WITH"
+        },
+        {
+          "from_id": 27,
+          "to_id": 1,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 28,
+          "to_id": 3,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 32,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 33,
+          "to_id": 1,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 34,
+          "to_id": 3,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 35,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 39,
+          "to_id": 33,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 50,
+          "to_id": 33,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 50,
+          "to_id": 0,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 52,
+          "to_id": 33,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 53,
+          "to_id": 14,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 54,
+          "to_id": 12,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 24,
+          "to_id": 51,
+          "relation_type": "HOLD"
+        }
+      ]
+    },
+    "failure_category": null,
+    "failure_reason": null,
+    "decision_id": "env0-task9-repeat02:round-3"
+  },
+  {
+    "task_id": 9,
+    "env_id": 0,
+    "step": 4,
+    "subgoal": "Hello <quadrotor>(22): Please fly to <dining table>(13).",
+    "agent_id": 0,
+    "action": "[movetowards] <dining table>(13)",
+    "agent_message": "Robot(22): EXECUTED [movetowards] <dining table>(13); symbolic_effect=passed.",
+    "satisfied": [],
+    "unsatisfied": {
+      "inside_<plate>(51)_<basket>(25)": [
+        1,
+        []
+      ],
+      "on_<quadrotor>(22)_<high kitchen table>(35)": [
+        1,
+        []
+      ]
+    },
+    "env_graph": {
+      "nodes": [
+        {
+          "id": 0,
+          "category": "Rooms",
+          "class_name": "bedroom",
+          "prefab_name": "bedroom_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 1,
+          "category": "Floor",
+          "class_name": "bedroom floor",
+          "prefab_name": "bedroom_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 2,
+          "category": "Rooms",
+          "class_name": "childroom",
+          "prefab_name": "childroom_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 3,
+          "category": "Floor",
+          "class_name": "childroom floor",
+          "prefab_name": "childroom_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 4,
+          "category": "Rooms",
+          "class_name": "livingroom",
+          "prefab_name": "livingroom_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 5,
+          "category": "Floor",
+          "class_name": "livingroom floor",
+          "prefab_name": "livingroom_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 6,
+          "category": "Rooms",
+          "class_name": "kitchen",
+          "prefab_name": "kitchen_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 7,
+          "category": "Floor",
+          "class_name": "kitchen floor",
+          "prefab_name": "kitchen_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 8,
+          "category": "Doors",
+          "class_name": "door",
+          "prefab_name": "Door_0_4",
+          "properties": [
+            "CAN_OPEN"
+          ],
+          "states": [
+            "CLOSED"
+          ]
+        },
+        {
+          "id": 9,
+          "category": "Doors",
+          "class_name": "door",
+          "prefab_name": "Door_2_4",
+          "properties": [
+            "CAN_OPEN"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 10,
+          "category": "Doors",
+          "class_name": "door",
+          "prefab_name": "Door_4_6",
+          "properties": [],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 11,
+          "category": "Furniture",
+          "class_name": "sofa",
+          "prefab_name": "sofa_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 12,
+          "category": "Furniture",
+          "class_name": "coffee table",
+          "prefab_name": "coffeetable_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 13,
+          "category": "Furniture",
+          "class_name": "dining table",
+          "prefab_name": "diningtable_0",
+          "properties": [
+            "SURFACES",
+            "HIGH_HEIGHT",
+            "LANDABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 14,
+          "category": "Appliances",
+          "class_name": "fridge",
+          "prefab_name": "fridge_0",
+          "properties": [
+            "CAN_OPEN",
+            "HAS_SWITCH",
+            "CONTAINERS",
+            "HAS_PLUG"
+          ],
+          "states": [
+            "CLOSED"
+          ]
+        },
+        {
+          "id": 22,
+          "category": "Agents",
+          "class_name": "quadrotor",
+          "prefab_name": "quadrotor_0",
+          "properties": [
+            "MOVABLE",
+            "FLYABLE",
+            "HAVE_A_BASKET"
+          ],
+          "states": [
+            "FLYING"
+          ]
+        },
+        {
+          "id": 23,
+          "category": "Agents",
+          "class_name": "robot dog",
+          "prefab_name": "aliengo_0",
+          "properties": [
+            "MOVABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 24,
+          "category": "Agents",
+          "class_name": "robot arm",
+          "prefab_name": "franka_0",
+          "properties": [
+            "ON_HIGH_SURFACE"
+          ],
+          "states": []
+        },
+        {
+          "id": 25,
+          "category": "AgentTool",
+          "class_name": "basket",
+          "prefab_name": "quadrotor_0_basket",
+          "properties": [
+            "CONTAINERS",
+            "WITH_QUADROTOR",
+            "MOVABLE",
+            "ON_HIGH_SURFACE"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 27,
+          "category": "Furniture",
+          "class_name": "bed",
+          "prefab_name": "bed_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 28,
+          "category": "Furniture",
+          "class_name": "bed",
+          "prefab_name": "bed_1",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 32,
+          "category": "Furniture",
+          "class_name": "kitchen table",
+          "prefab_name": "kitchentable_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 33,
+          "category": "Furniture",
+          "class_name": "high table",
+          "prefab_name": "high_table_bedroom",
+          "properties": [
+            "SURFACES",
+            "HIGH_HEIGHT",
+            "LANDABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 34,
+          "category": "Furniture",
+          "class_name": "cabinet",
+          "prefab_name": "cabinet_childroom",
+          "properties": [
+            "CONTAINERS",
+            "CAN_OPEN",
+            "LOW_HEIGHT",
+            "SURFACES"
+          ],
+          "states": [
+            "CLOSED"
+          ]
+        },
+        {
+          "id": 35,
+          "category": "Furniture",
+          "class_name": "high kitchen table",
+          "prefab_name": "high_kitchentable_kitchen",
+          "properties": [
+            "SURFACES",
+            "HIGH_HEIGHT",
+            "LANDABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 39,
+          "category": "Electronics",
+          "class_name": "battery",
+          "prefab_name": "battery_bedroom",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE",
+            "ON_HIGH_SURFACE"
+          ],
+          "states": []
+        },
+        {
+          "id": 50,
+          "category": "Agents",
+          "class_name": "robot arm",
+          "prefab_name": "robot_arm_bedroom",
+          "properties": [
+            "ON_HIGH_SURFACE"
+          ],
+          "states": []
+        },
+        {
+          "id": 51,
+          "category": "Tableware",
+          "class_name": "plate",
+          "prefab_name": "plate_0",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE",
+            "ON_HIGH_SURFACE",
+            "CONTAINERS"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 52,
+          "category": "Containers",
+          "class_name": "box",
+          "prefab_name": "box_0",
+          "properties": [
+            "CONTAINERS",
+            "MOVABLE",
+            "ON_HIGH_SURFACE"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 53,
+          "category": "Tableware",
+          "class_name": "plate",
+          "prefab_name": "plate_1",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE",
+            "CONTAINERS"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 54,
+          "category": "Tools",
+          "class_name": "knife",
+          "prefab_name": "knife_0",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE"
+          ],
+          "states": []
+        }
+      ],
+      "edges": [
+        {
+          "from_id": 1,
+          "to_id": 0,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 3,
+          "to_id": 2,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 5,
+          "to_id": 4,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 7,
+          "to_id": 6,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 8,
+          "to_id": 0,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 8,
+          "to_id": 4,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 9,
+          "to_id": 2,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 9,
+          "to_id": 4,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 10,
+          "to_id": 4,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 10,
+          "to_id": 6,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 11,
+          "to_id": 5,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 12,
+          "to_id": 5,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 13,
+          "to_id": 5,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 14,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 22,
+          "to_id": 13,
+          "relation_type": "ABOVE"
+        },
+        {
+          "from_id": 22,
+          "to_id": 4,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 23,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 23,
+          "to_id": 6,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 24,
+          "to_id": 13,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 24,
+          "to_id": 4,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 22,
+          "to_id": 25,
+          "relation_type": "WITH"
+        },
+        {
+          "from_id": 27,
+          "to_id": 1,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 28,
+          "to_id": 3,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 32,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 33,
+          "to_id": 1,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 34,
+          "to_id": 3,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 35,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 39,
+          "to_id": 33,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 50,
+          "to_id": 33,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 50,
+          "to_id": 0,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 52,
+          "to_id": 33,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 53,
+          "to_id": 14,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 54,
+          "to_id": 12,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 24,
+          "to_id": 51,
+          "relation_type": "HOLD"
+        }
+      ]
+    },
+    "failure_category": null,
+    "failure_reason": null,
+    "decision_id": "env0-task9-repeat02:round-4"
+  },
+  {
+    "task_id": 9,
+    "env_id": 0,
+    "step": 5,
+    "subgoal": "Hello <robot arm>(24): Please place <plate>(51) in <basket>(25).",
+    "agent_id": 2,
+    "action": null,
+    "agent_message": "Robot(24): NOT_EXECUTED; agent_reasoning/carrier_not_landed. Quadrotor(22) must land on surface(13) before loading basket(25).",
+    "satisfied": [],
+    "unsatisfied": {
+      "inside_<plate>(51)_<basket>(25)": [
+        1,
+        []
+      ],
+      "on_<quadrotor>(22)_<high kitchen table>(35)": [
+        1,
+        []
+      ]
+    },
+    "env_graph": {
+      "nodes": [
+        {
+          "id": 0,
+          "category": "Rooms",
+          "class_name": "bedroom",
+          "prefab_name": "bedroom_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 1,
+          "category": "Floor",
+          "class_name": "bedroom floor",
+          "prefab_name": "bedroom_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 2,
+          "category": "Rooms",
+          "class_name": "childroom",
+          "prefab_name": "childroom_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 3,
+          "category": "Floor",
+          "class_name": "childroom floor",
+          "prefab_name": "childroom_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 4,
+          "category": "Rooms",
+          "class_name": "livingroom",
+          "prefab_name": "livingroom_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 5,
+          "category": "Floor",
+          "class_name": "livingroom floor",
+          "prefab_name": "livingroom_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 6,
+          "category": "Rooms",
+          "class_name": "kitchen",
+          "prefab_name": "kitchen_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 7,
+          "category": "Floor",
+          "class_name": "kitchen floor",
+          "prefab_name": "kitchen_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 8,
+          "category": "Doors",
+          "class_name": "door",
+          "prefab_name": "Door_0_4",
+          "properties": [
+            "CAN_OPEN"
+          ],
+          "states": [
+            "CLOSED"
+          ]
+        },
+        {
+          "id": 9,
+          "category": "Doors",
+          "class_name": "door",
+          "prefab_name": "Door_2_4",
+          "properties": [
+            "CAN_OPEN"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 10,
+          "category": "Doors",
+          "class_name": "door",
+          "prefab_name": "Door_4_6",
+          "properties": [],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 11,
+          "category": "Furniture",
+          "class_name": "sofa",
+          "prefab_name": "sofa_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 12,
+          "category": "Furniture",
+          "class_name": "coffee table",
+          "prefab_name": "coffeetable_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 13,
+          "category": "Furniture",
+          "class_name": "dining table",
+          "prefab_name": "diningtable_0",
+          "properties": [
+            "SURFACES",
+            "HIGH_HEIGHT",
+            "LANDABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 14,
+          "category": "Appliances",
+          "class_name": "fridge",
+          "prefab_name": "fridge_0",
+          "properties": [
+            "CAN_OPEN",
+            "HAS_SWITCH",
+            "CONTAINERS",
+            "HAS_PLUG"
+          ],
+          "states": [
+            "CLOSED"
+          ]
+        },
+        {
+          "id": 22,
+          "category": "Agents",
+          "class_name": "quadrotor",
+          "prefab_name": "quadrotor_0",
+          "properties": [
+            "MOVABLE",
+            "FLYABLE",
+            "HAVE_A_BASKET"
+          ],
+          "states": [
+            "FLYING"
+          ]
+        },
+        {
+          "id": 23,
+          "category": "Agents",
+          "class_name": "robot dog",
+          "prefab_name": "aliengo_0",
+          "properties": [
+            "MOVABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 24,
+          "category": "Agents",
+          "class_name": "robot arm",
+          "prefab_name": "franka_0",
+          "properties": [
+            "ON_HIGH_SURFACE"
+          ],
+          "states": []
+        },
+        {
+          "id": 25,
+          "category": "AgentTool",
+          "class_name": "basket",
+          "prefab_name": "quadrotor_0_basket",
+          "properties": [
+            "CONTAINERS",
+            "WITH_QUADROTOR",
+            "MOVABLE",
+            "ON_HIGH_SURFACE"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 27,
+          "category": "Furniture",
+          "class_name": "bed",
+          "prefab_name": "bed_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 28,
+          "category": "Furniture",
+          "class_name": "bed",
+          "prefab_name": "bed_1",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 32,
+          "category": "Furniture",
+          "class_name": "kitchen table",
+          "prefab_name": "kitchentable_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 33,
+          "category": "Furniture",
+          "class_name": "high table",
+          "prefab_name": "high_table_bedroom",
+          "properties": [
+            "SURFACES",
+            "HIGH_HEIGHT",
+            "LANDABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 34,
+          "category": "Furniture",
+          "class_name": "cabinet",
+          "prefab_name": "cabinet_childroom",
+          "properties": [
+            "CONTAINERS",
+            "CAN_OPEN",
+            "LOW_HEIGHT",
+            "SURFACES"
+          ],
+          "states": [
+            "CLOSED"
+          ]
+        },
+        {
+          "id": 35,
+          "category": "Furniture",
+          "class_name": "high kitchen table",
+          "prefab_name": "high_kitchentable_kitchen",
+          "properties": [
+            "SURFACES",
+            "HIGH_HEIGHT",
+            "LANDABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 39,
+          "category": "Electronics",
+          "class_name": "battery",
+          "prefab_name": "battery_bedroom",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE",
+            "ON_HIGH_SURFACE"
+          ],
+          "states": []
+        },
+        {
+          "id": 50,
+          "category": "Agents",
+          "class_name": "robot arm",
+          "prefab_name": "robot_arm_bedroom",
+          "properties": [
+            "ON_HIGH_SURFACE"
+          ],
+          "states": []
+        },
+        {
+          "id": 51,
+          "category": "Tableware",
+          "class_name": "plate",
+          "prefab_name": "plate_0",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE",
+            "ON_HIGH_SURFACE",
+            "CONTAINERS"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 52,
+          "category": "Containers",
+          "class_name": "box",
+          "prefab_name": "box_0",
+          "properties": [
+            "CONTAINERS",
+            "MOVABLE",
+            "ON_HIGH_SURFACE"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 53,
+          "category": "Tableware",
+          "class_name": "plate",
+          "prefab_name": "plate_1",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE",
+            "CONTAINERS"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 54,
+          "category": "Tools",
+          "class_name": "knife",
+          "prefab_name": "knife_0",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE"
+          ],
+          "states": []
+        }
+      ],
+      "edges": [
+        {
+          "from_id": 1,
+          "to_id": 0,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 3,
+          "to_id": 2,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 5,
+          "to_id": 4,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 7,
+          "to_id": 6,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 8,
+          "to_id": 0,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 8,
+          "to_id": 4,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 9,
+          "to_id": 2,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 9,
+          "to_id": 4,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 10,
+          "to_id": 4,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 10,
+          "to_id": 6,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 11,
+          "to_id": 5,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 12,
+          "to_id": 5,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 13,
+          "to_id": 5,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 14,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 22,
+          "to_id": 13,
+          "relation_type": "ABOVE"
+        },
+        {
+          "from_id": 22,
+          "to_id": 4,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 23,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 23,
+          "to_id": 6,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 24,
+          "to_id": 13,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 24,
+          "to_id": 4,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 22,
+          "to_id": 25,
+          "relation_type": "WITH"
+        },
+        {
+          "from_id": 27,
+          "to_id": 1,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 28,
+          "to_id": 3,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 32,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 33,
+          "to_id": 1,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 34,
+          "to_id": 3,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 35,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 39,
+          "to_id": 33,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 50,
+          "to_id": 33,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 50,
+          "to_id": 0,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 52,
+          "to_id": 33,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 53,
+          "to_id": 14,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 54,
+          "to_id": 12,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 24,
+          "to_id": 51,
+          "relation_type": "HOLD"
+        }
+      ]
+    },
+    "failure_category": "precondition_unmet",
+    "failure_reason": "carrier_not_landed",
+    "decision_id": "env0-task9-repeat02:round-5"
+  },
+  {
+    "task_id": 9,
+    "env_id": 0,
+    "step": 6,
+    "subgoal": "Hello <quadrotor>(22): Please land on <dining table>(13).",
+    "agent_id": 0,
+    "action": "[land_on] <dining table>(13)",
+    "agent_message": "Robot(22): EXECUTED [land_on] <dining table>(13); symbolic_effect=passed.",
+    "satisfied": [],
+    "unsatisfied": {
+      "inside_<plate>(51)_<basket>(25)": [
+        1,
+        []
+      ],
+      "on_<quadrotor>(22)_<high kitchen table>(35)": [
+        1,
+        []
+      ]
+    },
+    "env_graph": {
+      "nodes": [
+        {
+          "id": 0,
+          "category": "Rooms",
+          "class_name": "bedroom",
+          "prefab_name": "bedroom_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 1,
+          "category": "Floor",
+          "class_name": "bedroom floor",
+          "prefab_name": "bedroom_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 2,
+          "category": "Rooms",
+          "class_name": "childroom",
+          "prefab_name": "childroom_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 3,
+          "category": "Floor",
+          "class_name": "childroom floor",
+          "prefab_name": "childroom_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 4,
+          "category": "Rooms",
+          "class_name": "livingroom",
+          "prefab_name": "livingroom_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 5,
+          "category": "Floor",
+          "class_name": "livingroom floor",
+          "prefab_name": "livingroom_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 6,
+          "category": "Rooms",
+          "class_name": "kitchen",
+          "prefab_name": "kitchen_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 7,
+          "category": "Floor",
+          "class_name": "kitchen floor",
+          "prefab_name": "kitchen_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 8,
+          "category": "Doors",
+          "class_name": "door",
+          "prefab_name": "Door_0_4",
+          "properties": [
+            "CAN_OPEN"
+          ],
+          "states": [
+            "CLOSED"
+          ]
+        },
+        {
+          "id": 9,
+          "category": "Doors",
+          "class_name": "door",
+          "prefab_name": "Door_2_4",
+          "properties": [
+            "CAN_OPEN"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 10,
+          "category": "Doors",
+          "class_name": "door",
+          "prefab_name": "Door_4_6",
+          "properties": [],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 11,
+          "category": "Furniture",
+          "class_name": "sofa",
+          "prefab_name": "sofa_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 12,
+          "category": "Furniture",
+          "class_name": "coffee table",
+          "prefab_name": "coffeetable_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 13,
+          "category": "Furniture",
+          "class_name": "dining table",
+          "prefab_name": "diningtable_0",
+          "properties": [
+            "SURFACES",
+            "HIGH_HEIGHT",
+            "LANDABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 14,
+          "category": "Appliances",
+          "class_name": "fridge",
+          "prefab_name": "fridge_0",
+          "properties": [
+            "CAN_OPEN",
+            "HAS_SWITCH",
+            "CONTAINERS",
+            "HAS_PLUG"
+          ],
+          "states": [
+            "CLOSED"
+          ]
+        },
+        {
+          "id": 22,
+          "category": "Agents",
+          "class_name": "quadrotor",
+          "prefab_name": "quadrotor_0",
+          "properties": [
+            "MOVABLE",
+            "FLYABLE",
+            "HAVE_A_BASKET"
+          ],
+          "states": [
+            "LAND"
+          ]
+        },
+        {
+          "id": 23,
+          "category": "Agents",
+          "class_name": "robot dog",
+          "prefab_name": "aliengo_0",
+          "properties": [
+            "MOVABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 24,
+          "category": "Agents",
+          "class_name": "robot arm",
+          "prefab_name": "franka_0",
+          "properties": [
+            "ON_HIGH_SURFACE"
+          ],
+          "states": []
+        },
+        {
+          "id": 25,
+          "category": "AgentTool",
+          "class_name": "basket",
+          "prefab_name": "quadrotor_0_basket",
+          "properties": [
+            "CONTAINERS",
+            "WITH_QUADROTOR",
+            "ON_HIGH_SURFACE",
+            "MOVABLE"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 27,
+          "category": "Furniture",
+          "class_name": "bed",
+          "prefab_name": "bed_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 28,
+          "category": "Furniture",
+          "class_name": "bed",
+          "prefab_name": "bed_1",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 32,
+          "category": "Furniture",
+          "class_name": "kitchen table",
+          "prefab_name": "kitchentable_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 33,
+          "category": "Furniture",
+          "class_name": "high table",
+          "prefab_name": "high_table_bedroom",
+          "properties": [
+            "SURFACES",
+            "HIGH_HEIGHT",
+            "LANDABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 34,
+          "category": "Furniture",
+          "class_name": "cabinet",
+          "prefab_name": "cabinet_childroom",
+          "properties": [
+            "CONTAINERS",
+            "CAN_OPEN",
+            "LOW_HEIGHT",
+            "SURFACES"
+          ],
+          "states": [
+            "CLOSED"
+          ]
+        },
+        {
+          "id": 35,
+          "category": "Furniture",
+          "class_name": "high kitchen table",
+          "prefab_name": "high_kitchentable_kitchen",
+          "properties": [
+            "SURFACES",
+            "HIGH_HEIGHT",
+            "LANDABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 39,
+          "category": "Electronics",
+          "class_name": "battery",
+          "prefab_name": "battery_bedroom",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE",
+            "ON_HIGH_SURFACE"
+          ],
+          "states": []
+        },
+        {
+          "id": 50,
+          "category": "Agents",
+          "class_name": "robot arm",
+          "prefab_name": "robot_arm_bedroom",
+          "properties": [
+            "ON_HIGH_SURFACE"
+          ],
+          "states": []
+        },
+        {
+          "id": 51,
+          "category": "Tableware",
+          "class_name": "plate",
+          "prefab_name": "plate_0",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE",
+            "ON_HIGH_SURFACE",
+            "CONTAINERS"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 52,
+          "category": "Containers",
+          "class_name": "box",
+          "prefab_name": "box_0",
+          "properties": [
+            "CONTAINERS",
+            "MOVABLE",
+            "ON_HIGH_SURFACE"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 53,
+          "category": "Tableware",
+          "class_name": "plate",
+          "prefab_name": "plate_1",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE",
+            "CONTAINERS"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 54,
+          "category": "Tools",
+          "class_name": "knife",
+          "prefab_name": "knife_0",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE"
+          ],
+          "states": []
+        }
+      ],
+      "edges": [
+        {
+          "from_id": 1,
+          "to_id": 0,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 3,
+          "to_id": 2,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 5,
+          "to_id": 4,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 7,
+          "to_id": 6,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 8,
+          "to_id": 0,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 8,
+          "to_id": 4,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 9,
+          "to_id": 2,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 9,
+          "to_id": 4,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 10,
+          "to_id": 4,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 10,
+          "to_id": 6,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 11,
+          "to_id": 5,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 12,
+          "to_id": 5,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 13,
+          "to_id": 5,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 14,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 22,
+          "to_id": 13,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 22,
+          "to_id": 4,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 23,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 23,
+          "to_id": 6,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 24,
+          "to_id": 13,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 24,
+          "to_id": 4,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 22,
+          "to_id": 25,
+          "relation_type": "WITH"
+        },
+        {
+          "from_id": 27,
+          "to_id": 1,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 28,
+          "to_id": 3,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 32,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 33,
+          "to_id": 1,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 34,
+          "to_id": 3,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 35,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 39,
+          "to_id": 33,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 50,
+          "to_id": 33,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 50,
+          "to_id": 0,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 52,
+          "to_id": 33,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 53,
+          "to_id": 14,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 54,
+          "to_id": 12,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 24,
+          "to_id": 51,
+          "relation_type": "HOLD"
+        },
+        {
+          "from_id": 25,
+          "to_id": 13,
+          "relation_type": "ON"
+        }
+      ]
+    },
+    "failure_category": null,
+    "failure_reason": null,
+    "decision_id": "env0-task9-repeat02:round-6"
+  },
+  {
+    "task_id": 9,
+    "env_id": 0,
+    "step": 7,
+    "subgoal": "Hello <robot arm>(24): Please place <plate>(51) in <basket>(25).",
+    "agent_id": 2,
+    "action": "[putinto] <plate>(51) into <basket>(25)",
+    "agent_message": "Robot(24): EXECUTED [putinto] <plate>(51) into <basket>(25); symbolic_effect=passed.",
+    "satisfied": [
+      {
+        "from_id": 51,
+        "to_id": 25,
+        "relation_type": "INSIDE"
+      }
+    ],
+    "unsatisfied": {
+      "on_<quadrotor>(22)_<high kitchen table>(35)": [
+        1,
+        []
+      ]
+    },
+    "env_graph": {
+      "nodes": [
+        {
+          "id": 0,
+          "category": "Rooms",
+          "class_name": "bedroom",
+          "prefab_name": "bedroom_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 1,
+          "category": "Floor",
+          "class_name": "bedroom floor",
+          "prefab_name": "bedroom_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 2,
+          "category": "Rooms",
+          "class_name": "childroom",
+          "prefab_name": "childroom_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 3,
+          "category": "Floor",
+          "class_name": "childroom floor",
+          "prefab_name": "childroom_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 4,
+          "category": "Rooms",
+          "class_name": "livingroom",
+          "prefab_name": "livingroom_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 5,
+          "category": "Floor",
+          "class_name": "livingroom floor",
+          "prefab_name": "livingroom_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 6,
+          "category": "Rooms",
+          "class_name": "kitchen",
+          "prefab_name": "kitchen_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 7,
+          "category": "Floor",
+          "class_name": "kitchen floor",
+          "prefab_name": "kitchen_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 8,
+          "category": "Doors",
+          "class_name": "door",
+          "prefab_name": "Door_0_4",
+          "properties": [
+            "CAN_OPEN"
+          ],
+          "states": [
+            "CLOSED"
+          ]
+        },
+        {
+          "id": 9,
+          "category": "Doors",
+          "class_name": "door",
+          "prefab_name": "Door_2_4",
+          "properties": [
+            "CAN_OPEN"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 10,
+          "category": "Doors",
+          "class_name": "door",
+          "prefab_name": "Door_4_6",
+          "properties": [],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 11,
+          "category": "Furniture",
+          "class_name": "sofa",
+          "prefab_name": "sofa_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 12,
+          "category": "Furniture",
+          "class_name": "coffee table",
+          "prefab_name": "coffeetable_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 13,
+          "category": "Furniture",
+          "class_name": "dining table",
+          "prefab_name": "diningtable_0",
+          "properties": [
+            "SURFACES",
+            "HIGH_HEIGHT",
+            "LANDABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 14,
+          "category": "Appliances",
+          "class_name": "fridge",
+          "prefab_name": "fridge_0",
+          "properties": [
+            "CAN_OPEN",
+            "HAS_SWITCH",
+            "CONTAINERS",
+            "HAS_PLUG"
+          ],
+          "states": [
+            "CLOSED"
+          ]
+        },
+        {
+          "id": 22,
+          "category": "Agents",
+          "class_name": "quadrotor",
+          "prefab_name": "quadrotor_0",
+          "properties": [
+            "MOVABLE",
+            "FLYABLE",
+            "HAVE_A_BASKET"
+          ],
+          "states": [
+            "LAND"
+          ]
+        },
+        {
+          "id": 23,
+          "category": "Agents",
+          "class_name": "robot dog",
+          "prefab_name": "aliengo_0",
+          "properties": [
+            "MOVABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 24,
+          "category": "Agents",
+          "class_name": "robot arm",
+          "prefab_name": "franka_0",
+          "properties": [
+            "ON_HIGH_SURFACE"
+          ],
+          "states": []
+        },
+        {
+          "id": 25,
+          "category": "AgentTool",
+          "class_name": "basket",
+          "prefab_name": "quadrotor_0_basket",
+          "properties": [
+            "CONTAINERS",
+            "WITH_QUADROTOR",
+            "ON_HIGH_SURFACE",
+            "MOVABLE"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 27,
+          "category": "Furniture",
+          "class_name": "bed",
+          "prefab_name": "bed_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 28,
+          "category": "Furniture",
+          "class_name": "bed",
+          "prefab_name": "bed_1",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 32,
+          "category": "Furniture",
+          "class_name": "kitchen table",
+          "prefab_name": "kitchentable_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 33,
+          "category": "Furniture",
+          "class_name": "high table",
+          "prefab_name": "high_table_bedroom",
+          "properties": [
+            "SURFACES",
+            "HIGH_HEIGHT",
+            "LANDABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 34,
+          "category": "Furniture",
+          "class_name": "cabinet",
+          "prefab_name": "cabinet_childroom",
+          "properties": [
+            "CONTAINERS",
+            "CAN_OPEN",
+            "LOW_HEIGHT",
+            "SURFACES"
+          ],
+          "states": [
+            "CLOSED"
+          ]
+        },
+        {
+          "id": 35,
+          "category": "Furniture",
+          "class_name": "high kitchen table",
+          "prefab_name": "high_kitchentable_kitchen",
+          "properties": [
+            "SURFACES",
+            "HIGH_HEIGHT",
+            "LANDABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 39,
+          "category": "Electronics",
+          "class_name": "battery",
+          "prefab_name": "battery_bedroom",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE",
+            "ON_HIGH_SURFACE"
+          ],
+          "states": []
+        },
+        {
+          "id": 50,
+          "category": "Agents",
+          "class_name": "robot arm",
+          "prefab_name": "robot_arm_bedroom",
+          "properties": [
+            "ON_HIGH_SURFACE"
+          ],
+          "states": []
+        },
+        {
+          "id": 51,
+          "category": "Tableware",
+          "class_name": "plate",
+          "prefab_name": "plate_0",
+          "properties": [
+            "CONTAINERS",
+            "GRABABLE",
+            "MOVABLE",
+            "ON_HIGH_SURFACE"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 52,
+          "category": "Containers",
+          "class_name": "box",
+          "prefab_name": "box_0",
+          "properties": [
+            "CONTAINERS",
+            "MOVABLE",
+            "ON_HIGH_SURFACE"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 53,
+          "category": "Tableware",
+          "class_name": "plate",
+          "prefab_name": "plate_1",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE",
+            "CONTAINERS"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 54,
+          "category": "Tools",
+          "class_name": "knife",
+          "prefab_name": "knife_0",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE"
+          ],
+          "states": []
+        }
+      ],
+      "edges": [
+        {
+          "from_id": 1,
+          "to_id": 0,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 3,
+          "to_id": 2,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 5,
+          "to_id": 4,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 7,
+          "to_id": 6,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 8,
+          "to_id": 0,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 8,
+          "to_id": 4,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 9,
+          "to_id": 2,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 9,
+          "to_id": 4,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 10,
+          "to_id": 4,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 10,
+          "to_id": 6,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 11,
+          "to_id": 5,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 12,
+          "to_id": 5,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 13,
+          "to_id": 5,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 14,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 22,
+          "to_id": 13,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 22,
+          "to_id": 4,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 23,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 23,
+          "to_id": 6,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 24,
+          "to_id": 13,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 24,
+          "to_id": 4,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 22,
+          "to_id": 25,
+          "relation_type": "WITH"
+        },
+        {
+          "from_id": 27,
+          "to_id": 1,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 28,
+          "to_id": 3,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 32,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 33,
+          "to_id": 1,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 34,
+          "to_id": 3,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 35,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 39,
+          "to_id": 33,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 50,
+          "to_id": 33,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 50,
+          "to_id": 0,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 52,
+          "to_id": 33,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 53,
+          "to_id": 14,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 54,
+          "to_id": 12,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 25,
+          "to_id": 13,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 51,
+          "to_id": 25,
+          "relation_type": "INSIDE"
+        }
+      ]
+    },
+    "failure_category": null,
+    "failure_reason": null,
+    "decision_id": "env0-task9-repeat02:round-7"
+  },
+  {
+    "task_id": 9,
+    "env_id": 0,
+    "step": 8,
+    "subgoal": "Hello <quadrotor>(22): Please [takeoff_from] <dining table>(13).",
+    "agent_id": 0,
+    "action": "[takeoff_from] <dining table>(13)",
+    "agent_message": "Robot(22): EXECUTED [takeoff_from] <dining table>(13); symbolic_effect=passed.",
+    "satisfied": [
+      {
+        "from_id": 51,
+        "to_id": 25,
+        "relation_type": "INSIDE"
+      }
+    ],
+    "unsatisfied": {
+      "on_<quadrotor>(22)_<high kitchen table>(35)": [
+        1,
+        []
+      ]
+    },
+    "env_graph": {
+      "nodes": [
+        {
+          "id": 0,
+          "category": "Rooms",
+          "class_name": "bedroom",
+          "prefab_name": "bedroom_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 1,
+          "category": "Floor",
+          "class_name": "bedroom floor",
+          "prefab_name": "bedroom_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 2,
+          "category": "Rooms",
+          "class_name": "childroom",
+          "prefab_name": "childroom_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 3,
+          "category": "Floor",
+          "class_name": "childroom floor",
+          "prefab_name": "childroom_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 4,
+          "category": "Rooms",
+          "class_name": "livingroom",
+          "prefab_name": "livingroom_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 5,
+          "category": "Floor",
+          "class_name": "livingroom floor",
+          "prefab_name": "livingroom_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 6,
+          "category": "Rooms",
+          "class_name": "kitchen",
+          "prefab_name": "kitchen_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 7,
+          "category": "Floor",
+          "class_name": "kitchen floor",
+          "prefab_name": "kitchen_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 8,
+          "category": "Doors",
+          "class_name": "door",
+          "prefab_name": "Door_0_4",
+          "properties": [
+            "CAN_OPEN"
+          ],
+          "states": [
+            "CLOSED"
+          ]
+        },
+        {
+          "id": 9,
+          "category": "Doors",
+          "class_name": "door",
+          "prefab_name": "Door_2_4",
+          "properties": [
+            "CAN_OPEN"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 10,
+          "category": "Doors",
+          "class_name": "door",
+          "prefab_name": "Door_4_6",
+          "properties": [],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 11,
+          "category": "Furniture",
+          "class_name": "sofa",
+          "prefab_name": "sofa_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 12,
+          "category": "Furniture",
+          "class_name": "coffee table",
+          "prefab_name": "coffeetable_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 13,
+          "category": "Furniture",
+          "class_name": "dining table",
+          "prefab_name": "diningtable_0",
+          "properties": [
+            "SURFACES",
+            "HIGH_HEIGHT",
+            "LANDABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 14,
+          "category": "Appliances",
+          "class_name": "fridge",
+          "prefab_name": "fridge_0",
+          "properties": [
+            "CAN_OPEN",
+            "HAS_SWITCH",
+            "CONTAINERS",
+            "HAS_PLUG"
+          ],
+          "states": [
+            "CLOSED"
+          ]
+        },
+        {
+          "id": 22,
+          "category": "Agents",
+          "class_name": "quadrotor",
+          "prefab_name": "quadrotor_0",
+          "properties": [
+            "MOVABLE",
+            "FLYABLE",
+            "HAVE_A_BASKET"
+          ],
+          "states": [
+            "FLYING"
+          ]
+        },
+        {
+          "id": 23,
+          "category": "Agents",
+          "class_name": "robot dog",
+          "prefab_name": "aliengo_0",
+          "properties": [
+            "MOVABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 24,
+          "category": "Agents",
+          "class_name": "robot arm",
+          "prefab_name": "franka_0",
+          "properties": [
+            "ON_HIGH_SURFACE"
+          ],
+          "states": []
+        },
+        {
+          "id": 25,
+          "category": "AgentTool",
+          "class_name": "basket",
+          "prefab_name": "quadrotor_0_basket",
+          "properties": [
+            "CONTAINERS",
+            "WITH_QUADROTOR",
+            "ON_HIGH_SURFACE",
+            "MOVABLE"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 27,
+          "category": "Furniture",
+          "class_name": "bed",
+          "prefab_name": "bed_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 28,
+          "category": "Furniture",
+          "class_name": "bed",
+          "prefab_name": "bed_1",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 32,
+          "category": "Furniture",
+          "class_name": "kitchen table",
+          "prefab_name": "kitchentable_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 33,
+          "category": "Furniture",
+          "class_name": "high table",
+          "prefab_name": "high_table_bedroom",
+          "properties": [
+            "SURFACES",
+            "HIGH_HEIGHT",
+            "LANDABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 34,
+          "category": "Furniture",
+          "class_name": "cabinet",
+          "prefab_name": "cabinet_childroom",
+          "properties": [
+            "CONTAINERS",
+            "CAN_OPEN",
+            "LOW_HEIGHT",
+            "SURFACES"
+          ],
+          "states": [
+            "CLOSED"
+          ]
+        },
+        {
+          "id": 35,
+          "category": "Furniture",
+          "class_name": "high kitchen table",
+          "prefab_name": "high_kitchentable_kitchen",
+          "properties": [
+            "SURFACES",
+            "HIGH_HEIGHT",
+            "LANDABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 39,
+          "category": "Electronics",
+          "class_name": "battery",
+          "prefab_name": "battery_bedroom",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE",
+            "ON_HIGH_SURFACE"
+          ],
+          "states": []
+        },
+        {
+          "id": 50,
+          "category": "Agents",
+          "class_name": "robot arm",
+          "prefab_name": "robot_arm_bedroom",
+          "properties": [
+            "ON_HIGH_SURFACE"
+          ],
+          "states": []
+        },
+        {
+          "id": 51,
+          "category": "Tableware",
+          "class_name": "plate",
+          "prefab_name": "plate_0",
+          "properties": [
+            "CONTAINERS",
+            "GRABABLE",
+            "MOVABLE",
+            "ON_HIGH_SURFACE"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 52,
+          "category": "Containers",
+          "class_name": "box",
+          "prefab_name": "box_0",
+          "properties": [
+            "CONTAINERS",
+            "MOVABLE",
+            "ON_HIGH_SURFACE"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 53,
+          "category": "Tableware",
+          "class_name": "plate",
+          "prefab_name": "plate_1",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE",
+            "CONTAINERS"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 54,
+          "category": "Tools",
+          "class_name": "knife",
+          "prefab_name": "knife_0",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE"
+          ],
+          "states": []
+        }
+      ],
+      "edges": [
+        {
+          "from_id": 1,
+          "to_id": 0,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 3,
+          "to_id": 2,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 5,
+          "to_id": 4,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 7,
+          "to_id": 6,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 8,
+          "to_id": 0,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 8,
+          "to_id": 4,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 9,
+          "to_id": 2,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 9,
+          "to_id": 4,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 10,
+          "to_id": 4,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 10,
+          "to_id": 6,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 11,
+          "to_id": 5,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 12,
+          "to_id": 5,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 13,
+          "to_id": 5,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 14,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 22,
+          "to_id": 13,
+          "relation_type": "ABOVE"
+        },
+        {
+          "from_id": 22,
+          "to_id": 4,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 23,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 23,
+          "to_id": 6,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 24,
+          "to_id": 13,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 24,
+          "to_id": 4,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 22,
+          "to_id": 25,
+          "relation_type": "WITH"
+        },
+        {
+          "from_id": 27,
+          "to_id": 1,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 28,
+          "to_id": 3,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 32,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 33,
+          "to_id": 1,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 34,
+          "to_id": 3,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 35,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 39,
+          "to_id": 33,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 50,
+          "to_id": 33,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 50,
+          "to_id": 0,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 52,
+          "to_id": 33,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 53,
+          "to_id": 14,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 54,
+          "to_id": 12,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 51,
+          "to_id": 25,
+          "relation_type": "INSIDE"
+        }
+      ]
+    },
+    "failure_category": null,
+    "failure_reason": null,
+    "decision_id": "env0-task9-repeat02:round-8"
+  },
+  {
+    "task_id": 9,
+    "env_id": 0,
+    "step": 9,
+    "subgoal": "Hello <quadrotor>(22): Please [movetowards] <high kitchen table>(35).",
+    "agent_id": 0,
+    "action": "[movetowards] <kitchen>(6)",
+    "agent_message": "Robot(22): EXECUTED [movetowards] <kitchen>(6); symbolic_effect=passed.",
+    "satisfied": [
+      {
+        "from_id": 51,
+        "to_id": 25,
+        "relation_type": "INSIDE"
+      }
+    ],
+    "unsatisfied": {
+      "on_<quadrotor>(22)_<high kitchen table>(35)": [
+        1,
+        []
+      ]
+    },
+    "env_graph": {
+      "nodes": [
+        {
+          "id": 0,
+          "category": "Rooms",
+          "class_name": "bedroom",
+          "prefab_name": "bedroom_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 1,
+          "category": "Floor",
+          "class_name": "bedroom floor",
+          "prefab_name": "bedroom_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 2,
+          "category": "Rooms",
+          "class_name": "childroom",
+          "prefab_name": "childroom_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 3,
+          "category": "Floor",
+          "class_name": "childroom floor",
+          "prefab_name": "childroom_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 4,
+          "category": "Rooms",
+          "class_name": "livingroom",
+          "prefab_name": "livingroom_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 5,
+          "category": "Floor",
+          "class_name": "livingroom floor",
+          "prefab_name": "livingroom_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 6,
+          "category": "Rooms",
+          "class_name": "kitchen",
+          "prefab_name": "kitchen_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 7,
+          "category": "Floor",
+          "class_name": "kitchen floor",
+          "prefab_name": "kitchen_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 8,
+          "category": "Doors",
+          "class_name": "door",
+          "prefab_name": "Door_0_4",
+          "properties": [
+            "CAN_OPEN"
+          ],
+          "states": [
+            "CLOSED"
+          ]
+        },
+        {
+          "id": 9,
+          "category": "Doors",
+          "class_name": "door",
+          "prefab_name": "Door_2_4",
+          "properties": [
+            "CAN_OPEN"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 10,
+          "category": "Doors",
+          "class_name": "door",
+          "prefab_name": "Door_4_6",
+          "properties": [],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 11,
+          "category": "Furniture",
+          "class_name": "sofa",
+          "prefab_name": "sofa_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 12,
+          "category": "Furniture",
+          "class_name": "coffee table",
+          "prefab_name": "coffeetable_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 13,
+          "category": "Furniture",
+          "class_name": "dining table",
+          "prefab_name": "diningtable_0",
+          "properties": [
+            "SURFACES",
+            "HIGH_HEIGHT",
+            "LANDABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 14,
+          "category": "Appliances",
+          "class_name": "fridge",
+          "prefab_name": "fridge_0",
+          "properties": [
+            "CAN_OPEN",
+            "HAS_SWITCH",
+            "CONTAINERS",
+            "HAS_PLUG"
+          ],
+          "states": [
+            "CLOSED"
+          ]
+        },
+        {
+          "id": 22,
+          "category": "Agents",
+          "class_name": "quadrotor",
+          "prefab_name": "quadrotor_0",
+          "properties": [
+            "MOVABLE",
+            "FLYABLE",
+            "HAVE_A_BASKET"
+          ],
+          "states": [
+            "FLYING"
+          ]
+        },
+        {
+          "id": 23,
+          "category": "Agents",
+          "class_name": "robot dog",
+          "prefab_name": "aliengo_0",
+          "properties": [
+            "MOVABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 24,
+          "category": "Agents",
+          "class_name": "robot arm",
+          "prefab_name": "franka_0",
+          "properties": [
+            "ON_HIGH_SURFACE"
+          ],
+          "states": []
+        },
+        {
+          "id": 25,
+          "category": "AgentTool",
+          "class_name": "basket",
+          "prefab_name": "quadrotor_0_basket",
+          "properties": [
+            "CONTAINERS",
+            "WITH_QUADROTOR",
+            "ON_HIGH_SURFACE",
+            "MOVABLE"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 27,
+          "category": "Furniture",
+          "class_name": "bed",
+          "prefab_name": "bed_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 28,
+          "category": "Furniture",
+          "class_name": "bed",
+          "prefab_name": "bed_1",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 32,
+          "category": "Furniture",
+          "class_name": "kitchen table",
+          "prefab_name": "kitchentable_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 33,
+          "category": "Furniture",
+          "class_name": "high table",
+          "prefab_name": "high_table_bedroom",
+          "properties": [
+            "SURFACES",
+            "HIGH_HEIGHT",
+            "LANDABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 34,
+          "category": "Furniture",
+          "class_name": "cabinet",
+          "prefab_name": "cabinet_childroom",
+          "properties": [
+            "CONTAINERS",
+            "CAN_OPEN",
+            "LOW_HEIGHT",
+            "SURFACES"
+          ],
+          "states": [
+            "CLOSED"
+          ]
+        },
+        {
+          "id": 35,
+          "category": "Furniture",
+          "class_name": "high kitchen table",
+          "prefab_name": "high_kitchentable_kitchen",
+          "properties": [
+            "SURFACES",
+            "HIGH_HEIGHT",
+            "LANDABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 39,
+          "category": "Electronics",
+          "class_name": "battery",
+          "prefab_name": "battery_bedroom",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE",
+            "ON_HIGH_SURFACE"
+          ],
+          "states": []
+        },
+        {
+          "id": 50,
+          "category": "Agents",
+          "class_name": "robot arm",
+          "prefab_name": "robot_arm_bedroom",
+          "properties": [
+            "ON_HIGH_SURFACE"
+          ],
+          "states": []
+        },
+        {
+          "id": 51,
+          "category": "Tableware",
+          "class_name": "plate",
+          "prefab_name": "plate_0",
+          "properties": [
+            "CONTAINERS",
+            "GRABABLE",
+            "MOVABLE",
+            "ON_HIGH_SURFACE"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 52,
+          "category": "Containers",
+          "class_name": "box",
+          "prefab_name": "box_0",
+          "properties": [
+            "CONTAINERS",
+            "MOVABLE",
+            "ON_HIGH_SURFACE"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 53,
+          "category": "Tableware",
+          "class_name": "plate",
+          "prefab_name": "plate_1",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE",
+            "CONTAINERS"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 54,
+          "category": "Tools",
+          "class_name": "knife",
+          "prefab_name": "knife_0",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE"
+          ],
+          "states": []
+        }
+      ],
+      "edges": [
+        {
+          "from_id": 1,
+          "to_id": 0,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 3,
+          "to_id": 2,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 5,
+          "to_id": 4,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 7,
+          "to_id": 6,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 8,
+          "to_id": 0,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 8,
+          "to_id": 4,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 9,
+          "to_id": 2,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 9,
+          "to_id": 4,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 10,
+          "to_id": 4,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 10,
+          "to_id": 6,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 11,
+          "to_id": 5,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 12,
+          "to_id": 5,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 13,
+          "to_id": 5,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 14,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 22,
+          "to_id": 7,
+          "relation_type": "ABOVE"
+        },
+        {
+          "from_id": 22,
+          "to_id": 6,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 23,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 23,
+          "to_id": 6,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 24,
+          "to_id": 13,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 24,
+          "to_id": 4,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 22,
+          "to_id": 25,
+          "relation_type": "WITH"
+        },
+        {
+          "from_id": 27,
+          "to_id": 1,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 28,
+          "to_id": 3,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 32,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 33,
+          "to_id": 1,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 34,
+          "to_id": 3,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 35,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 39,
+          "to_id": 33,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 50,
+          "to_id": 33,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 50,
+          "to_id": 0,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 52,
+          "to_id": 33,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 53,
+          "to_id": 14,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 54,
+          "to_id": 12,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 51,
+          "to_id": 25,
+          "relation_type": "INSIDE"
+        }
+      ]
+    },
+    "failure_category": null,
+    "failure_reason": null,
+    "decision_id": "env0-task9-repeat02:round-9"
+  },
+  {
+    "task_id": 9,
+    "env_id": 0,
+    "step": 10,
+    "subgoal": "Hello <quadrotor>(22): Please [land_on] <high kitchen table>(35).",
+    "agent_id": 0,
+    "action": "[movetowards] <high kitchen table>(35)",
+    "agent_message": "Robot(22): EXECUTED [movetowards] <high kitchen table>(35); symbolic_effect=passed.",
+    "satisfied": [
+      {
+        "from_id": 51,
+        "to_id": 25,
+        "relation_type": "INSIDE"
+      }
+    ],
+    "unsatisfied": {
+      "on_<quadrotor>(22)_<high kitchen table>(35)": [
+        1,
+        []
+      ]
+    },
+    "env_graph": {
+      "nodes": [
+        {
+          "id": 0,
+          "category": "Rooms",
+          "class_name": "bedroom",
+          "prefab_name": "bedroom_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 1,
+          "category": "Floor",
+          "class_name": "bedroom floor",
+          "prefab_name": "bedroom_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 2,
+          "category": "Rooms",
+          "class_name": "childroom",
+          "prefab_name": "childroom_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 3,
+          "category": "Floor",
+          "class_name": "childroom floor",
+          "prefab_name": "childroom_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 4,
+          "category": "Rooms",
+          "class_name": "livingroom",
+          "prefab_name": "livingroom_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 5,
+          "category": "Floor",
+          "class_name": "livingroom floor",
+          "prefab_name": "livingroom_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 6,
+          "category": "Rooms",
+          "class_name": "kitchen",
+          "prefab_name": "kitchen_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 7,
+          "category": "Floor",
+          "class_name": "kitchen floor",
+          "prefab_name": "kitchen_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 8,
+          "category": "Doors",
+          "class_name": "door",
+          "prefab_name": "Door_0_4",
+          "properties": [
+            "CAN_OPEN"
+          ],
+          "states": [
+            "CLOSED"
+          ]
+        },
+        {
+          "id": 9,
+          "category": "Doors",
+          "class_name": "door",
+          "prefab_name": "Door_2_4",
+          "properties": [
+            "CAN_OPEN"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 10,
+          "category": "Doors",
+          "class_name": "door",
+          "prefab_name": "Door_4_6",
+          "properties": [],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 11,
+          "category": "Furniture",
+          "class_name": "sofa",
+          "prefab_name": "sofa_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 12,
+          "category": "Furniture",
+          "class_name": "coffee table",
+          "prefab_name": "coffeetable_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 13,
+          "category": "Furniture",
+          "class_name": "dining table",
+          "prefab_name": "diningtable_0",
+          "properties": [
+            "SURFACES",
+            "HIGH_HEIGHT",
+            "LANDABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 14,
+          "category": "Appliances",
+          "class_name": "fridge",
+          "prefab_name": "fridge_0",
+          "properties": [
+            "CAN_OPEN",
+            "HAS_SWITCH",
+            "CONTAINERS",
+            "HAS_PLUG"
+          ],
+          "states": [
+            "CLOSED"
+          ]
+        },
+        {
+          "id": 22,
+          "category": "Agents",
+          "class_name": "quadrotor",
+          "prefab_name": "quadrotor_0",
+          "properties": [
+            "MOVABLE",
+            "FLYABLE",
+            "HAVE_A_BASKET"
+          ],
+          "states": [
+            "FLYING"
+          ]
+        },
+        {
+          "id": 23,
+          "category": "Agents",
+          "class_name": "robot dog",
+          "prefab_name": "aliengo_0",
+          "properties": [
+            "MOVABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 24,
+          "category": "Agents",
+          "class_name": "robot arm",
+          "prefab_name": "franka_0",
+          "properties": [
+            "ON_HIGH_SURFACE"
+          ],
+          "states": []
+        },
+        {
+          "id": 25,
+          "category": "AgentTool",
+          "class_name": "basket",
+          "prefab_name": "quadrotor_0_basket",
+          "properties": [
+            "CONTAINERS",
+            "WITH_QUADROTOR",
+            "ON_HIGH_SURFACE",
+            "MOVABLE"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 27,
+          "category": "Furniture",
+          "class_name": "bed",
+          "prefab_name": "bed_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 28,
+          "category": "Furniture",
+          "class_name": "bed",
+          "prefab_name": "bed_1",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 32,
+          "category": "Furniture",
+          "class_name": "kitchen table",
+          "prefab_name": "kitchentable_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 33,
+          "category": "Furniture",
+          "class_name": "high table",
+          "prefab_name": "high_table_bedroom",
+          "properties": [
+            "SURFACES",
+            "HIGH_HEIGHT",
+            "LANDABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 34,
+          "category": "Furniture",
+          "class_name": "cabinet",
+          "prefab_name": "cabinet_childroom",
+          "properties": [
+            "CONTAINERS",
+            "CAN_OPEN",
+            "LOW_HEIGHT",
+            "SURFACES"
+          ],
+          "states": [
+            "CLOSED"
+          ]
+        },
+        {
+          "id": 35,
+          "category": "Furniture",
+          "class_name": "high kitchen table",
+          "prefab_name": "high_kitchentable_kitchen",
+          "properties": [
+            "SURFACES",
+            "HIGH_HEIGHT",
+            "LANDABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 39,
+          "category": "Electronics",
+          "class_name": "battery",
+          "prefab_name": "battery_bedroom",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE",
+            "ON_HIGH_SURFACE"
+          ],
+          "states": []
+        },
+        {
+          "id": 50,
+          "category": "Agents",
+          "class_name": "robot arm",
+          "prefab_name": "robot_arm_bedroom",
+          "properties": [
+            "ON_HIGH_SURFACE"
+          ],
+          "states": []
+        },
+        {
+          "id": 51,
+          "category": "Tableware",
+          "class_name": "plate",
+          "prefab_name": "plate_0",
+          "properties": [
+            "CONTAINERS",
+            "GRABABLE",
+            "MOVABLE",
+            "ON_HIGH_SURFACE"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 52,
+          "category": "Containers",
+          "class_name": "box",
+          "prefab_name": "box_0",
+          "properties": [
+            "CONTAINERS",
+            "MOVABLE",
+            "ON_HIGH_SURFACE"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 53,
+          "category": "Tableware",
+          "class_name": "plate",
+          "prefab_name": "plate_1",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE",
+            "CONTAINERS"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 54,
+          "category": "Tools",
+          "class_name": "knife",
+          "prefab_name": "knife_0",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE"
+          ],
+          "states": []
+        }
+      ],
+      "edges": [
+        {
+          "from_id": 1,
+          "to_id": 0,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 3,
+          "to_id": 2,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 5,
+          "to_id": 4,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 7,
+          "to_id": 6,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 8,
+          "to_id": 0,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 8,
+          "to_id": 4,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 9,
+          "to_id": 2,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 9,
+          "to_id": 4,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 10,
+          "to_id": 4,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 10,
+          "to_id": 6,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 11,
+          "to_id": 5,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 12,
+          "to_id": 5,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 13,
+          "to_id": 5,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 14,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 22,
+          "to_id": 35,
+          "relation_type": "ABOVE"
+        },
+        {
+          "from_id": 22,
+          "to_id": 6,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 23,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 23,
+          "to_id": 6,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 24,
+          "to_id": 13,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 24,
+          "to_id": 4,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 22,
+          "to_id": 25,
+          "relation_type": "WITH"
+        },
+        {
+          "from_id": 27,
+          "to_id": 1,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 28,
+          "to_id": 3,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 32,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 33,
+          "to_id": 1,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 34,
+          "to_id": 3,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 35,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 39,
+          "to_id": 33,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 50,
+          "to_id": 33,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 50,
+          "to_id": 0,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 52,
+          "to_id": 33,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 53,
+          "to_id": 14,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 54,
+          "to_id": 12,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 51,
+          "to_id": 25,
+          "relation_type": "INSIDE"
+        }
+      ]
+    },
+    "failure_category": null,
+    "failure_reason": null,
+    "decision_id": "env0-task9-repeat02:round-10"
+  },
+  {
+    "task_id": 9,
+    "env_id": 0,
+    "step": 11,
+    "subgoal": "Hello <quadrotor>(22): Please [land_on] <high kitchen table>(35).",
+    "agent_id": 0,
+    "action": "[land_on] <high kitchen table>(35)",
+    "agent_message": "Robot(22): EXECUTED [land_on] <high kitchen table>(35); symbolic_effect=passed.",
+    "satisfied": [
+      {
+        "from_id": 51,
+        "to_id": 25,
+        "relation_type": "INSIDE"
+      },
+      {
+        "from_id": 22,
+        "to_id": 35,
+        "relation_type": "ON"
+      }
+    ],
+    "unsatisfied": {},
+    "env_graph": {
+      "nodes": [
+        {
+          "id": 0,
+          "category": "Rooms",
+          "class_name": "bedroom",
+          "prefab_name": "bedroom_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 1,
+          "category": "Floor",
+          "class_name": "bedroom floor",
+          "prefab_name": "bedroom_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 2,
+          "category": "Rooms",
+          "class_name": "childroom",
+          "prefab_name": "childroom_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 3,
+          "category": "Floor",
+          "class_name": "childroom floor",
+          "prefab_name": "childroom_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 4,
+          "category": "Rooms",
+          "class_name": "livingroom",
+          "prefab_name": "livingroom_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 5,
+          "category": "Floor",
+          "class_name": "livingroom floor",
+          "prefab_name": "livingroom_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 6,
+          "category": "Rooms",
+          "class_name": "kitchen",
+          "prefab_name": "kitchen_0",
+          "properties": [],
+          "states": []
+        },
+        {
+          "id": 7,
+          "category": "Floor",
+          "class_name": "kitchen floor",
+          "prefab_name": "kitchen_0_floor",
+          "properties": [
+            "SURFACES",
+            "LANDABLE",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 8,
+          "category": "Doors",
+          "class_name": "door",
+          "prefab_name": "Door_0_4",
+          "properties": [
+            "CAN_OPEN"
+          ],
+          "states": [
+            "CLOSED"
+          ]
+        },
+        {
+          "id": 9,
+          "category": "Doors",
+          "class_name": "door",
+          "prefab_name": "Door_2_4",
+          "properties": [
+            "CAN_OPEN"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 10,
+          "category": "Doors",
+          "class_name": "door",
+          "prefab_name": "Door_4_6",
+          "properties": [],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 11,
+          "category": "Furniture",
+          "class_name": "sofa",
+          "prefab_name": "sofa_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 12,
+          "category": "Furniture",
+          "class_name": "coffee table",
+          "prefab_name": "coffeetable_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 13,
+          "category": "Furniture",
+          "class_name": "dining table",
+          "prefab_name": "diningtable_0",
+          "properties": [
+            "SURFACES",
+            "HIGH_HEIGHT",
+            "LANDABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 14,
+          "category": "Appliances",
+          "class_name": "fridge",
+          "prefab_name": "fridge_0",
+          "properties": [
+            "CAN_OPEN",
+            "HAS_SWITCH",
+            "CONTAINERS",
+            "HAS_PLUG"
+          ],
+          "states": [
+            "CLOSED"
+          ]
+        },
+        {
+          "id": 22,
+          "category": "Agents",
+          "class_name": "quadrotor",
+          "prefab_name": "quadrotor_0",
+          "properties": [
+            "MOVABLE",
+            "FLYABLE",
+            "HAVE_A_BASKET"
+          ],
+          "states": [
+            "LAND"
+          ]
+        },
+        {
+          "id": 23,
+          "category": "Agents",
+          "class_name": "robot dog",
+          "prefab_name": "aliengo_0",
+          "properties": [
+            "MOVABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 24,
+          "category": "Agents",
+          "class_name": "robot arm",
+          "prefab_name": "franka_0",
+          "properties": [
+            "ON_HIGH_SURFACE"
+          ],
+          "states": []
+        },
+        {
+          "id": 25,
+          "category": "AgentTool",
+          "class_name": "basket",
+          "prefab_name": "quadrotor_0_basket",
+          "properties": [
+            "CONTAINERS",
+            "WITH_QUADROTOR",
+            "ON_HIGH_SURFACE",
+            "MOVABLE"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 27,
+          "category": "Furniture",
+          "class_name": "bed",
+          "prefab_name": "bed_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 28,
+          "category": "Furniture",
+          "class_name": "bed",
+          "prefab_name": "bed_1",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 32,
+          "category": "Furniture",
+          "class_name": "kitchen table",
+          "prefab_name": "kitchentable_0",
+          "properties": [
+            "SURFACES",
+            "LOW_HEIGHT"
+          ],
+          "states": []
+        },
+        {
+          "id": 33,
+          "category": "Furniture",
+          "class_name": "high table",
+          "prefab_name": "high_table_bedroom",
+          "properties": [
+            "SURFACES",
+            "HIGH_HEIGHT",
+            "LANDABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 34,
+          "category": "Furniture",
+          "class_name": "cabinet",
+          "prefab_name": "cabinet_childroom",
+          "properties": [
+            "CONTAINERS",
+            "CAN_OPEN",
+            "LOW_HEIGHT",
+            "SURFACES"
+          ],
+          "states": [
+            "CLOSED"
+          ]
+        },
+        {
+          "id": 35,
+          "category": "Furniture",
+          "class_name": "high kitchen table",
+          "prefab_name": "high_kitchentable_kitchen",
+          "properties": [
+            "SURFACES",
+            "HIGH_HEIGHT",
+            "LANDABLE"
+          ],
+          "states": []
+        },
+        {
+          "id": 39,
+          "category": "Electronics",
+          "class_name": "battery",
+          "prefab_name": "battery_bedroom",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE",
+            "ON_HIGH_SURFACE"
+          ],
+          "states": []
+        },
+        {
+          "id": 50,
+          "category": "Agents",
+          "class_name": "robot arm",
+          "prefab_name": "robot_arm_bedroom",
+          "properties": [
+            "ON_HIGH_SURFACE"
+          ],
+          "states": []
+        },
+        {
+          "id": 51,
+          "category": "Tableware",
+          "class_name": "plate",
+          "prefab_name": "plate_0",
+          "properties": [
+            "CONTAINERS",
+            "GRABABLE",
+            "MOVABLE",
+            "ON_HIGH_SURFACE"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 52,
+          "category": "Containers",
+          "class_name": "box",
+          "prefab_name": "box_0",
+          "properties": [
+            "CONTAINERS",
+            "MOVABLE",
+            "ON_HIGH_SURFACE"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 53,
+          "category": "Tableware",
+          "class_name": "plate",
+          "prefab_name": "plate_1",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE",
+            "CONTAINERS"
+          ],
+          "states": [
+            "OPEN_FOREVER"
+          ]
+        },
+        {
+          "id": 54,
+          "category": "Tools",
+          "class_name": "knife",
+          "prefab_name": "knife_0",
+          "properties": [
+            "GRABABLE",
+            "MOVABLE"
+          ],
+          "states": []
+        }
+      ],
+      "edges": [
+        {
+          "from_id": 1,
+          "to_id": 0,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 3,
+          "to_id": 2,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 5,
+          "to_id": 4,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 7,
+          "to_id": 6,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 8,
+          "to_id": 0,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 8,
+          "to_id": 4,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 9,
+          "to_id": 2,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 9,
+          "to_id": 4,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 10,
+          "to_id": 4,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 10,
+          "to_id": 6,
+          "relation_type": "LEADING TO"
+        },
+        {
+          "from_id": 11,
+          "to_id": 5,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 12,
+          "to_id": 5,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 13,
+          "to_id": 5,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 14,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 22,
+          "to_id": 35,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 22,
+          "to_id": 6,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 23,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 23,
+          "to_id": 6,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 24,
+          "to_id": 13,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 24,
+          "to_id": 4,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 22,
+          "to_id": 25,
+          "relation_type": "WITH"
+        },
+        {
+          "from_id": 27,
+          "to_id": 1,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 28,
+          "to_id": 3,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 32,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 33,
+          "to_id": 1,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 34,
+          "to_id": 3,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 35,
+          "to_id": 7,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 39,
+          "to_id": 33,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 50,
+          "to_id": 33,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 50,
+          "to_id": 0,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 52,
+          "to_id": 33,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 53,
+          "to_id": 14,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 54,
+          "to_id": 12,
+          "relation_type": "ON"
+        },
+        {
+          "from_id": 51,
+          "to_id": 25,
+          "relation_type": "INSIDE"
+        },
+        {
+          "from_id": 25,
+          "to_id": 35,
+          "relation_type": "ON"
+        }
+      ]
+    },
+    "failure_category": null,
+    "failure_reason": null,
+    "decision_id": "env0-task9-repeat02:round-11",
+    "is_finished": true
+  }
+]
