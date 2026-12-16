@@ -134,38 +134,20 @@ class HASimulationSystem:
         self.simnode = SocketActionTransport(task_name)
 
 
-        tmp = 0
-        _tmp = 0
-        flag = False
-        while og.app.is_running():
-
-            next_step_action = self.simnode.next_step_action
-            if next_step_action:
-                print(next_step_action)
-                print("----------------------------------------------------------------")
-                feedback_result = self.running_next_step_action(next_step_action)
-                self.logger.action_round_plus1()
-
-                self.update_worldmodel()
-                self.simnode.publish_feedback_result(feedback_result)
-                
-            else:
-                for aliengo_name in self.skillset.aliengo_name_list:
-                    self.skillset.aliengo_dog_stand_still(aliengo_name)
-
-                for quadrotor_name in self.skillset.quadrotor_name_list:
-                    self.skillset.quadrotor_hover(quadrotor_name)
-            if flag:
-                ocm_p = Process(target=get_occupancy_map, args=(task_name, ))
-                ocm_p.start()
-            
-            self.skillset.attach()
-
-            # step simulation
-            og.sim.step()
-            
-
-        self.simnode.close()
+        try:
+            while og.app.is_running() and not self.simnode.disconnected():
+                command = self.simnode.next_command
+                if command:
+                    self.running_next_step_action(command)
+                else:
+                    for aliengo_name in self.skillset.aliengo_name_list:
+                        self.skillset.aliengo_dog_stand_still(aliengo_name)
+                    for quadrotor_name in self.skillset.quadrotor_name_list:
+                        self.skillset.quadrotor_hover(quadrotor_name)
+                self.skillset.attach()
+                og.sim.step()
+        finally:
+            self.simnode.close()
 
     def getWorldEntityName(self, env_config):
         robot_config = env_config['robots']
@@ -230,130 +212,11 @@ class HASimulationSystem:
 
     
 
-    def running_next_step_action(self, next_step_action):
-        return self.execution_runner.run(next_step_action)
-
-    # def test_with_defined_next_step_action(self):
-    #     ########################################
-    #     ## Franka
-    #     if self.skillset.franka:
-    #         franka_target_cube = create_cube(self.skillset.franka, cube_name="franka_target_cube", color=np.array([0, 0, 1.0]))
-    #         franka_cube_position, franka_cube_orientation = franka_target_cube.get_world_pose()
-
-    #         franka_waypoint_pos = np.array([
-    #             franka_cube_position
-    #         ])
-    #         franka_waypoint_ori = np.array([
-    #             franka_cube_orientation
-    #         ])
-
-    #     ########################################
-    #     ## Aliengo
-    #     if self.skillset.aliengo:
-    #         aliengo_dog_waypoint_pos = np.array([
-    #             self.skillset.aliengo._init_position + np.array([0.5, 0, 0]),
-    #             self.skillset.aliengo._init_position + np.array([1, 0.5, 0])
-    #         ])
-
-    #         aliengo_dog_waypoint_ori = np.array([
-    #             get_quaternion_from_euler(np.array([0.0, 0.0, 0.0])),
-    #             get_quaternion_from_euler(np.array([0.0, 0.0, 45.0/180*math.pi])),
-    #         ])
-
-    #         aliengo_target_cube = create_cube(self.skillset.aliengo, cube_name="aliengo_target_cube", color=np.array([0, 1.0, 0.0]))
-    #         aliengo_cube_position, aliengo_cube_orientation = aliengo_target_cube.get_world_pose()
-
-    #         aliengo_arm_waypoint_pos = np.array([
-    #             aliengo_cube_position
-    #         ])
-    #         aliengo_arm_waypoint_ori = np.array([
-    #             aliengo_cube_orientation
-    #         ])
-
-
-    #     ########################################
-    #     ## Quadrotor
-    #     if self.skillset.quadrotor:
-    #         quadrotor_waypoint_pos = np.array([
-    #             self.skillset.quadrotor._init_position+np.array([0.5, 0, self.skillset.quadrotor.default_hover_height]),
-    #             self.skillset.quadrotor._init_position+np.array([1.0, 0.5, self.skillset.quadrotor.default_hover_height]),
-    #         ])
-
-    #         quadrotor_waypoint_ori = np.array([
-    #             self.skillset.quadrotor._init_orientation,
-    #             (R.from_quat(R.from_euler('z', 45, degrees=True).as_quat()) * R.from_quat(self.skillset.quadrotor._init_orientation[[1, 2, 3, 0]])).as_quat()[[3, 0, 1, 2]]
-    #         ])
-
-
-
-    #     ########################################
-    #     ## Define action_list
-    #     next_step_action = {
-    #         # "franka": [],
-    #         # ["franka_open_gripper", {}],
-    #         # ["franka_close_gripper", {}],
-    #         "franka": ["franka_pick", {"waypoint_pos": franka_waypoint_pos, "waypoint_ori": franka_waypoint_ori, "waypoint_ind": 0}],
-    #         # ["franka_place", {"waypoint_pos": franka_waypoint_pos, "waypoint_ori": franka_waypoint_ori, "waypoint_ind": 0}],
-            
-    #         "aliengo": ["aliengo_dog_move_with_waypoints", {"waypoint_pos": aliengo_dog_waypoint_pos, "waypoint_ori": aliengo_dog_waypoint_ori, "waypoint_ind": 0}],
-    #         # ["aliengo_arm_open_gripper", {}],
-    #         # ["aliengo_arm_close_gripper", {}],
-    #         # ["aliengo_arm_pick", {"waypoint_pos": aliengo_arm_waypoint_pos, "waypoint_ori": aliengo_arm_waypoint_ori, "waypoint_ind": 0}],
-    #         # ["aliengo_arm_place", {"waypoint_pos": aliengo_arm_waypoint_pos, "waypoint_ori": aliengo_arm_waypoint_ori, "waypoint_ind": 0}],
-            
-    #         # "quadrotor": []
-    #         # ["quadrotor_takeoff", {}]
-    #         # ["quadrotor_land", {}]
-    #         "quadrotor": ["quadrotor_move_with_waypoints", {"waypoint_pos": quadrotor_waypoint_pos, "waypoint_ori": quadrotor_waypoint_ori, "waypoint_ind": 0}]
-    #     }
-
-    #     finish_flag = {
-    #         "franka": False if len(next_step_action["franka"]) else True,
-    #         "aliengo": False if len(next_step_action["aliengo"]) else True,
-    #         "quadrotor": False if len(next_step_action["quadrotor"]) else True
-    #     }
-
-    #     # has_result: bool, success: bool, errorInfo: string
-    #     feedback_result = {
-    #         "franka": {},
-    #         "aliengo": {},
-    #         "quadrotor": {}
-    #     }
-
-    #     ########################################
-    #     ## 
-    #     print("Simulation Begin!")
-    #     # Step!
-
-
-    #     for i in range(100000):
-            
-    #         # 没有针对 aliengo / quadrotor 的动作，则保持不动
-    #         if finish_flag["aliengo"]:
-    #             self.skillset.aliengo_dog_stand_still()
-    #         if finish_flag["quadrotor"]:
-    #             self.skillset.quadrotor_hover()
-
-    #         for agent_name, agent_finish_flag in finish_flag.items():
-    #             if not agent_finish_flag:
-    #                 func_name, func_args = next_step_action[agent_name]
-    #                 done, success, info = eval(f"self.skillset.{func_name}")(**func_args)
-    #                 if "waypoint_ind" in func_args.keys():
-    #                     func_args["waypoint_ind"] = info["waypoint_ind"]
-    #                 if done:
-    #                     finish_flag[agent_name] = True
-    #                     feedback_result[agent_name] = {"has_result": True, "success": success, "info": self.skillset.get_single_agent_result_info(success, info)}
-    #                     print("%s: %s%s" % (agent_name, "success" if success else "failed, ", "" if success else self.skillset.get_single_agent_result_info(success, info)))
-                    
-    #                     self.skillset.reset_all_waypoint_ind()
-    #                     eval("self.skillset.reset_%s_waypoint_ind" % agent_name)()
-    #                     eval("self.skillset.reset_%s_cache" % agent_name)()
-                    
-                    
-
-    #         # Run simulation step
-    #         og.sim.step()
-
+    def running_next_step_action(self, command):
+        def commit():
+            self.logger.action_round_plus1()
+            self.update_worldmodel()
+        self.simnode.execute(self.execution_runner, command, commit)
 
 
 def parse_args():

@@ -1,6 +1,7 @@
 import json
 import os
 import socket
+import sys
 import threading
 import time
 
@@ -9,6 +10,10 @@ from hademo.msg import Action, Result
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
+
+
+sys.path.append(os.path.join(os.environ["COHERENT_PATH"], "OmniGibson", "Benchmark"))
+from feedback_protocol import HEADER, dumps, header, valid_header
 
 
 AGENT_FIELDS = (
@@ -52,17 +57,44 @@ def action_to_dict(message):
     return action
 
 
+SCALARS = ("has_result", "success", "agent_or_group", "skill", "event", "status",
+           "phase", "reason", "sim_step", "steps_used", "budget_remaining")
+JSON_FIELDS = ("target", "completed_progress", "evidence", "info")
+
+
+def ros_header(msg):
+    return {key: getattr(msg, key) for key in HEADER}
+
+
 def result_from_dict(message):
     result = Result()
-    result.message_kind = message['type']
-    for name, item in message.get('results', {}).items():
-        if name not in AGENT_FIELDS or not item:
-            continue
+    result.message_kind = message["type"]
+    for key in HEADER:
+        setattr(result, key, message[key])
+    for name, item in message.get("results", {}).items():
+        if name not in AGENT_FIELDS:
+            raise ValueError("Unexpected agent: " + name)
         field = getattr(result, name)
-        field.has_result = bool(item.get('has_result', False))
-        field.success = bool(item.get('success', False))
-        field.info = json.dumps(item.get('info', {}), ensure_ascii=False, allow_nan=False)
+        for key in SCALARS:
+            setattr(field, key, item[key])
+        for key in JSON_FIELDS:
+            setattr(field, key, dumps(item[key]))
     return result
+
+
+def result_to_dict(result):
+    message = dict(ros_header(result), type=result.message_kind)
+    if result.message_kind in ("ready", "disconnected"):
+        return message
+    message["results"] = {}
+    for name in AGENT_FIELDS:
+        field = getattr(result, name)
+        if not (field.status or field.has_result or field.info or field.success):
+            continue
+        item = {key: getattr(field, key) for key in SCALARS}
+        item.update({key: json.loads(getattr(field, key)) for key in JSON_FIELDS})
+        message["results"][name] = item
+    return message
 
 
 class SimulationBridge(Node):
@@ -78,7 +110,8 @@ class SimulationBridge(Node):
         self._action_subscription = self.create_subscription(Action, "actionTopic", self._on_action, qos)
         self._socket = None
         self._send_lock = threading.Lock()
-        self._connected = threading.Event()
+        self._session = self._pending = None
+        self._seen = set()
         threading.Thread(target=self._connection_loop, daemon=True).start()
 
     def _connection_loop(self):
@@ -87,40 +120,58 @@ class SimulationBridge(Node):
         attempts = 0
         while rclpy.ok():
             try:
-                connection = socket.create_connection((host, port), timeout=2.0)
-                connection.settimeout(None)
-                self._socket = connection
-                self._connected.set()
-                self.get_logger().info("Connected to OmniGibson at %s:%d" % (host, port))
-                with connection.makefile("r") as reader:
-                    for line in reader:
-                        message = json.loads(line)
-                        if message.get("type") in ("ready", "result"):
-                            self._result_publisher.publish(result_from_dict(message))
-                if rclpy.ok():
-                    self.get_logger().warning("OmniGibson connection closed; retrying")
-            except (ConnectionError, OSError, ValueError) as error:
+                with socket.create_connection((host, port), timeout=2.0) as connection:
+                    connection.settimeout(None)
+                    with self._send_lock:
+                        self._socket = connection
+                    with connection.makefile("r", encoding="utf-8") as reader:
+                        for line in reader:
+                            self._on_frame(json.loads(line))
+            except (OSError, ValueError, TypeError, KeyError, AssertionError) as error:
                 attempts += 1
                 if rclpy.ok() and (attempts == 1 or attempts % 10 == 0):
-                    self.get_logger().info("Waiting for OmniGibson: %s" % error)
+                    self.get_logger().warning("Bridge connection: %s" % error)
             finally:
-                self._connected.clear()
-                self._socket = None
+                with self._send_lock:
+                    pending = self._pending
+                    self._socket = self._session = self._pending = None
+                if pending and rclpy.ok():
+                    self._result_publisher.publish(result_from_dict(dict(pending, type="disconnected")))
             if rclpy.ok():
                 time.sleep(1.0)
 
+    def _on_frame(self, message):
+        kind = message["type"]
+        with self._send_lock:
+            if kind == "ready":
+                if self._session or not valid_header(message, False):
+                    return
+                self._session = header(message)
+            elif (kind not in ("progress", "member_end", "result") or
+                  not self._pending or header(message) != self._pending):
+                return
+            result = result_from_dict(message)
+            if kind == "result":
+                self._pending = None
+        self._result_publisher.publish(result)
+
     def _on_action(self, message):
-        if not self._connected.is_set():
-            self.get_logger().warning("Dropping action because OmniGibson is not connected")
-            return
-        payload = json.dumps(
-            {"type": "action", "action": action_to_dict(message)}, separators=(",", ":")
-        ) + "\n"
-        try:
-            with self._send_lock:
-                self._socket.sendall(payload.encode("utf-8"))
-        except OSError as error:
-            self.get_logger().error("Failed to forward action: %s" % error)
+        context = ros_header(message)
+        with self._send_lock:
+            if (not self._session or self._pending or not valid_header(context)
+                    or context["episode_id"] != self._session["episode_id"]
+                    or context["task_name"] != self._session["task_name"]
+                    or context["command_id"] in self._seen):
+                return
+            self._pending = context
+            self._seen.add(context["command_id"])
+            try:
+                payload = dumps(dict(context, type="action", action=action_to_dict(message)))
+                self._socket.sendall((payload + "\n").encode("utf-8"))
+            except (OSError, ValueError) as error:
+                self.get_logger().error("Failed to forward action: %s" % error)
+                self._pending = None
+                self._result_publisher.publish(result_from_dict(dict(context, type="disconnected")))
 
 
 def main(args=None):

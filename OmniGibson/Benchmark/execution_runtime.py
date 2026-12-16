@@ -10,6 +10,8 @@ import os
 
 import numpy as np
 
+from feedback_protocol import describe, feedback_item, frame, header
+
 
 class ExecutionPolicy:
     def __init__(self, skill_steps=1200, task_steps=20000, stall_steps=240,
@@ -41,40 +43,113 @@ class ExecutionRunner:
         self.task_steps = 0
         self.record = record or (lambda event: None)
 
-    def run(self, actions):
+        self.progress_steps = int(os.environ.get("COHERENT_PROGRESS_STEPS", "30"))
+        if self.progress_steps < 0:
+            raise ValueError("Progress interval must be non-negative")
+
+    def run(self, actions, context=None, emit=None, disconnected=None):
         """Members of one batch are independent; later dependent batches are gated upstream."""
         commands = copy.deepcopy({name: cmd for name, cmd in actions.items() if cmd})
         if not commands:
             raise ValueError("Empty action batch")
         results = {name: {} for name in self.skillset.agents_dict}
         active, used, last, anchors, latest = set(commands), {}, {}, {}, {}
-        for name in commands:
-            used[name] = last[name] = 0
-            self.skillset.begin_command(name)
+        specs, phases = describe(commands), {}
+        verifier = getattr(self.skillset, 'verifier', None)
+        checks, initialized, started = {}, set(), set()
+        if verifier and len(commands) != 1:
+            raise ValueError("Merom apple ownership changes require sequential commands")
+        if emit and not context:
+            raise ValueError("Feedback requires a command identity")
 
-        def finish(name, success, info, reason=None, source=None):
-            info = dict(info)
-            info.update(status=("succeeded" if success else "failed"),
-                        skill_steps_used=used[name], task_steps_used=self.task_steps,
+        def sample(name, raw, status):
+            info = dict(raw)
+            info.update(status=status, skill_steps_used=used[name], task_steps_used=self.task_steps,
                         skill_budget=self.policy.skill_steps, task_budget=self.policy.task_steps,
                         budget_remaining=max(0, self.policy.task_steps-self.task_steps))
+            info['execution_started'] = name in started
+            if name not in started:
+                info.setdefault('operation_started', False)
+                info.setdefault('operation_steps', 0)
+                info.setdefault('phase', 'pre_execution')
+            else:
+                info.setdefault('phase', 'execute')
+            if name in checks:
+                info = checks[name].details(info, used[name])
+            return info
+
+        def publish(kind, name, item):
+            if disconnected and disconnected():
+                return
+            try:
+                emit(frame(context, kind, {name: item}))
+            except OSError:
+                # TCP records the broken link. Cancel still-active members on the next tick.
+                if not disconnected or not disconnected():
+                    raise
+
+        def progress(name, raw, event):
+            if emit:
+                item = feedback_item(name, specs[name], sample(name, raw, "running"), event)
+                publish("progress", name, item)
+
+        def finish(name, success, info, reason=None, source=None):
+            status = "succeeded" if success else "failed"
+            if info.get("status") in ("unknown", "timeout"):
+                status, success = info["status"], False
+            # Derive labels only after resolving the terminal status. A dispatch
+            # that had no budget to start has no observed arrival outcome.
+            if reason and source in ("skill_budget", "global_task_budget", "command_wall_seconds"):
+                status, success = "timeout", False
+            info = sample(name, info, status)
             if reason:
                 info.update(reason=reason, limit_source=source)
-                if source in ("skill_budget", "global_task_budget"):
-                    info["status"] = "timeout"
             elif not success:
-                info.setdefault("reason", "skill_failed")
+                info.setdefault("reason", {"unknown": "unconfirmed", "timeout": "skill_timeout"}
+                                .get(info["status"], "skill_failed"))
                 info.setdefault("limit_source", None)
             try:
-                self.skillset.end_command(name, success)
+                if name in initialized:
+                    self.skillset.end_command(name, success)
+                if (not success and name in checks and commands[name][0] == 'quadrotor_set_attached_prim_path'
+                        and name in started and verifier.stage not in ('loaded', 'invalidated')):
+                    verifier.invalidate_payload()
             except Exception as error:
-                success = False
-                info.update(status="failed", reason="cancellation_exception", detail=str(error))
-            results[name] = {"has_result": True, "success": bool(success), "info": info}
+                # end_command may itself re-enter begin_command. Keep both causes.
+                info["cleanup_error"] = str(error)
+                if success:
+                    info.update(status="failed", reason="cancellation_exception", detail=str(error))
+            try:
+                item = feedback_item(name, specs[name], info, "terminal")
+            except (ValueError, TypeError) as error:
+                info = sample(name, dict(reason="invalid_feedback", detail=str(error)), "unknown")
+                item = feedback_item(name, specs[name], info, "terminal")
+            results[name] = item
             active.remove(name)
-            self.record(dict(agent=name, skill=commands[name][0], **results[name]))
+            self.record(dict(agent=name, **item, **(header(context) if context else {})))
+            if emit and len(commands) > 1:
+                publish("member_end", name, item)
+
+        for name in commands:
+            used[name] = last[name] = 0
+            if verifier:
+                checks[name] = verifier.command(name, *commands[name])
+            progress(name, {"phase": "pre_execution"}, "start")
+            if self.task_steps >= self.policy.task_steps:
+                finish(name, False, {}, "budget_exhausted", "global_task_budget")
+                continue
+            try:
+                initialized.add(name)
+                self.skillset.begin_command(name)
+            except Exception as error:
+                finish(name, False, dict(reason="initialization_exception", detail=str(error)))
 
         while active:
+            if disconnected and disconnected():
+                for name in sorted(active):
+                    finish(name, False, dict(latest.get(name, {}), status="unknown",
+                                             reason="transport_disconnected"))
+                break
             # Global budget wins ties and prevents issuing any further control command.
             for name in sorted(active):
                 if self.task_steps >= self.policy.task_steps:
@@ -83,22 +158,40 @@ class ExecutionRunner:
                     finish(name, False, latest.get(name, {}), "budget_exhausted", "skill_budget")
             if not active:
                 break
-            pending = {}
+            pending, held = {}, set()
             for name in sorted(active):
                 try:
                     func, args = commands[name]
                     if func.startswith("_") or args.get("agent_name", name) != name:
                         raise ValueError("Invalid skill or agent")
                     args["agent_name"] = name
+                    if name in checks:
+                        remaining = min(self.policy.skill_steps-used[name], self.policy.task_steps-self.task_steps)
+                        decision = checks[name].before(used[name], remaining)
+                        if decision is not None:
+                            if decision[0]:
+                                finish(name, False, decision[2])
+                            else:
+                                held.add(name)
+                                latest[name] = dict(decision[2])
+                                pending[name] = decision
+                            continue
+                    started.add(name)
                     done, success, info = getattr(self.skillset, func)(**args)
+                    if not all(isinstance(flag, (bool, np.bool_)) for flag in (done, success)):
+                        raise ValueError("Skill completion flags must be boolean")
+                    if info.get("status") in ("unknown", "timeout", "failed"):
+                        done, success = True, False
+                    elif "status" in info and info["status"] != ("succeeded" if done else "running"):
+                        raise ValueError("Contradictory skill status")
                     if success and not done:
                         raise ValueError("success requires done")
                     if "waypoint_ind" in args:
                         args["waypoint_ind"] = info.get("waypoint_ind", args["waypoint_ind"])
-                    pending[name] = (done, success, info)
                     latest[name] = dict(info)
+                    pending[name] = (done, success, info)
                 except Exception as error:
-                    finish(name, False, {"reason": "skill_exception", "detail": str(error)})
+                    finish(name, False, dict(latest.get(name, {}), reason="skill_exception", detail=str(error)))
             if not pending:
                 continue
             try:
@@ -118,23 +211,41 @@ class ExecutionRunner:
                 break
             for name, (done, success, info) in pending.items():
                 used[name] += 1
+                if name in checks:
+                    done, success, info = checks[name].after((done, success, info), used[name],
+                        self.policy.task_steps-self.task_steps, held=name in held)
+                    latest[name] = dict(info)
                 if done:
                     finish(name, success, info)
                     continue
                 try:
-                    sample = np.asarray(self.skillset.progress_sample(name), dtype=float)
-                    if not np.isfinite(sample).all():
+                    phase = info.get("phase") or "execute"
+                    if phase != phases.get(name):
+                        phases[name] = phase
+                        progress(name, info, "phase")
+                    elif self.progress_steps and used[name] % self.progress_steps == 0:
+                        progress(name, info, "periodic")
+                except (ValueError, TypeError) as error:
+                    finish(name, False, dict(status="unknown", reason="invalid_feedback", detail=str(error)))
+                    continue
+                if info.get('phase') in ('reobserve', 'await_stability', 'verify_binding', 'goal_verification'):
+                    # These windows are independently bounded and intentionally motionless.
+                    continue
+                try:
+                    observed = np.asarray(self.skillset.progress_sample(name), dtype=float)
+                    if not np.isfinite(observed).all():
                         raise ValueError("Nonfinite progress sample")
                     signature = (info.get("phase"), info.get("waypoint_ind"))
                     anchor = anchors.get(name)
-                    if (anchor is None or signature != anchor[0] or sample.shape != anchor[1].shape
-                            or np.linalg.norm(sample-anchor[1]) >= self.policy.progress_epsilon):
-                        anchors[name] = (signature, sample.copy())
+                    if (anchor is None or signature != anchor[0] or observed.shape != anchor[1].shape
+                            or np.linalg.norm(observed-anchor[1]) >= self.policy.progress_epsilon):
+                        anchors[name] = (signature, observed.copy())
                         last[name] = used[name]
-                    elif used[name]-last[name] >= self.policy.stall_steps:
-                        finish(name, False, info, "no_progress", "skill_no_progress")
                 except Exception as error:
-                    finish(name, False, {"reason": "progress_observation_failed", "detail": str(error)})
+                    finish(name, False, dict(info, reason="progress_observation_failed", detail=str(error)))
+                    continue
+                if used[name]-last[name] >= self.policy.stall_steps:
+                    finish(name, False, info, "no_progress", "skill_no_progress")
         return results
 
 

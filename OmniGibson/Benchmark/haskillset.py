@@ -18,8 +18,9 @@ from t1_skills import T1SkillMixin
 class DistanceSet:
     def __init__(self):
         self.delta_pose = 0.01
-        self.threshold_delta_position = 0.03
-        self.threshold_delta_quat = 0.2
+        from t3_config import POLICY
+        self.threshold_delta_position = POLICY["arrival"]["position_m"][1]
+        self.threshold_delta_quat = POLICY["arrival"]["orientation_rad"][1]
 
     def reach_position(self, my_pos, goal_pos):
         delta_pos, succ_pos = self._judge_pos_close(my_pos, goal_pos)
@@ -238,6 +239,9 @@ class SkillSet(T1SkillMixin, DistanceSet):
 
         self._init_execution()
         self.reset()
+        if task_name == 'Merom_1_int_Task1':
+            from skill_verifier import MeromVerifier
+            self.verifier = MeromVerifier(self)
         # not done & not success: is ok
         # done & success: action is executed successfully
         # done & not success: check the errorFlag
@@ -699,6 +703,13 @@ class SkillSet(T1SkillMixin, DistanceSet):
     ##############################################################
     ## Quadrotor
 
+    def franka_verify_apple_goal(self, agent_name):
+        if not getattr(self, 'verifier', None):
+            return True, False, dict(reason='missing_merom_verifier')
+        self.hold_agent(agent_name)
+        # The post-physics gate alone can certify the final observation window.
+        return False, False, dict(phase='goal_verification')
+
     def quadrotor_set_attached_prim_path(self, agent_name, attached_prim_path):
         from apple_constraint import APPLE, basket_contacts
         if attached_prim_path == APPLE:
@@ -706,10 +717,16 @@ class SkillSet(T1SkillMixin, DistanceSet):
             obj = og.sim.scene.object_registry('name', APPLE.rsplit('/', 1)[-1])
             support = basket_contacts(self.agents_dict[agent_name], obj)
             if not support:
+                if getattr(self, 'verifier', None):
+                    # Never re-use a stale five-frame window for a later attachment.
+                    return True, False, dict(phase='pre_bind', reason='basket_support_lost', support_links=[])
                 return False, False, dict(phase='await_basket_contact', support_links=[])
-        self.agents_dict[agent_name].set_attach_prim(attached_prim_path)
-        done = success = True
-        return done, success, {}
+        agent = self.agents_dict[agent_name]
+        agent.set_attach_prim(attached_prim_path)
+        info = {}
+        if attached_prim_path == APPLE:
+            info['joint_frames'] = getattr(agent, '_tray_binding', None)
+        return True, True, info
     
 
     def quadrotor_detach_prim_path(self, agent_name):
@@ -804,11 +821,14 @@ class SkillSet(T1SkillMixin, DistanceSet):
         error = np.linalg.norm(current-goal)
         motion = np.linalg.norm(current-segment['previous'])
         tilt = np.linalg.norm(get_xyz_euler_from_quaternion(quat)[:2])
-        at_goal = (np.linalg.norm(reference-goal)<1e-6 and error<=.02 and motion<=.005
-                   and abs(yaw_error)<=.06 and tilt<=.08)
+        from t3_config import POLICY
+        limits = POLICY['arrival']
+        at_goal = (np.linalg.norm(reference-goal)<1e-6 and error<=limits['flight_m'][1]
+                   and motion<=limits['landing_motion_m'] and abs(yaw_error)<=limits['flight_yaw_rad'][1]
+                   and tilt<=limits['flight_tilt_rad'][1])
         segment['stable'] = segment['stable']+1 if at_goal else 0
         segment['previous'] = current.copy()
-        settled = segment['stable'] >= 3
+        settled = segment['stable'] >= limits['landing_frames']
         return settled, settled, dict(flight_goal_m=goal.tolist(), reference_m=reference.tolist(),
                                       measured_m=current.tolist(), error_m=float(error),
                                       stable_frames=segment['stable'],

@@ -380,47 +380,6 @@ class FrankaAgent(XFormPrim, Franka):
         return read_body_pose(dc, dc.get_rigid_body(self.prim_path+'/panda_link0'),
                               _dynamic_control.INVALID_HANDLE)
 
-    def set_attach_prim(self, attached_prim_path):
-        # self.attached_prim_path = attached_prim_path
-        if self.attached_prim_list and self.attached_prim_list[0] != attached_prim_path:
-            raise ValueError("Agent already holds a different target")
-        self.attached_prim_list = [attached_prim_path, attached_prim_path+'/base_link']
-
-    def attach(self):
-        # if self.attached_prim_path is not None:
-        #     tmp_pose = self._dc_interface.get_rigid_body_pose(self._links[self.attach_link_names[0]]["handle"])
-        #     attach_pos = np.asarray(tmp_pose.p, dtype=np.float32).tolist()
-        #     # quat_back = np.asarray(tmp_pose.r, dtype=np.float32)
-        #     # arm_base_ori = quat_back[[3, 0, 1, 2]]
-        #     xform = get_current_stage().GetPrimAtPath(self.attached_prim_path)
-        #     translate = xform.GetAttribute('xformOp:translate').Set(Gf.Vec3d(attach_pos[0], attach_pos[1], attach_pos[2]))
-        #     print("Attach!!!!!!!!!!!!!!!!!!")
-        if len(self.attached_prim_list):
-            armattach2world = omni.usd.get_world_transform_matrix(self._agent_attach_prim)
-            
-
-
-            xform = get_prim_at_path(self.attached_prim_list[0])
-            # print("111111111111111111111:", armattach2world.ExtractTranslation())
-            xform.GetAttribute('xformOp:translate').Set(armattach2world.ExtractTranslation())
-            # print("222222222222222222222:", xform.GetAttribute('xformOp:translate').Get())
-
-            if xform.GetAttribute("xformOp:orient").GetTypeName() == "quatf":
-                rotq = Gf.Quatf(1, 0, 0, 0)
-            else:
-                rotq = Gf.Quatd(1, 0, 0, 0)
-            xform.GetAttribute("xformOp:orient").Set(rotq)
-            
-            xform = get_prim_at_path(self.attached_prim_list[1])
-            xform.GetAttribute('xformOp:translate').Set(Gf.Vec3d(0, 0, 0))
-
-
-            if xform.GetAttribute("xformOp:orient").GetTypeName() == "quatf":
-                rotq = Gf.Quatf(1, 0, 0, 0)
-            else:
-                rotq = Gf.Quatd(1, 0, 0, 0)
-            xform.GetAttribute("xformOp:orient").Set(rotq)
-            # print("Attach!!!!!!!!!!!!!!!!!!")
     ########################
     ## action space
     @property
@@ -605,12 +564,13 @@ class FrankaAgent(XFormPrim, Franka):
     def detach(self):
         if getattr(self, "_t1_carry_joint", False):
             from apple_constraint import unbind
-            unbind()
+            unbind(self.prim_path+'/panda_hand')
             self._t1_carry_joint = False
         self.attached_prim_path = None
         self.attached_prim_list = []
     def attach(self):
-        if getattr(self, "_t1_carry_joint", False):
+        if (getattr(self, "_t1_carry_joint", False) or
+                "/World/apple_agveuv_0" in self.attached_prim_list):
             return
         # if self.attached_prim_path is not None:
         #     tmp_pose = self._dc_interface.get_rigid_body_pose(self._links[self.attach_link_names[0]]["handle"])

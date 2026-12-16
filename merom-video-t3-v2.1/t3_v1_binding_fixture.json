@@ -1,0 +1,22 @@
+{
+  "source": "T3-v1 normal run, recorded basket-local positions only. Replayed AFTER simulated clearance to test the unchanged rejection boundary.",
+  "before_m": [
+    -0.0007343292215119789,
+    -0.0002275705358732753,
+    0.005423977971275114
+  ],
+  "after_m": [
+    [
+      0.008421897892164696,
+      -0.00010550022523354154,
+      0.010181561109069566
+    ],
+    [
+      0.048858642610705334,
+      0.01804172989448267,
+      0.0833233296750688
+    ]
+  ],
+  "max_bind_shift_m": 0.09413574873148377,
+  "bound_diameter_m": 0.08552292437360029
+}

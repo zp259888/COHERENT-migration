@@ -31,6 +31,9 @@ sys.path.append(os.path.join(coherent_path, "OmniGibson", "Benchmark"))
 from tasks import *
 import worldmodel
 from constants import *
+from feedback_protocol import FeedbackGate, journal, summary
+from hademo_nodes.sim_bridge import result_to_dict, ros_header
+import uuid
 
 
 
@@ -504,6 +507,10 @@ class Translator:
             }]
             sim_action_list.append(simactionTemplate)
 
+            # Only the Merom apple sequence uses the verified free-load handoff.
+            if self.task_name == 'Merom_1_int_Task1' and other[0] == 'apple_agveuv_0':
+                sim_action_list[-2], sim_action_list[-1] = sim_action_list[-1], sim_action_list[-2]
+
         if "franka" in agent_name:
             putori = self.get_oripose2world(gripper2base=franka_defaults["topdowngrasp"], base2world=self.worldstate[agent_name][3:])
             init_pos, init_quat = self.get_init_EE_pose2world(initEEpose2base_list=franka_defaults["initEEpose2base"], base2world_list=self.worldstate[agent_name])
@@ -628,6 +635,10 @@ class Translator:
             }]
             sim_action_list.append(simactionTemplate)
 
+        if self.task_name == 'Merom_1_int_Task1' and agent_name == 'franka_0':
+            final = self.getactionTemplate()
+            final[agent_name] = ["franka_verify_apple_goal", {}]
+            sim_action_list.append(final)
         return sim_action_list
 
     def opendoor2Simaction(self, agent_name, operation, other):
@@ -809,15 +820,15 @@ class ActionPublishandResultSubscribe(Node):
         self.task_name = task_name
 
         self.task = eval("defaults_%s" % self.task_name)
-        self.TextPlanList = eval(self.task_name+"_TextPlanList")
-        # print("## Task Name: ", self.task_name)
-        # for i in range(len(self.TextPlanList)):
-        #     print("Step %d: [agent] %s [op] %s %s" % (i+1, self.TextPlanList[i][0], self.TextPlanList[i][1], self.TextPlanList[i][2]))
-        # print("#############################")
-
+        # The first entry is a label. Only a matching success consumes real work.
+        self.TextPlanList = list(globals()[self.task_name + "_TextPlanList"][1:])
+        trace = os.getenv("COHERENT_FEEDBACK_LOG", "feedback-t2-" + uuid.uuid4().hex + ".jsonl")
+        self.get_logger().info("T2 feedback journal: " + trace)
+        self.gate = FeedbackGate(task_name, journal(trace))
         self.translator = Translator(task_name)
         self.sim_action_list = []
         self.text_action_cnt = 0
+        self.goal_verified = False
 
         qos = QoSProfile(
             history=HistoryPolicy.KEEP_LAST,
@@ -828,59 +839,53 @@ class ActionPublishandResultSubscribe(Node):
         self._sub = self.create_subscription(Result, "resultTopic", self.callback, qos)
         self._pub = self.create_publisher(Action, "actionTopic", qos)
 
-        self.warmup = True
-        self.pub_flag = False
-        self.halted = False
+        self._watchdog = self.create_timer(0.5, self._check_timeout)
 
+    def _check_timeout(self):
+        if self.gate.check_timeout() == "halt":
+            self.get_logger().error("No current feedback: state unknown, dependent plan halted")
 
-
-    # action_list, pub action
     def callback(self, result_msg):
-        assert isinstance(result_msg, Result)
-        if self.halted:
+        self._check_timeout()
+        if self.gate.halted or self.gate.complete:
             return
-        if result_msg.message_kind == 'ready':
-            if not self.warmup:
-                self.halted = True
-                self.get_logger().error('Unexpected reconnect; halt dependent plan')
-                return
-            self.warmup = False
-        elif result_msg.message_kind == 'result' and not self.warmup:
-            if not self.check_success_from_result_msg(result_msg):
-                self.halted = True
-                self.get_logger().error('Execution failed or result incomplete; dependent plan halted: %s' % result_msg)
-                return
+        try:
+            message = result_to_dict(result_msg)
+        except (ValueError, TypeError):
+            # Keep the identity check even when a stale message contains broken JSON.
+            message = dict(ros_header(result_msg), type=result_msg.message_kind, results={})
+        decision = self.gate.receive(message)
+        if decision in ("ignored", "observe"):
+            return
+        if decision in ("halt", "invalid"):
+            reason = self.gate.last.get("reason") or summary(self.gate.last)
+            self.get_logger().error("Dependent plan halted: " + reason)
+            return
+        if decision == "advance":
             self.sim_action_list.pop(0)
-        else:
-            self.halted = True
-            self.get_logger().error('Unexpected result protocol; dependent plan halted')
+            if not self.sim_action_list:
+                self.TextPlanList.pop(0)
+        if not self.TextPlanList:
+            self.gate.finish_plan()
+            final = message.get("results", {}).get("franka_0", {})
+            checks = final.get("info", {}).get("goal_checks", {})
+            self.goal_verified = (final.get("skill") == "franka_verify_apple_goal" and
+                                  final.get("success") is True and checks.get("within_budget") is True
+                                  and checks.get("goal_conditions_met") is True)
+            self.get_logger().info("Merom physical goal verified." if self.goal_verified else
+                                   "Command list exhausted without verified overall goal.")
             return
-
-        if len(self.sim_action_list)==0:
-            self.TextPlanList.pop(0)
-            if len(self.TextPlanList):
-                print("************************************************************************************")
-                next_text_action = self.TextPlanList[0]
-                self.text_action_cnt += 1
-                print('### Text-based Action %d: [agent] %s [op] %s %s' % (self.text_action_cnt, next_text_action[0], next_text_action[1], next_text_action[2]))
-                self.sim_action_list = self.translator.translate(next_text_action)
-            print(self.sim_action_list)
-            # input("Press Enter to continue...")
-        if len(self.sim_action_list):
-            next_sim_action = self.sim_action_list[0]
-            print("next_sim_action: ", next_sim_action)
-            action_msg = self.encode_to_action_msg(next_sim_action)
-            # print(action_msg)
-            # input("Press Enter to continue...")
-            # print(action_msg)
-            self._pub.publish(action_msg) # Publish messages to the topic.
-            self.sub_flag = False
-            self.pub_flag = True
-
-
-
-
-
+        if not self.sim_action_list:
+            self.text_action_cnt += 1
+            self.sim_action_list = self.translator.translate(self.TextPlanList[0])
+            if not self.sim_action_list:
+                raise ValueError("Translator produced no commands")
+        action = self.sim_action_list[0]
+        action_msg = self.encode_to_action_msg(action)
+        context = self.gate.dispatch(action, self.text_action_cnt)
+        for key, value in context.items():
+            setattr(action_msg, key, value)
+        self._pub.publish(action_msg)
 
     def encode_to_action_msg(self, next_step_action):
 
@@ -929,7 +934,7 @@ class ActionPublishandResultSubscribe(Node):
         # potential_agent_name_list = ['franka_0', 'franka_1', 'franka_2', 'aliengo_0', 'aliengo_1', 'aliengo_2']
 
         for agent in self.task.agent_name_list:
-            exec("action_msg.%s = _parse(next_step_action[agent])" % agent)
+            setattr(action_msg, agent, _parse(next_step_action[agent]))
 
         # print(action_msg)
 
@@ -938,14 +943,6 @@ class ActionPublishandResultSubscribe(Node):
         # action_msg.quadrotor = quadrotor_func_args_msg
 
         return action_msg
-
-    def check_success_from_result_msg(self, result_msg):
-        if not self.sim_action_list:
-            return False
-        expected = [name for name, command in self.sim_action_list[0].items() if command]
-        return bool(expected) and all(getattr(result_msg, name).has_result and
-                                      getattr(result_msg, name).success for name in expected)
-
 
 def parse_args():
     parser = argparse.ArgumentParser()

@@ -1,3 +1,15 @@
 bool has_result
 bool success
 string info
+string agent_or_group
+string skill
+string target
+string event
+string status
+string phase
+string reason
+string completed_progress
+uint64 sim_step
+uint64 steps_used
+uint64 budget_remaining
+string evidence

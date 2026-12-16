@@ -376,7 +376,8 @@ class AliengoAgent(XFormPrim, UnitreeArm):
         self.attached_prim_list = [attached_prim_path, attached_prim_path+'/base_link']
 
     def attach(self):
-        if getattr(self, "_t1_carry_joint", False):
+        if (getattr(self, "_t1_carry_joint", False) or
+                "/World/apple_agveuv_0" in self.attached_prim_list):
             return
         # if self.attached_prim_path is not None:
         #     tmp_pose = self._dc_interface.get_rigid_body_pose(self._links[self.attach_link_names[0]]["handle"])
@@ -438,7 +439,7 @@ class AliengoAgent(XFormPrim, UnitreeArm):
     def detach(self):
         if getattr(self, "_t1_carry_joint", False):
             from apple_constraint import unbind
-            unbind()
+            unbind(self.prim_path+'/gripperStator')
             self._t1_carry_joint = False
         self.attached_prim_path = None
         self.attached_prim_list = []

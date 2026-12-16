@@ -1,5 +1,6 @@
 """Measured top-down placement for the T1 tabletop container, in world metres."""
 import numpy as np
+from t3_config import POLICY
 
 from t1_skills import _basket_wall_center
 
@@ -8,8 +9,8 @@ from t1_skills import _basket_wall_center
 # used by the floor measurement. Vertical clearance is checked every tick.
 ALIGN_XY_M = .012
 COLUMN_XY_M = .018
-MAX_OPEN_GAP_M = .005
-SETTLED_FRAMES = 5
+MAX_OPEN_GAP_M = POLICY['goal']['release_gap_m']
+SETTLED_FRAMES = POLICY['goal']['release_frames']
 RETREAT_STEP_M = .004
 RETREAT_CLEARANCE_M = .09
 RETREAT_TOLERANCE_M = .005

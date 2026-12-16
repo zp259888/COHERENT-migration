@@ -1,5 +1,8 @@
 """Execution semantics shared by the existing SkillSet; Python 3.7 compatible."""
 import numpy as np
+from t3_config import POLICY
+
+GRASP, TRAY_LIMITS = POLICY["grasp"], POLICY["basket"]
 
 from execution_runtime import ExecutionPolicy
 
@@ -212,6 +215,7 @@ class T1SkillMixin:
         self._waypoint_progress = {k: v for k, v in self._waypoint_progress.items() if k[0] != name}
         self._pick_states.pop(name, None)
         self.agents_memory_dict[name].pop('placement', None)
+        self.agents_memory_dict[name].pop('tray_withdrawal', None)
         self.agents_memory_dict[name].pop('container_place', None)
         self.agents_memory_dict[name].pop('takeoff_goal', None)
         self.agents_memory_dict[name].pop('flight_segment', None)
@@ -298,6 +302,22 @@ class T1SkillMixin:
             memory['arm_base_pos'], memory['arm_base_quat_first'] = agent.get_arm_base_position_orientation()
             agent._ik_solver.get_kinematics_solver().set_robot_base_pose(
                 memory['arm_base_pos'], memory['arm_base_quat_first'])
+            if getattr(getattr(self, 'verifier', None), 'stage', None) == 'released_in_tray':
+                # Clear the rim vertically before swinging home. Keep index zero
+                # until the user-visible return waypoint itself has passed.
+                if 'tray_withdrawal' not in memory:
+                    p, q = agent.get_ee_position_orientation()
+                    memory['tray_withdrawal'] = (np.array(p)+[0.,0.,TRAY_LIMITS['withdrawal_m']],
+                                                np.array(q, copy=True))
+                goal = memory['tray_withdrawal']
+                if goal is not None:
+                    agent.gripper.open()
+                    done, ok, detail = self._aliengo_arm_move_to_pose(name, *goal)
+                    if done and ok:
+                        memory['tray_withdrawal'] = None
+                    info.update(detail)
+                    info.update(phase='withdraw_from_tray', withdrawal_target_m=goal[0].tolist())
+                    return bool(done and not ok), False, info
         elif kind == 'aliengo_dog':
             agent.dog_active = True
             positions[:, 2] = agent.default_begin_to_move_height
@@ -330,8 +350,8 @@ class T1SkillMixin:
                     matches = body == support or body.startswith(support+'/')
                     if support.endswith('/basket'):
                         matches = matches or body == support+'_container_link'
-                    if (matches and hit.position[2] < pos[2]-.003
-                            and abs(hit.normal[2]) >= .65):
+                    if (matches and hit.position[2] < pos[2]-TRAY_LIMITS['support_below_m']
+                            and abs(hit.normal[2]) >= TRAY_LIMITS['normal_z_min']):
                         bodies.append(body)
         evidence = dict(geometry_supported=False)
         if support == '/World/wicker_basket_dgkhyn_0':
@@ -366,7 +386,13 @@ class T1SkillMixin:
         xy = np.asarray(positions).reshape(-1,3)[-1,:2]-p[:2]
         if 'center_xy_m' in evidence:
             xy = np.asarray(evidence['center_xy_m'])-p[:2]
-        aligned = np.linalg.norm(xy) <= .025
+        if support.endswith('/basket') and getattr(self, 'verifier', None):
+            tray = self.verifier.live.basket()
+            evidence.update(basket=tray)
+            xy = np.asarray(tray['center_xy_m'])-p[:2]
+            if not tray['inside']:
+                bodies = []
+        aligned = np.linalg.norm(xy) <= TRAY_LIMITS['alignment_m']
         supported = ((evidence['geometry_supported'] if 'inside_basket' in evidence else
                       (bool(bodies) or evidence['geometry_supported'])) and aligned)
         phase = state['phase']
@@ -380,7 +406,7 @@ class T1SkillMixin:
                 if state['frames'] == 1:
                     state.pop('reference', None)
                     self.hold_agent(name)
-                if state['frames'] >= 3:
+                if state['frames'] >= TRAY_LIMITS['support_frames']:
                     state.update(phase='open', release_site=p.copy())
                 return False, False, info
             state['frames'] = 0
@@ -421,7 +447,7 @@ class T1SkillMixin:
                 name, goal, np.asarray(orientations).reshape(-1,4)[-1], **options)
             info.update(detail)
             return bool(done and not ok), False, info
-        if not supported or np.linalg.norm(p-state['release_site']) > .015:
+        if not supported or np.linalg.norm(p-state['release_site']) > TRAY_LIMITS['release_drift_m']:
             return True, False, dict(info, reason='placement_support_lost')
         if phase == 'open':
             done, ok, _ = getattr(self, arm+'_open_gripper')(name)
@@ -431,7 +457,7 @@ class T1SkillMixin:
             return bool(done and not ok), False, info
         state['frames'] += 1
         info['release_verification_frames'] = state['frames']
-        return state['frames'] >= 5, state['frames'] >= 5, info
+        return state['frames'] >= TRAY_LIMITS['stable_frames'], state['frames'] >= TRAY_LIMITS['stable_frames'], info
 
     def _prepare_grasp_target(self, path):
         import omnigibson as og
@@ -564,6 +590,8 @@ class T1SkillMixin:
         phase = state['phase']
         info = {'phase': phase, 'waypoint_ind': state['index'], 'execution_mode': 'contact_gated_assisted'}
         agent = self.agents_dict[name]
+        if 'verified_contact' in state:
+            info['verified_contact'] = state['verified_contact']
         prefix = 'franka' if kind == 'franka' else 'aliengo_arm'
         if 'basket_trace' in state:
             info['basket_trace'] = state['basket_trace']
@@ -691,7 +719,7 @@ class T1SkillMixin:
                 centre = ee + rotation(agent.get_ee_position_orientation()[1]).apply(approach.offset)
                 gap = float(np.linalg.norm(position-centre))
             info['contact_distance_m'] = gap
-            valid = bool(contacts and gap <= (.055 if approach is not None else .12))
+            valid = bool(contacts and gap <= (GRASP['aliengo_gap_m'] if approach is not None or getattr(self, 'verifier', None) else .12))
             if 'open_joints' in state:
                 _panda_contact_step(agent, state, info)
                 actual = np.asarray(agent.gripper.get_joint_positions(),dtype=float)
@@ -699,13 +727,17 @@ class T1SkillMixin:
                 info['finger_travel_m'] = travel.tolist()
                 # Near-contact reports can arrive with the 80 mm jaw still
                 # essentially open. Require measurable inward travel as well.
-                valid = bool(contacts and gap <= .03 and np.sum(travel) >= .006)
+                valid = bool(contacts and gap <= GRASP['panda_gap_m'] and np.sum(travel) >= GRASP['panda_travel_m'])
             else:
                 getattr(self, prefix+'_close_gripper')(name)
             state['contact_streak'] = state['contact_streak']+1 if valid else 0
             info.update(contact_verification_frames=state['contact_frames'],
                         contact_success_streak=state['contact_streak'])
-            if state['contact_streak'] >= 2:
+            if state['contact_streak'] >= GRASP['contact_frames']:
+                state['verified_contact'] = dict(both_fingers=bool(contacts), frames=state['contact_streak'],
+                    gap_m=gap, finger_travel_m=float(sum(info.get('finger_travel_m', []))),
+                    touching_fingers=info['grasp_evidence'].get('touching_fingers', []))
+                info['verified_contact'] = state['verified_contact']
                 if 'basket_trace' in state:
                     state['basket_trace'].append(dict(phase='contact_verified', gap_m=gap,
                         finger_travel_m=info['finger_travel_m'],
@@ -723,15 +755,11 @@ class T1SkillMixin:
                               if 'quadrotor' in other_name and path in other.attached_prim_list), None)
                 if donor is not None:
                     donor.detach()
-                try:
-                    agent.set_attach_prim(path)
-                except Exception:
-                    if donor is not None:
-                        donor.set_attach_prim(path)
-                    raise
+                # Never recreate a released donor constraint after a failed transfer.
+                agent.set_attach_prim(path)
                 state['attached'] = True
                 state['phase'] = 'lift'
-            elif state['contact_frames'] >= 10:
+            elif state['contact_frames'] >= GRASP['contact_timeout_frames']:
                 return True, False, dict(info, reason='empty_grasp_or_missing_contact')
             return False, False, info
         if phase == 'lift':
@@ -749,11 +777,11 @@ class T1SkillMixin:
                 state['phase'], state['stable'] = 'verify', 0
             return False, False, info
         if phase == 'verify':
-            raised = position[2]-state['start_object'][2] >= 0.035
-            stable = np.linalg.norm((position-ee)-state['relative']) <= 0.025
+            raised = position[2]-state['start_object'][2] >= GRASP['lift_min_m']
+            stable = np.linalg.norm((position-ee)-state['relative']) <= GRASP['relative_drift_m']
             if not raised or not stable:
                 return True, False, dict(info, reason='grasp_lift_verification_failed')
             state['stable'] += 1
             info.update(verification_frames=state['stable'], lift_height=float(position[2]-state['start_object'][2]))
-            return state['stable'] >= 5, state['stable'] >= 5, info
+            return state['stable'] >= GRASP['stable_frames'], state['stable'] >= GRASP['stable_frames'], info
         raise ValueError('Unknown pick phase: '+phase)

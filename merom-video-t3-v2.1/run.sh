@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+set -euo pipefail
+HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+PACKAGE="$(cd -- "$HERE/.." && pwd -P)"
+BASE="${COHERENT_HOME:-$(dirname "$PACKAGE")}"
+ROOT="${TEST_ROOT:-$BASE/sim-runtime}"
+unset COHERENT_REPO COHERENT_TEST_REPO PYTHONPATH
+REPO="$PACKAGE"
+ISAAC="${ISAAC_DIR:-$BASE/isaac_sim-2022.2.0}"
+ASSETS="${ASSET_DIR:-$BASE/assets}"
+MODE="${1:-all}"
+case "$MODE" in health|all) ;; *) echo 'Usage: bash run.sh [health|all] [normal|skill-budget|task-budget]' >&2; exit 2;; esac
+CASE="${2:-normal}"
+case "$CASE" in
+    normal) SKILL_STEPS="${COHERENT_SKILL_STEPS:-1200}"; TASK_STEPS="${COHERENT_TASK_STEPS:-20000}" ;;
+    skill-budget) SKILL_STEPS=1; TASK_STEPS=20000 ;;
+    task-budget) SKILL_STEPS=1200; TASK_STEPS=1 ;;
+    *) echo 'Unknown validation case' >&2; exit 2 ;;
+esac
+if [[ "$MODE" == health && "$CASE" != normal ]]; then
+    echo 'Budget cases require mode all' >&2; exit 2
+fi
+for count in "$SKILL_STEPS" "$TASK_STEPS" "${COHERENT_STALL_STEPS:-240}" "${COHERENT_INIT_STEPS:-1200}"; do
+    if [[ ! "$count" =~ ^[1-9][0-9]*$ ]]; then echo 'Invalid T1 step budget' >&2; exit 2; fi
+done
+if [[ ! "${COHERENT_PROGRESS_STEPS:-30}" =~ ^[0-9]+$ ]]; then
+    echo "Invalid T2 progress interval" >&2; exit 2
+fi
+LIMIT="${VALIDATION_TIMEOUT_SECONDS:-1800}"
+if [[ ! "$LIMIT" =~ ^[1-9][0-9]*$ ]]; then echo 'Invalid timeout' >&2; exit 2; fi
+if [[ -z "${COHERENT_REPO:-}" ]]; then
+    python3 -B "$HERE/verify.py"
+fi
+for file in "$HERE/run_with_deps.py" "$ISAAC/python.sh" "$ROOT/data/omnigibson.key" \
+    "$REPO/OmniGibson/Benchmark/ros2_hademo_ws/src/hademo_nodes/hademo_nodes/action_publisher.py" \
+    "$REPO/OmniGibson/omnigibson/__init__.py" "$REPO/OmniGibson/omnigibson/envs/env_base.py" \
+    "$REPO/OmniGibson/Benchmark/skill_verifier.py" "$REPO/OmniGibson/Benchmark/t3_policy.json" "$REPO/OmniGibson/Benchmark/t3_observation.py" "$REPO/OmniGibson/Benchmark/t3_goal.py" \
+    "$REPO/OmniGibson/Benchmark/feedback_protocol.py" "$REPO/OmniGibson/Benchmark/execution_runtime.py" \
+    "$REPO/OmniGibson/Benchmark/apple_approach.py" "$REPO/OmniGibson/Benchmark/z1_joint_approach.py" "$REPO/OmniGibson/Benchmark/apple_constraint.py" "$REPO/OmniGibson/Benchmark/physical_agent_pose.py" \
+    "$REPO/OmniGibson/Benchmark/t1_skills.py" "$HERE/t1_adapter.py"; do
+    if [[ ! -f "$file" ]]; then echo "Missing file: $file" >&2; exit 1; fi
+done
+for directory in "$ROOT/python-deps-current" "$ROOT/data/og_dataset" "$ROOT/data/assets" "$ASSETS"; do
+    if [[ ! -d "$directory" ]]; then echo "Missing directory: $directory" >&2; exit 1; fi
+done
+mkdir -p "$REPO/OmniGibson/Benchmark/assets" "$ROOT/logs"
+OUT="$(mktemp -d "$ROOT/logs/merom-video-t3-v2.1-${CASE}-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX")"
+echo "OUTPUT_DIRECTORY=$OUT"
+echo "TEST_CODE=$REPO CASE=$CASE SKILL_STEPS=$SKILL_STEPS TASK_STEPS=$TASK_STEPS"
+echo 'DEBUG RUN: microwave excluded; only two known door mesh warnings allowed; collision fallback NOT verified.'
+set +e
+sudo docker run --rm --init --pull=never --runtime=nvidia \
+    --name "coherent-validation-$(date +%s)-$$" \
+    --gpus "device=${OG_GPU_DEVICE:-1}" --shm-size=4g \
+    -e ACCEPT_EULA=Y -e NVIDIA_DRIVER_CAPABILITIES=all \
+    -e "VIDEO_VIEW=${VIDEO_VIEW:-top}" \
+    -e "T1_CASE=$CASE" -e "COHERENT_SKILL_STEPS=$SKILL_STEPS" \
+    -e "COHERENT_TASK_STEPS=$TASK_STEPS" \
+    -e "COHERENT_STALL_STEPS=${COHERENT_STALL_STEPS:-240}" \
+    -e "COHERENT_INIT_STEPS=${COHERENT_INIT_STEPS:-1200}" \
+    -e "COHERENT_SKILL_SECONDS=${COHERENT_SKILL_SECONDS:-120}" \
+    -e "COHERENT_PROGRESS_STEPS=${COHERENT_PROGRESS_STEPS:-30}" \
+    -e COHERENT_FEEDBACK_LOG=/validation-output/feedback-t2.jsonl \
+    -e COHERENT_EXECUTION_LOG=/validation-output/execution-t1.jsonl \
+    -e PYTHONUNBUFFERED=1 -e PYTHONDONTWRITEBYTECODE=1 \
+    -e ISAAC_PATH=/isaac-sim -e COHERENT_PATH=/repo \
+    -e OG_DEPS_DIR=/runtime/python-deps-current \
+    -e OMNIGIBSON_NO_OMNIVERSE=0 -e OMNIGIBSON_HEADLESS=1 -e OMNIGIBSON_GPU_ID=0 \
+    -e OMNIGIBSON_DATASET_PATH=/sim-data/og_dataset \
+    -e OMNIGIBSON_ASSET_PATH=/sim-data/assets -e OMNIGIBSON_KEY_PATH=/sim-data/omnigibson.key \
+    --mount "type=bind,src=$ISAAC,dst=/isaac-sim" \
+    --mount "type=bind,src=$REPO,dst=/repo,readonly" \
+    --mount "type=bind,src=$ASSETS,dst=/repo/OmniGibson/Benchmark/assets,readonly" \
+    --mount "type=bind,src=$ROOT,dst=/runtime" \
+    --mount "type=bind,src=$ROOT/data,dst=/sim-data,readonly" \
+    --mount "type=bind,src=$HERE,dst=/validation,readonly" \
+    --mount "type=bind,src=$OUT,dst=/validation-output" \
+    --workdir /repo/OmniGibson/Benchmark --entrypoint /usr/bin/timeout \
+    coherent/isaac-og-base:2022.2.0-v1 \
+    --signal=TERM --kill-after=30s "${LIMIT}s" \
+    /bin/bash /isaac-sim/python.sh /validation/run_with_deps.py \
+    /validation/validate.py --mode "$MODE" --allow-root \
+    2>&1 | tee "$OUT/console.log"
+codes=("${PIPESTATUS[@]}")
+set -e
+# The simulator runs as root, as in the successful smoke test. Give only this
+# newly-created run directory back to the initiating user for local analysis.
+sudo chown -R "$(id -u):$(id -g)" "$OUT"
+PYTHONPATH="$REPO/OmniGibson/Benchmark${PYTHONPATH:+:$PYTHONPATH}" python3 "$HERE/finalize.py" --mode "$MODE" --output "$OUT" --exit-code "${codes[0]}"

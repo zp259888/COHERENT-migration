@@ -1,3 +1,8 @@
+string schema_version
+string task_name
+string episode_id
+string command_id
+string subtask_id
 hademo/FuncAndArgs franka_0
 hademo/FuncAndArgs franka_1
 hademo/FuncAndArgs franka_2

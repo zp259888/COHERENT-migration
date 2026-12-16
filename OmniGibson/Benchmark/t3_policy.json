@@ -1,0 +1,19 @@
+{
+  "version": "merom-apple-t3.2.1",
+  "units": {"m": "metre", "rad": "radian", "frames": "completed physics steps", "m_s": "metres per second", "rad_s": "radians per second"},
+  "definitions": {
+    "arrival": "Each limit is [sufficient, marginal maximum], inclusive. Worst category wins. A zero-step pre-execution timeout is not_evaluated, not a measured arrival outcome. Quaternions wxyz, shortest angular distance.",
+    "reach": "Live arm-base to target distance plus the controller's subsequent IK and contact checks. A radius alone never confirms a pick.",
+    "budget": "One charge per completed step including re-observation and the final window. Operation allowance = min(skill remaining, task remaining). Initialization and scene health are separate.",
+    "basket": "Apple centre in the moving basket rigid frame. Erode the measured floor XY footprint by the apple margin. Z is bounded relative to floor and rim.",
+    "handover": "After release, lift open gripper vertically in world metres, then return the arm before arming the tray joint. Check original release and flight limits throughout.",
+    "goal": "Physical four-wall enclosure and settled support required. Native predicates are supplemental for this shallow basket.",
+    "truth_source": "PhysX and USD evaluation only. Assisted contact-gated joint, no per-frame apple writes."
+  },
+  "arrival": {"position_m": [0.015, 0.030], "orientation_rad": [0.10, 0.20], "flight_m": [0.010, 0.020], "flight_yaw_rad": [0.03, 0.06], "flight_tilt_rad": [0.04, 0.08], "aliengo_reach_m": [0.65, 0.80], "franka_reach_m": [0.70, 0.85], "landing_motion_m": 0.005, "landing_frames": 3, "arm_clearance_m": 0.18},
+  "grasp": {"aliengo_gap_m": 0.055, "panda_gap_m": 0.030, "panda_travel_m": 0.006, "contact_frames": 2, "contact_timeout_frames": 10, "lift_min_m": 0.035, "relative_drift_m": 0.025, "stable_frames": 5},
+  "basket": {"withdrawal_m": 0.09, "margin_m": 0.032, "floor_clearance_m": 0.020, "above_rim_m": 0.025, "alignment_m": 0.025, "support_below_m": 0.003, "normal_z_min": 0.65, "support_frames": 3, "release_drift_m": 0.015, "stable_frames": 5, "stable_diameter_m": 0.010, "max_bind_shift_m": 0.040, "flight_drift_m": 0.020},
+  "goal": {"basket": "wicker_basket_dgkhyn_0", "table": "breakfast_table_skczfi_0", "xy_m": 0.040, "gap_m": 0.001, "release_gap_m": 0.005, "release_frames": 5},
+  "stability": {"window_samples": 20, "position_diameter_m": 0.030, "max_linear_speed_m_s": 0.050, "max_angular_speed_rad_s": 0.50},
+  "extra_observation_steps": 3
+}

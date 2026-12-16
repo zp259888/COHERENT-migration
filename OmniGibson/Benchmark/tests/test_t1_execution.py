@@ -6,7 +6,6 @@ import ast
 import math
 from pathlib import Path
 import sys
-import threading
 import types
 import unittest
 from unittest.mock import patch
@@ -326,92 +325,12 @@ class ExecutionTests(unittest.TestCase):
         self.assertEqual(h.agent.detach_count,1)
 
 
-class Fields:
-    def __init__(self):
-        self.message_kind=''
-        for name in ('franka_0','aliengo_0','quadrotor_0'):
-            setattr(self,name,types.SimpleNamespace(has_result=False,success=False,info='',has_func=False))
-
-
 PUBLISHER=ROOT/'ros2_hademo_ws/src/hademo_nodes/hademo_nodes/action_publisher.py'
-BRIDGE=ROOT/'ros2_hademo_ws/src/hademo_nodes/hademo_nodes/sim_bridge.py'
 
 
 class ProtocolTests(unittest.TestCase):
-    def publisher_class(self):
-        tree=ast.parse(PUBLISHER.read_text(encoding='utf-8'))
-        # Keep real methods but replace only ROS Node base with object.
-        node=next(n for n in tree.body if isinstance(n,ast.ClassDef) and n.name!='Translator')
-        node.bases=[ast.Name(id='object',ctx=ast.Load())]
-        ast.fix_missing_locations(node)
-        namespace=dict(Result=Fields,np=np,Action=Fields,
-                       Args=types.SimpleNamespace,FuncAndArgs=types.SimpleNamespace,
-                       Float64MultiArray=types.SimpleNamespace)
-        exec(compile(ast.Module(body=[node],type_ignores=[]),str(PUBLISHER),'exec'),namespace)
-        return namespace[node.name]
-
-    def test_socket_result_keeps_budget_reason(self):
-        import ros2_transport
-        transport=ros2_transport.SocketActionTransport.__new__(ros2_transport.SocketActionTransport)
-        transport._lock=threading.Lock();transport._next_step_action={'active':True}
-        sent=[];transport._send=sent.append
-        payload={'franka_0':{'has_result':True,'success':False,
-                            'info':{'limit_source':'global_task_budget'}}}
-        transport.publish_feedback_result(payload)
-        self.assertEqual(sent,[dict(type='result',results=payload)])
-        self.assertIsNone(transport._next_step_action)
-
-    def test_result_bridge_preserves_failure(self):
-        import json
-        namespace=definitions(BRIDGE,['result_from_dict'],dict(Result=Fields,json=json,
-                              AGENT_FIELDS=('franka_0',)))
-        msg=namespace['result_from_dict'](dict(type='result',results={
-            'franka_0':dict(has_result=True,success=False,info=dict(limit_source='skill_budget'))}))
-        self.assertEqual(msg.message_kind,'result')
-        self.assertTrue(msg.franka_0.has_result)
-        self.assertFalse(msg.franka_0.success)
-        self.assertEqual(json.loads(msg.franka_0.info)['limit_source'],'skill_budget')
-
-    def test_failed_callback_does_not_pop_or_publish(self):
-        cls=self.publisher_class();obj=cls.__new__(cls)
-        obj.halted=False;obj.warmup=False
-        obj.sim_action_list=[{'franka_0':['pick',{}]}]
-        obj.get_logger=lambda:types.SimpleNamespace(error=lambda _:None)
-        obj._pub=types.SimpleNamespace(publish=lambda _:self.fail('published successor'))
-        msg=Fields();msg.message_kind='result';msg.franka_0.has_result=True
-        obj.callback(msg)
-        self.assertTrue(obj.halted)
-        self.assertEqual(len(obj.sim_action_list),1)
-
-    def test_incomplete_result_rejected(self):
-        cls=self.publisher_class();obj=cls.__new__(cls)
-        obj.sim_action_list=[{'franka_0':['pick',{}],'aliengo_0':['move',{}]}]
-        msg=Fields();msg.franka_0.has_result=msg.franka_0.success=True
-        self.assertFalse(obj.check_success_from_result_msg(msg))
-
-    def test_encode_decode_and_execute_single_waypoint(self):
-        cls=self.publisher_class();obj=cls.__new__(cls)
-        obj.task=types.SimpleNamespace(agent_name_list=['franka_0'])
-        command=move()
-        message=obj.encode_to_action_msg(command)
-        self.assertEqual(message.franka_0.args.waypoint_ind,0)
-        namespace=definitions(BRIDGE,['action_to_dict'],dict(AGENT_FIELDS=('franka_0',)))
-        decoded=namespace['action_to_dict'](message)
-        decoded['franka_0'][1]['waypoint_pos']=np.asarray(decoded['franka_0'][1]['waypoint_pos']).reshape(-1,3)
-        decoded['franka_0'][1]['waypoint_ori']=np.asarray(decoded['franka_0'][1]['waypoint_ori']).reshape(-1,4)
-        h=Harness();runner=ExecutionRunner(h,h.agent.step)
-        self.assertTrue(runner.run(decoded)['franka_0']['success'])
-        self.assertGreater(h.agent.position[0],.12)
-
-    def test_ready_reconnect_cannot_advance_plan(self):
-        cls=self.publisher_class();obj=cls.__new__(cls)
-        obj.halted=False;obj.warmup=False;obj.sim_action_list=[{'franka_0':['pick',{}]}]
-        obj.get_logger=lambda:types.SimpleNamespace(error=lambda _:None)
-        msg=Fields();msg.message_kind='ready'
-        obj.callback(msg)
-        self.assertTrue(obj.halted)
-        self.assertEqual(len(obj.sim_action_list),1)
-
+    # The six wire/callback tests now use complete T2 nodes and .msg definitions
+    # in test_t2_feedback.py rather than individual methods extracted via AST.
     def test_translator_pathplanning_zero_based(self):
         namespace=definitions(PUBLISHER,['Translator'],dict(np=np))
         translator=namespace['Translator'].__new__(namespace['Translator'])
