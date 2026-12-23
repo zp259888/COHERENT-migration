@@ -1,4 +1,5 @@
 import numpy as np
+import os
 import math
 import argparse
 from tkinter import _flatten
@@ -125,7 +126,14 @@ class HASimulationSystem:
         self.update_worldmodel()
 
         self.skillset = SkillSet(self.task_name, env.agents)
-        self.execution_runner = ExecutionRunner(self.skillset, og.sim.step, record=append_execution_event)
+        evidence = None
+        output = os.environ.get('COHERENT_T4_DIR')
+        if output and task_name == 'Merom_1_int_Task1':
+            from t4_camera import RobotCamera
+            from t4_evidence import live_evidence
+            evidence = live_evidence(output, RobotCamera(og, env), self.skillset)
+        self.execution_runner = ExecutionRunner(self.skillset, og.sim.step, record=append_execution_event,
+                                                evidence=evidence)
         print(env.agents)
         # input('stop')
         self.logger = LogSet()

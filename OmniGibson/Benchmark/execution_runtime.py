@@ -11,6 +11,7 @@ import os
 import numpy as np
 
 from feedback_protocol import describe, feedback_item, frame, header
+from t4_contract import PhysicsAdvanced, CameraUnavailable
 
 
 class ExecutionPolicy:
@@ -37,8 +38,9 @@ class ExecutionPolicy:
 
 
 class ExecutionRunner:
-    def __init__(self, skillset, step, policy=None, record=None):
+    def __init__(self, skillset, step, policy=None, record=None, evidence=None):
         self.skillset, self.step = skillset, step
+        self.evidence = evidence
         self.policy = policy or ExecutionPolicy.from_environment()
         self.task_steps = 0
         self.record = record or (lambda event: None)
@@ -47,7 +49,7 @@ class ExecutionRunner:
         if self.progress_steps < 0:
             raise ValueError("Progress interval must be non-negative")
 
-    def run(self, actions, context=None, emit=None, disconnected=None):
+    def run(self, actions, context=None, emit=None, disconnected=None, recovery_for=None):
         """Members of one batch are independent; later dependent batches are gated upstream."""
         commands = copy.deepcopy({name: cmd for name, cmd in actions.items() if cmd})
         if not commands:
@@ -57,9 +59,9 @@ class ExecutionRunner:
         specs, phases = describe(commands), {}
         verifier = getattr(self.skillset, 'verifier', None)
         checks, initialized, started = {}, set(), set()
-        if verifier and len(commands) != 1:
+        if (verifier or self.evidence) and len(commands) != 1:
             raise ValueError("Merom apple ownership changes require sequential commands")
-        if emit and not context:
+        if (emit or self.evidence) and not context:
             raise ValueError("Feedback requires a command identity")
 
         def sample(name, raw, status):
@@ -126,6 +128,8 @@ class ExecutionRunner:
                 item = feedback_item(name, specs[name], info, "terminal")
             results[name] = item
             active.remove(name)
+            if self.evidence:
+                self.evidence.end(item)
             self.record(dict(agent=name, **item, **(header(context) if context else {})))
             if emit and len(commands) > 1:
                 publish("member_end", name, item)
@@ -134,6 +138,8 @@ class ExecutionRunner:
             used[name] = last[name] = 0
             if verifier:
                 checks[name] = verifier.command(name, *commands[name])
+            if self.evidence:
+                self.evidence.begin(context, name, specs[name]['skill'], self.task_steps, recovery_for)
             progress(name, {"phase": "pre_execution"}, "start")
             if self.task_steps >= self.policy.task_steps:
                 finish(name, False, {}, "budget_exhausted", "global_task_budget")
@@ -190,6 +196,8 @@ class ExecutionRunner:
                         args["waypoint_ind"] = info.get("waypoint_ind", args["waypoint_ind"])
                     latest[name] = dict(info)
                     pending[name] = (done, success, info)
+                except (PhysicsAdvanced, CameraUnavailable):
+                    raise
                 except Exception as error:
                     finish(name, False, dict(latest.get(name, {}), reason="skill_exception", detail=str(error)))
             if not pending:
@@ -201,6 +209,8 @@ class ExecutionRunner:
                 self.skillset.attach()
                 self.step()
                 self.task_steps += 1
+            except (PhysicsAdvanced, CameraUnavailable):
+                raise
             except Exception as error:
                 for name in sorted(active):
                     info = dict(latest.get(name, {}), reason="physics_step_exception", detail=str(error))
@@ -215,6 +225,8 @@ class ExecutionRunner:
                     done, success, info = checks[name].after((done, success, info), used[name],
                         self.policy.task_steps-self.task_steps, held=name in held)
                     latest[name] = dict(info)
+                if self.evidence and info.get('phase') == 'reobserve':
+                    self.evidence.verifier_retry(self.task_steps)
                 if done:
                     finish(name, success, info)
                     continue

@@ -1,0 +1,23 @@
+{
+  "sha256": {
+    "result.json": "5cc39911f43a159cc3898554f35ccc43d0f76991e1a6e9fda401a58adf36dbfb",
+    "video.json": "2502e05d4f2bb338cdc0820501b040f3726586ebd19a3d409b780f98d6d549bb",
+    "events.jsonl": "35d3fd2445e4372fb08b275739ef7962121a2a60d5c65c8c59d1b9d3bef24627",
+    "native.log.gz": "796946d182a042d8b19e165f2f44ff45d00139510c16c2e6eada1dde57fb24c4",
+    "console.log": "d4f7f7101145a59f9bd6ce52b624906457285d56c91b4c0e58afa259aeceb2fa"
+  },
+  "initial_error": "first_person: _NoFrameClock('aliengo_0: insufficient fresh product.swhFrameNumber updates (0)')",
+  "phase": "health",
+  "last_snapshot": "initial",
+  "last_time": 65.262,
+  "python_stack": [
+    "simulation_context.py\", line 481 in render",
+    "t4_camera.py\", line 298 in _read",
+    "t4_camera.py\", line 282 in _capture",
+    "observation.py\", line 117 in first_rgb",
+    "observation.py\", line 188 in recorded_step",
+    "validate.py\", line 503 in main"
+  ],
+  "action_dt": 0.04,
+  "stride": 2
+}
