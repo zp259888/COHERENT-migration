@@ -54,7 +54,7 @@ class CameraTests(unittest.TestCase):
 
     def test_empty_agent_sensors_and_unrelated_viewer_are_never_used(self):
         ids = []
-        for agent, name in [(DOG, 'gripperStator'), (UAV, 'basket'), (ARM, 'panda_link0')]:
+        for agent, name in [(DOG, 'gripperStator'), (UAV, 'basket'), (ARM, 'panda_hand')]:
             shot = self.cam.capture(agent)
             self.pose.assert_called_with('/World/{}/{}'.format(agent, name))
             self.make.assert_called_with(self.sim, agent)
@@ -68,6 +68,131 @@ class CameraTests(unittest.TestCase):
         self.sim.step.assert_not_called()
         self.sensor.rgba.fill(0)
         self.assertEqual(shot['rgb'][0, 0].tolist(), [60, 255, 255])
+
+    def test_one_moving_franka_camera_with_encoder_chain_only_for_depth(self):
+        with patch.dict('os.environ', COHERENT_T4_MODE='vlm', COHERENT_T4_FRANKA_MOUNT='wrist'):
+            camera = cameras.RobotCamera(NS(sim=self.sim), NS(agents=self.agents))
+        arm = next(a for a in self.agents if a.name == ARM)
+        self.pose.return_value = (np.array([.088,0.,.926]), [0.,1.,0.,0.])
+        arm.get_joint_positions = Mock(return_value=np.r_[np.zeros(7), .040, .040])
+        arm.get_arm_base_position_orientation = Mock(return_value=([0.,0.,0.],[1.,0.,0.,0.]))
+        arm.get_ee_position_orientation = Mock(return_value=([.088,0.,.826], [0.,0.,-1.,0.]))
+        self.sensor.enable_depth = Mock()
+        self.sensor.depth_source = 'DepthLinear'
+        self.sensor.get_depth = Mock(return_value=np.ones((480,640), dtype=np.float32))
+        a = camera.capture(ARM, depth=True)
+        self.pose.return_value = (np.array([.088,0.,.986]), [0.,1.,0.,0.])
+        b = camera.capture(ARM)
+        self.make.assert_called_once_with(self.sim, ARM)
+        self.assertEqual(a['camera_id'], b['camera_id'])
+        self.pose.assert_called_with('/World/franka_0/panda_hand')
+        log = camera.diagnostics[ARM]
+        np.testing.assert_allclose(a['geometry']['position_m'], [-.102,0.,.956])
+        np.testing.assert_allclose(log['last']['position_m'],[-.102,0.,1.016])
+        self.assertEqual(a['geometry']['jaw_m'],[.040,.040])
+        self.assertEqual(a['geometry']['tcp_m'],[.088,0.,.826])
+        self.assertEqual(a['geometry']['hand_m'],[.088,0.,.926])
+        self.assertEqual(len(a['geometry']['arm_chain_m']), 10)
+        self.assertNotIn('geometry', b)
+        arm.get_joint_positions.assert_called_once()
+        self.sim.step.assert_not_called()
+        with self.assertRaisesRegex(RuntimeError,'inconsistent_franka_wrist_mount'):
+            camera.capture(ARM, depth=True)
+        for legacy in ('forward','original','extended','bad'):
+            with patch.dict('os.environ', COHERENT_T4_MODE='vlm', COHERENT_T4_FRANKA_MOUNT=legacy):
+                with self.assertRaisesRegex(ValueError, 'Franka camera mount'):
+                    cameras.RobotCamera(NS(sim=self.sim), NS(agents=self.agents))
+
+    def test_hand_relative_framing_and_solid_pad_mask_survive_rotation(self):
+        from t4_hand import self_mask, check_mount
+        for angles, p in [([180.,0.,0.], [.11,-.4,.65]),
+                          ([147.,30.,-73.], [-2.6,2.,1.4]),
+                          ([0.,-28.,65.], [3.,-6.,7.])]:
+            rot = Rotation.from_euler('xyz', angles, degrees=True)
+            q = np.roll(rot.as_quat(),1)
+            eye, look = cameras._mount_pose(ARM, np.array(p), q)
+            usd = cameras._usd_quaternion(look)
+            geom = dict(hand_m=p, hand_wxyz=q, tcp_m=rot.apply([0.,0.,.100])+p,
+                        jaw_m=[.040,.040],position_m=eye,usd_wxyz=usd)
+            check_mount(geom)
+            points = rot.apply([[0.,.04,.1],[0.,0.,.1],[0.,-.04,.1],[0.,0.,.037],
+                                [0.,0.,.14]])+p
+            np.testing.assert_array_equal(self_mask(geom,points), [True,False,True,True,False])
+            cam = Rotation.from_quat(np.roll(usd,-1)).inv().apply(points-eye)
+            uv = [319.5,239.5] + cam[:3,:2]*[384.,-384.]/-cam[:3,2,None]
+            np.testing.assert_allclose(uv[1],[319.5,120.249],atol=.001)
+            self.assertTrue(np.all((uv > [90.,90.]) & (uv < [550.,390.])))
+            self.assertGreater(abs(uv[0,0]-uv[2,0]),135.)
+            # New rig looks beyond the pads so central rays see the support.
+            axis = rot.apply([0.,0.,.210])+p
+            point = Rotation.from_quat(np.roll(usd,-1)).inv().apply(axis-eye)
+            np.testing.assert_allclose(point[:2],0.,atol=1.e-8)
+            with self.assertRaisesRegex(ValueError,'wrist_extrinsics_mismatch'):
+                check_mount(dict(geom, position_m=eye+[0.,0.,.01]))
+
+    def test_replay_calibration_is_bound_to_version_and_restored_on_error(self):
+        from t4_contract import LEGACY_WRIST, LEGACY_AIM, VERSION, V28, V27, V26, V25, V24, PREVIOUS
+        from t4_hand import check_mount, replay_mount
+        from t4_hand_audit import check_sensors
+        legacy=('panda_hand',LEGACY_WRIST,LEGACY_AIM,(1.,0.,0.))
+        pos=np.array([-.7,.3,1.42])
+        attitude=Rotation.from_euler('xyz',[125.,-21.,-48.],degrees=True)
+        h=np.roll(attitude.as_quat(),1).tolist()
+        def frame(mount):
+            eye,q=cameras._mount_pose(ARM,pos,h,mount=mount)
+            return dict(hand_m=pos.tolist(),hand_wxyz=h,jaw_m=[.03,.04],
+                        tcp_m=(pos+attitude.apply([0.,0.,.1])).tolist(),
+                        position_m=eye.tolist(),usd_wxyz=cameras._usd_quaternion(q).tolist())
+        old,current=frame(legacy),frame(None)
+        for version in (VERSION,V28,V27,V26,V25):
+            with self.subTest(version=version), replay_mount(version):
+                check_sensors(current,version)
+                check_mount(current)
+        for version in (V24,PREVIOUS):
+            check_sensors(old,version)
+            with self.assertRaisesRegex(ValueError,'position mismatch'):
+                check_sensors(current,version)
+            with self.assertRaisesRegex(ValueError,'extrinsics_mismatch'):
+                with replay_mount(version):
+                    check_mount(old)
+                    check_mount(current)
+            check_mount(current)
+            with self.assertRaisesRegex(ValueError,'extrinsics_mismatch'):
+                check_mount(old)
+        with self.assertRaisesRegex(ValueError,'orientation mismatch'):
+            check_sensors(dict(current,usd_wxyz=old['usd_wxyz']),VERSION)
+        with self.assertRaisesRegex(ValueError,'position mismatch'):
+            check_sensors(old,VERSION)
+
+    def test_dorsal_bracket_covers_open_tool_approach_volume_across_poses(self):
+        from t4_hand import hand_volume
+        for attitude in ((180.,0.,0.),(126.,-20.,30.),(155.,31.,-80.)):
+            rot=Rotation.from_euler('xyz',attitude,degrees=True)
+            pos=np.array([.2,.4,.7])
+            eye,q=cameras._mount_pose(ARM,pos,np.roll(rot.as_quat(),1))
+            view=Rotation.from_quat(np.roll(q,-1)).inv()
+            for depth in (.18,.26,.37):
+                # Use in-front and lateral rays across a local tool approach.
+                for shift in (-.055,0.,.055):
+                    goal=pos+rot.apply([0.,shift,depth])
+                    forward,left,up=view.apply(goal-eye)
+                    self.assertGreater(forward,.01)
+                    self.assertLess(abs(left/forward),10./12.)
+                    self.assertLess(abs(up/forward),7.5/12.)
+                    local=rot.inv().apply(np.linspace(eye,goal,500)-pos)
+                    self.assertFalse(hand_volume(local,[.04,.04]).any())
+
+    def test_self_mask_uses_jaw_encoders_and_excludes_terminal_virtual_segment(self):
+        from t4_hand import self_mask
+        chain = [[0.,0.,-.20]]*7 + [[0.,0.,-.107],[0.,0.,0.],[0.,0.,.1]]
+        geom = dict(hand_m=[0.,0.,0.], hand_wxyz=[1.,0.,0.,0.], tcp_m=[0.,0.,.100],
+                    jaw_m=[.020,.040], arm_chain_m=chain)
+        points = np.array([[0.,.024,.1],[0.,-.024,.1],[0.,0.,.1],[0.,0.,-.19]])
+        np.testing.assert_array_equal(self_mask(geom,points),[True,False,False,True])
+        geom['jaw_m'] = [.040,.020]
+        np.testing.assert_array_equal(self_mask(geom,points),[False,True,False,True])
+        with self.assertRaisesRegex(ValueError,'invalid_jaw'):
+            self_mask(dict(geom,jaw_m=[-.03,.0]),points)
 
     def test_fresh_ids_even_if_stationary_scene_and_repeated_sim_step(self):
         a, b = self.cam.capture(UAV), self.cam.capture(UAV)
@@ -172,8 +297,13 @@ class CameraTests(unittest.TestCase):
                 self.assertLess(abs(left/depth), 10./12.)
                 self.assertLess(abs(up/depth), 7.5/12.)
 
-    def test_station_view_covers_unload_and_final_basket_with_arm_home(self):
-        eye, q = cameras._mount_pose(ARM, np.array([-1.15, 7.553, .78]), [1., 0., 0., 0.])
+    def test_legacy_station_view_covers_unload_and_final_basket_with_arm_home(self):
+        # This legacy fixture supplied a *base* pose, not a moving hand.
+        # Keep the historical regression isolated from current rig selection.
+        from t4_contract import LEGACY_WRIST, LEGACY_AIM
+        original=('panda_hand', LEGACY_WRIST, LEGACY_AIM, (1.,0.,0.))
+        eye, q = cameras._mount_pose(ARM, np.array([-1.15, 7.553, .78]), [1., 0., 0., 0.],
+                                     mount=original)
         camera = Rotation.from_quat(q[[1, 2, 3, 0]])
         for target in ([-.65, 7.42, .959], [-.565, 7.777, .839]):
             depth, left, up = camera.inv().apply(target - eye)

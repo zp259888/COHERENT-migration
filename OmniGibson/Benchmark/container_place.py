@@ -82,11 +82,13 @@ def observe(path, support):
     return pos, obs
 
 
-def place_in_container(skill, name, support, positions, orientations, index):
+def place_in_container(skill, name, support, positions, orientations, index, visual_place=False):
     agent = skill.agents_dict[name]
     memory = skill.agents_memory_dict[name]
     state = memory.get('container_place')
     if state is None:
+        if visual_place and name not in skill._visual_load_offsets:
+            return True, False, dict(reason='missing_visual_bin_reference')
         q = np.asarray(orientations, dtype=float)
         if index != 0 or np.shape(positions)!=(1,3) or q.shape!=(1,4) or not np.isfinite(q).all():
             return True, False, dict(reason='invalid_container_waypoint')
@@ -184,9 +186,11 @@ def place_in_container(skill, name, support, positions, orientations, index):
         state['stable'] = state['stable']+1 if still else 0
         info['settled_frames'] = state['stable']
         if state['stable'] >= SETTLED_FRAMES:
+            clear_z = (max(float(positions[0][2]), float(ee[2])+RETREAT_CLEARANCE_M)
+                       if visual_place else max(obs['rim'], p[2], ee[2])+RETREAT_CLEARANCE_M)
             state.update(retreat_origin=ee.copy(), retreat_orientation=np.asarray(orientation).copy(),
                          corrections=0, motion_ticks=0, verify_ticks=0,
-                         reference_z=float(ee[2]), clear_z=max(obs['rim'],p[2],ee[2])+RETREAT_CLEARANCE_M)
+                         reference_z=float(ee[2]), clear_z=clear_z)
             advance('clear_basket')
         elif state['ticks'] >= VERIFY_MAX_STEPS:
             return fail('released_object_not_settled')
@@ -214,20 +218,34 @@ def place_in_container(skill, name, support, positions, orientations, index):
                 gap_m=gap, xy_error_m=horizontal, joints_before=before, fully_open=bool(done and ok)))
         if done and ok:
             agent.detach()
+            if visual_place:
+                skill._visual_load_offsets.pop(name, None)
             advance('settle')
         elif done:
             return fail('gripper_open_failed')
         elif state['ticks'] >= 40:
             return fail('gripper_open_stalled')
         return bool(done and not ok), False, info
+    # The actual fruit / container gap, motion and support remain private
+    # safety interlocks. In visual runs they cannot supply a motor correction.
+    if visual_place:
+        from t4_placement import carried_point, bin_motion
+        estimate = carried_point(skill._visual_load_offsets[name], ee, orientation)
+        command = bin_motion(positions[0], estimate, phase == 'descend')
+        alignment = float(np.linalg.norm(command[:2]))
+        info['steering'] = 'visual_fix_and_map_waypoint'
     if phase == 'above':
         # Keep the carried item clear while translating over the opening.
-        height = state.setdefault('above_bottom',obs['rim']+.065)
-        dz = height-obs['bottom']
-        if horizontal<=ALIGN_XY_M and abs(dz)<=.012:
+        if visual_place:
+            dz = command[2]
+        else:
+            alignment = horizontal
+            height = state.setdefault('above_bottom',obs['rim']+.065)
+            dz = height-obs['bottom']
+        if alignment<=ALIGN_XY_M and abs(dz)<=.012:
             advance('descend')
             return False, False, info
-        error = float(np.hypot(horizontal,dz))
+        error = float(np.hypot(alignment,dz))
     else:
         if horizontal>COLUMN_XY_M:
             return fail('left_container_column')
@@ -243,14 +261,21 @@ def place_in_container(skill, name, support, positions, orientations, index):
         state['stable']=0
         if gap < -.003:
             return fail('container_floor_penetration')
-        dz = .0025-gap
-        error = abs(dz)
+        if visual_place and gap <= MAX_OPEN_GAP_M:
+            return fail('visual_placement_release_interlock')
+        if visual_place:
+            previous = state.get('approach_z', float(ee[2]))
+            state['approach_z'] = max(ee[2]-.004, min(ee[2], previous)+command[2])
+            dz = state['approach_z']-ee[2]
+        else:
+            dz = .0025-gap
+        error = float(ee[2]) if visual_place else abs(dz)
     if error < state.get('best',float('inf'))-.001:
         state.update(best=error,last_improvement=state['ticks'])
     if state['ticks']-state.get('last_improvement',0)>=60:
         return fail('container_pose_not_tracking')
     goal = ee.copy()
-    goal[:2] += center-p[:2]
+    goal[:2] += command[:2] if visual_place else center-p[:2]
     # Lower in small increments, with an absolute limit based on measured clearance.
     goal[2] += max(dz,-.012) if phase=='descend' else dz
     info['tcp_goal_m'] = goal.tolist()

@@ -166,7 +166,8 @@ class AdapterTests(unittest.TestCase):
              patch.object(module,'event',self.emit), \
              patch.object(module,'rigid_sample',lambda path:{}), \
              patch.object(module,'goal_evidence',lambda *args:{'released':True,'stable':True,'inside':True}):
-            self.assertFalse(module.cooperate(og,env,types.SimpleNamespace(skill_steps=100,skill_seconds=120)))
+            self.assertFalse(module._execute_itinerary(og,env,types.SimpleNamespace(
+                skill_steps=100,skill_seconds=120), None, fixture_state=module.world_state))
         self.assertEqual(len(instances),1)
         ends=[row for row in self.rows if row['event']=='skill_end']
         self.assertGreater(ends[1]['info']['task_steps_used'],ends[0]['info']['task_steps_used'])

@@ -391,14 +391,18 @@ class SkillSet(T1SkillMixin, DistanceSet):
 
         return done, success, info
 
-    def franka_pick(self, agent_name, attached_prim_path, waypoint_pos, waypoint_ori, waypoint_ind):
-        return self._t1_pick(agent_name, attached_prim_path, waypoint_pos, waypoint_ori, waypoint_ind, 'franka')
+    def franka_pick(self, agent_name, attached_prim_path, waypoint_pos, waypoint_ori, waypoint_ind, visual_target=False):
+        return self._t1_pick(agent_name, attached_prim_path, waypoint_pos, waypoint_ori, waypoint_ind, 'franka', visual_target)
 
 
-    def franka_place(self, agent_name, waypoint_pos, waypoint_ori, waypoint_ind, support_path=None):
+    def franka_place(self, agent_name, waypoint_pos, waypoint_ori, waypoint_ind, support_path=None,
+                     visual_place=False):
         if support_path == '/World/wicker_basket_dgkhyn_0':
             from container_place import place_in_container
-            return place_in_container(self, agent_name, support_path, waypoint_pos, waypoint_ori, waypoint_ind)
+            return place_in_container(self, agent_name, support_path, waypoint_pos, waypoint_ori,
+                                      waypoint_ind, visual_place=visual_place)
+        if visual_place:
+            return True, False, dict(reason='unsupported_visual_destination')
         return self._supported_place(agent_name, waypoint_pos, waypoint_ori, waypoint_ind,
                                      'franka', support_path)
 
@@ -572,13 +576,14 @@ class SkillSet(T1SkillMixin, DistanceSet):
         return done, success, info
 
 
-    def aliengo_arm_pick(self, agent_name, attached_prim_path, waypoint_pos, waypoint_ori, waypoint_ind):
-        return self._t1_pick(agent_name, attached_prim_path, waypoint_pos, waypoint_ori, waypoint_ind, 'aliengo_arm')
+    def aliengo_arm_pick(self, agent_name, attached_prim_path, waypoint_pos, waypoint_ori, waypoint_ind, visual_target=False):
+        return self._t1_pick(agent_name, attached_prim_path, waypoint_pos, waypoint_ori, waypoint_ind, 'aliengo_arm', visual_target)
 
 
-    def aliengo_arm_place(self, agent_name, waypoint_pos, waypoint_ori, waypoint_ind, support_path=None):
+    def aliengo_arm_place(self, agent_name, waypoint_pos, waypoint_ori, waypoint_ind, support_path=None,
+                          visual_place=False):
         return self._supported_place(agent_name, waypoint_pos, waypoint_ori, waypoint_ind,
-                                     'aliengo_arm', support_path)
+                                     'aliengo_arm', support_path, visual_place=visual_place)
 
     def aliengo_arm_move_with_waypoints(self, agent_name, waypoint_pos, waypoint_ori, waypoint_ind):
         return self._t1_move_waypoints(agent_name, waypoint_pos, waypoint_ori, waypoint_ind, 'aliengo_arm')

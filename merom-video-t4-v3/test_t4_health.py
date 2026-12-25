@@ -43,6 +43,73 @@ class HealthTests(unittest.TestCase):
         stream.update(valid_frames=0,missing_frames=61,first_frame_decodable=True)
         self.assertFalse(audit_health(self.root,self.result)['verified'])
 
+    def test_vlm_health_also_requires_both_pick_depth_sources(self):
+        self.result['perception'] = 'vlm'
+        probe = self.result['camera_probe']
+        for name in ('aliengo_0', 'franka_0'):
+            self.assertFalse(audit_health(self.root, self.result)['verified'])
+            probe['cameras'][name]['depth_source'] = 'DepthLinear'
+            save(self.root/'camera-probe.json', probe)
+        self.assertTrue(audit_health(self.root, self.result)['verified'])
+
+    def test_flow_diagnostic_can_be_missing_or_broken(self):
+        from unittest.mock import patch
+        from validate import _diagnose_flow
+        with patch.dict(sys.modules, cv2=None):
+            self.assertFalse(_diagnose_flow()['available'])
+        with patch('t4_inspection.flow_capability', side_effect=RuntimeError('backend failed')):
+            self.assertEqual(_diagnose_flow(), dict(available=False, reason='flow_probe_error',
+                                                    error_type='RuntimeError'))
+
+    def test_v29_health_binds_mount_to_profile_without_requiring_a_loaded_uav(self):
+        from t4_contract import FRANKA_AIM, FRANKA_MOUNTS, CAMERA_PREFIX
+        self.result['perception'] = 'vlm'
+        probe = self.result['camera_probe']
+        for name in ('aliengo_0','franka_0'):
+            probe['cameras'][name]['depth_source'] = 'DepthLinear'
+        row = probe['cameras']['franka_0']
+        row.update(visibility_frame_id=row['frame_ids'][0], source_visibility=dict(
+            assessment='obstructed', foreground_fraction=1., arm_fraction=.8, valid_fraction=1.))
+        save(self.root/'camera-probe.json', probe)
+        diagnostics = json.loads(self.diag)
+        for name, link in (('aliengo_0','gripperStator'), ('quadrotor_0','basket')):
+            diagnostics[name].update(camera=CAMERA_PREFIX+name,mount_link='/World/'+name+'/'+link)
+        diagnostics['franka_0'].update(camera=CAMERA_PREFIX+'franka_0',
+            mount_link='/World/franka_0/panda_hand', offset_m=list(FRANKA_MOUNTS['wrist']),
+            aim_m=list(FRANKA_AIM))
+        save(self.root/'camera-diagnostics.json', diagnostics)
+        with tempfile.TemporaryDirectory() as temp:
+            import shutil
+            root = Path(temp)/'health'
+            shutil.copytree(self.root, root)
+            for name in ('wrist', 'original'):
+                save(root/'manifest.json', dict(validation_version='video-t4-v3-vlm2.9',
+                                                franka_mount=name))
+                self.assertEqual(audit_health(root, self.result)['verified'], name == 'wrist')
+            self.result['optical_flow'] = dict(available=False,reason='flow_unavailable')
+            for release in ('2.8', '2.9'):
+                for version in (None, 'video-t4-v3-vlm2.6', 'video-t4-v3-vlm2.7',
+                                'video-t4-v3-vlm2.8', 'video-t4-v3-vlm2.9'):
+                    save(root/'manifest.json', dict(t4_release='T4-VLM-v'+release,
+                                                    validation_version=version, franka_mount='wrist',
+                                                    optical_flow=self.result['optical_flow']))
+                    self.assertEqual(audit_health(root,self.result)['verified'],
+                                     version == 'video-t4-v3-vlm'+release)
+            diagnostics['additional_camera'] = diagnostics['franka_0']
+            save(root/'camera-diagnostics.json', diagnostics)
+            self.assertFalse(audit_health(root,self.result)['verified'])
+
+    def test_bind_camera_to_exact_generation(self):
+        from t4_contract import LEGACY_WRIST, LEGACY_AIM, CAMERA_PREFIX
+        from t4_health import check_franka_mount
+        legacy = dict(camera=CAMERA_PREFIX+'franka_0', mount_link='/World/franka_0/panda_hand',
+                      offset_m=list(LEGACY_WRIST),aim_m=list(LEGACY_AIM))
+        config=dict(validation_version='video-t4-v3-vlm2.4',franka_mount='wrist')
+        self.assertEqual(check_franka_mount(legacy,config),'wrist')
+        config['validation_version']='video-t4-v3-vlm2.9'
+        with self.assertRaisesRegex(ValueError,'mount mismatch'):
+            check_franka_mount(legacy,config)
+
     def test_one_probe_wrong(self):
         p = self.result['camera_probe']
         p['cameras']['quadrotor_0']['frame_ids'] = [12,12]

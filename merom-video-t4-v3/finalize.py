@@ -26,14 +26,32 @@ def verify_direct_feedback(root, result):
                 skill['skill']!=item['skill'] or skill['success']!=item['success'] or
                 str(skill['action'])!=message['subtask_id'] or skill['decision']!=row['decision']):
             raise ValueError('Execution and feedback disagree')
-    if result['status']=='goal_verified' and not check['plan_complete']:
+    if result['status'] in ('goal_verified','stage_verified') and not check['plan_complete']:
         raise ValueError('Plan incomplete')
-    if result['status'] in ('budget_verified','skill_failed'):
+    if result['status'] in ('budget_verified','skill_failed','visual_blocked'):
         if not check['halted'] or result['failure_result']!=item:
             raise ValueError('Failure not preserved')
     if args.mode == 'all' or result.get('verifier'):
         from audit_t3 import audit
         result['t3_verification'] = audit(root, skills, result)
+    if result['status']=='stage_verified':
+        from t4_contract import VALIDATION_STOPS, VISUAL_SKILLS, PICKS, PLACES, FLIGHT
+        stage = result.get('validation_stage')
+        budget = json.loads((root/'execution-budget.json').read_bytes())
+        if (release!='2.9' or stage not in VALIDATION_STOPS or args.mode!='all'
+                or stage != config.get('validation_stage') or stage != budget.get('validation_stage')
+                or budget['case']!='normal' or result.get('health_after')!='passed'
+                or result.get('execution_completed') is not False or (root/'goal.json').exists()):
+            raise ValueError('Missing or mismatched validation stage')
+        terminal, physical = VALIDATION_STOPS[stage]
+        prefix = (PICKS[0],PLACES[0])+FLIGHT+(PICKS[1],)
+        expected = prefix[:prefix.index(terminal)+1]
+        observed = tuple(row['skill'] for row in skills if row['skill'] in VISUAL_SKILLS)
+        if (skills[-1]['skill'] != terminal or observed!=expected or
+                result['t3_verification']['stage']!=physical or check['halted'] or
+                check['advanced']!=len(ends) or any(row['decision']!='advance' for row in ends)):
+            raise ValueError('Stage lacks a confirmed physical and visual prefix')
+        check.update(validation_stage=stage, prefix_visual_checks=len(expected))
     check.pop('last')
     return dict(check, verified=True, skills=len(ends), progress=sum(
         row['message']['type']=='progress' for row in rows))
@@ -42,15 +60,29 @@ def verify_direct_feedback(root, result):
 parser=argparse.ArgumentParser()
 parser.add_argument('--output',required=True)
 parser.add_argument('--mode', choices=['health','all'])
+release_flags = parser.add_mutually_exclusive_group()
+release_flags.add_argument('--require-v26', dest='release', action='store_const', const='2.6')
+release_flags.add_argument('--require-v27', dest='release', action='store_const', const='2.7')
+release_flags.add_argument('--require-v28', dest='release', action='store_const', const='2.8')
+release_flags.add_argument('--require-v29', dest='release', action='store_const', const='2.9')
+parser.add_argument('--validation-stage', choices=('full','pick','handover','receive'))
 parser.add_argument('--exit-code',required=True,type=int)
 args=parser.parse_args()
 root=Path(args.output)
+manifest = root/'manifest.json'
+config = json.loads(manifest.read_text(encoding='utf-8')) if manifest.exists() else {}
+# An explicit runner pin takes precedence even for incomplete or old manifests.
+# Historical journals retain their own audit protocol when replayed directly.
+release = args.release or {'T4-VLM-v2.6':'2.6', 'T4-VLM-v2.7':'2.7', 'T4-VLM-v2.8':'2.8', 'T4-VLM-v2.9':'2.9'}.get(config.get('t4_release'))
+if release and args.mode is None:
+    args.mode = config.get('mode')
 report=root/'result.json'
-result=json.loads(report.read_text()) if report.exists() else {'status':'no_result'}
+result=json.loads(report.read_text(encoding='utf-8')) if report.exists() else {'status':'no_result'}
 raw=root/'native.log'
 native=native_findings(raw.read_text(errors='replace')) if raw.exists() else {}
 result['container_exit_code']=args.exit_code
-expected_failure = (result.get('status') in ('health_blocked', 'camera_unverified', 'goal_unverified', 'error', 'skill_failed', 'budget_not_observed')
+expected_failure = (result.get('status') in ('health_blocked', 'camera_unverified', 'arm_unverified',
+                    'goal_unverified', 'stage_unverified', 'error', 'skill_failed', 'visual_blocked', 'budget_not_observed')
                     and args.exit_code == result.get('exit_code'))
 # A normal Python exit can preserve our semantic failure code. Native Kit
 # shutdown sometimes instead returns zero; neither should erase the diagnosis.
@@ -60,8 +92,15 @@ if args.exit_code!=0 and not expected_failure:
 elif result.get('status') in ('running','no_result'):
     result['status']='incomplete';result['exit_code']=1
 elif native.get('invalid_physx_transforms') or blocking_collision_meshes(native):
-    if result.get('status') in ('goal_verified','health_passed','budget_verified'):
+    if result.get('status') in ('goal_verified','stage_verified','health_passed','budget_verified'):
         result['status']='health_blocked';result['exit_code']=2
+stage = config.get('validation_stage','full')
+if result['status'] in ('goal_verified','stage_verified','health_passed','budget_verified'):
+    if ((args.validation_stage is not None and args.validation_stage!=stage)
+            or result.get('validation_stage','full')!=stage
+            or (result['status']=='stage_verified')!=(stage!='full')
+            or (stage!='full' and (release!='2.9' or args.mode!='all'))):
+        result.update(status='stage_unverified',exit_code=1,error='Validation stage mismatch')
 result['native_warning_summary']=native
 # 始终标记调试策略，即使技能失败或容器超时，也不能混入严格基线。
 result['validation_policy'] = VALIDATION_POLICY
@@ -112,36 +151,67 @@ if goal_path.exists():
         'basket_probe','basket_probe_error','physical_thresholds','goal_policy','native_relation_verified',
         'physical_containment_verified','physical_issues','verification_basis','goal_blockers',
         'goal_conditions_met','within_budget','budget_remaining') if k in goal}
-manifest = root/'manifest.json'
-if args.mode=='all' or (manifest.exists() and json.loads(manifest.read_text()).get('mode')=='all'):
+if args.mode=='all' or config.get('mode')=='all':
     try:
         result['t2_feedback'] = verify_direct_feedback(root, result)
     except (OSError, ValueError, KeyError, TypeError, StopIteration, ImportError) as exc:
         result['t2_feedback'] = dict(verified=False, error=str(exc))
-        if result['status'] in ('goal_verified','budget_verified'):
+        if result['status'] in ('goal_verified','stage_verified','budget_verified'):
             result.update(status='feedback_unverified',exit_code=1)
 if args.mode == 'all':
     try:
         from t4_audit import audit as audit_t4
-        t4 = audit_t4(root)
+        control = config.get('perception', result.get('perception')) == 'vlm'
+        t4 = audit_t4(root, control=control)
+        if release and t4['version'] != 'merom-apple-t4-vlm-v'+release:
+            raise ValueError('T4-VLM-v'+release+' manifest does not match evidence version '+t4['version'])
+        if result['status']=='stage_verified':
+            if (not control or t4['visual_checks']!=result['t2_feedback']['prefix_visual_checks']
+                    or result.get('mock_cpu_only')):
+                raise ValueError('Missing visual prefix evidence')
+        if control and result['status'] == 'goal_verified' and t4['visual_checks'] != 8:
+            raise ValueError('Incomplete Merom visual checks')
         expected_mode = 'offline_replay' if result.get('mock_cpu_only') else 'isaac'
         if t4['mode'] != expected_mode:
             raise ValueError('Mismatched camera acquisition mode')
+        if (release and control and expected_mode == 'isaac'
+                and result['status'] in ('goal_verified','stage_verified')):
+            from t4_health import check_rig
+            cameras = json.loads((root/'camera-diagnostics.json').read_bytes())
+            t4['franka_mount'] = check_rig(cameras, config)
+            arms = t4['wrist_diagnostics']
+            expected_arms = ['aliengo_0'] if stage in ('pick','handover') else ['aliengo_0','franka_0']
+            if ([a['agent'] for a in arms] != expected_arms or
+                    any(a['temporal_status']!='evaluated' or a['fused_state']!='succeeded'
+                        for a in arms)):
+                raise ValueError('Required wrist sequences must pass')
         from t4_review import write_review
         write_review(root, t4)
     except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError, ImportError) as exc:
         t4 = dict(verified=False, error=str(exc))
     result['t4_evidence'] = t4
     (root/'t4-summary.json').write_text(json.dumps(t4,indent=2)+'\n', encoding='utf-8')
-    if not t4['verified'] and result['status'] in ('goal_verified','budget_verified'):
+    if not t4['verified'] and result['status'] in ('goal_verified','stage_verified','budget_verified'):
         result.update(physical_status=result['status'], status='evidence_unverified', exit_code=1)
-result['test_outcome'] = ('passed' if result['status'] in ('goal_verified','budget_verified','health_passed')
+if release:
+    try:
+        from t4_health import audit_arm_health
+        if config.get('t4_release') != 'T4-VLM-v'+release or config.get('mode') != args.mode:
+            raise ValueError('Missing or mismatched T4-VLM-v'+release+' manifest')
+        result['arm_health'] = audit_arm_health(root)
+    except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError, ImportError, OverflowError) as exc:
+        result['arm_health'] = dict(verified=False, errors=[str(exc)])
+    if not result['arm_health']['verified'] and result['status'] in ('health_passed','goal_verified','stage_verified','budget_verified'):
+        result.update(status='arm_unverified', exit_code=1)
+result['test_outcome'] = ('passed' if result['status'] in ('goal_verified','stage_verified','budget_verified','health_passed')
                           else 'failed')
 result['test_scope'] = ('budget_mechanism_only' if result['status']=='budget_verified' else
-                        'scene_and_camera_health' if args.mode=='health' else 'normal_task')
-report.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
+                        'scene_and_camera_health' if args.mode=='health' else
+                        'stage_'+stage if stage in ('pick','handover','receive') else 'normal_task')
+report.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n', encoding='utf-8')
 lines=['test_outcome: '+result['test_outcome'], 'test_scope: '+result['test_scope'],
        'status: '+result['status'],'phase: '+str(result.get('phase','unknown')),
+       'validation_stage: '+str(stage),
        'container_exit_code: '+str(args.exit_code),
        'cooperation: '+str(result.get('cooperation','not_verified')),
        'invalid_physx_transforms: '+str(sum(native.get('invalid_physx_transforms',{}).values())),
@@ -151,10 +221,27 @@ if 'camera_probe' in result:
     lines.append('camera_probe: '+json.dumps(result['camera_probe'],ensure_ascii=False))
 if 'camera_health' in result:
     lines.append('camera_health: '+json.dumps(result['camera_health'],ensure_ascii=False))
+if 'arm_health' in result:
+    lines.append('arm_health: '+json.dumps(result['arm_health'],ensure_ascii=False))
 if 'last_event' in result:
     lines.append('last_event: '+str(result['last_event']))
 if 't4_evidence' in result:
+    lines.append('perception: ' + str(result.get('perception', 'unknown')))
+    if result.get('visual_gate'):
+        lines.append('visual_gate: ' + json.dumps(result['visual_gate']))
     lines.append('t4_evidence: '+json.dumps(result['t4_evidence'],ensure_ascii=False))
+    for row in result['t4_evidence'].get('source_diagnostics', []):
+        lines.append('franka_source: '+json.dumps(row,ensure_ascii=False))
+    for check in result['t4_evidence'].get('wrist_diagnostics', []):
+        if check.get('agent') == 'franka_0':
+            lines.append('franka_wrist: '+json.dumps(check,ensure_ascii=False))
+        else:
+            lines.append('aliengo_wrist: '+json.dumps(check,ensure_ascii=False))
+        lines.append('wrist_command: {command_index}  execution_phase: {execution_phase}  '
+                     'execution_reason: {execution_reason}'.format(**check))
+        lines.append('temporal_requests: {temporal_requests}  temporal_status: {temporal_status}  '
+                     'skip_reason: {skip_reason}  model_result: {model_result}  '
+                     'fused_state: {fused_state}'.format(**check))
     if 'physical_status' in result:
         lines.append('physical_status: '+result['physical_status'])
 if 't3_verification' in result:
@@ -174,7 +261,7 @@ if result.get('failure_skill'):
                   'execution_started: '+str(failure.get('execution_started')),
                   'operation_started: '+str(failure.get('operation_started')),
                   'operation_steps: '+str(failure.get('operation_steps')),
-                  'failure_reason: '+str(failure.get('reason'))])
+                  'failure_reason: '+str(failure.get('reason') or result.get('failure_result',{}).get('reason'))])
     check=failure.get('verification', {})
     if check.get('binding_issues'):
         lines.append('binding_issues: '+', '.join(check['binding_issues']))
@@ -202,7 +289,7 @@ for view in ('third_person','first_person'):
     if stream.get('last_error'): lines.append(view+'_video_error: '+str(stream['last_error']))
 lines.append('video_file: ' + str([v.get('file') for v in result.get('video',{}).get('streams',{}).values()]))
 if result.get('error'): lines.append('error: '+result['error'])
-(root/'feedback.txt').write_text('\n'.join(lines)+'\n')
+(root/'feedback.txt').write_text('\n'.join(lines)+'\n', encoding='utf-8')
 # Preserve every original log byte in gzip, while avoiding duplicate raw logs.
 if raw.exists():
     compressed=root/'native.log.gz'

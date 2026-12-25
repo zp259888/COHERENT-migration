@@ -47,13 +47,18 @@ def run_batch(runner, batch, agent_map, emit, action_index, command_index, gate=
     if name not in agent_map or not function.startswith(name.split('_')[0]+'_'):
         raise ValueError('Unknown agent/skill combination: '+name+'/'+function)
     arguments['agent_name'] = name
-    if 'waypoint_pos' in arguments:
-        arguments['waypoint_pos'] = np.asarray(arguments['waypoint_pos'], dtype=float).reshape(-1, 3)
+    from t4_contract import PICKS, VISUAL_SKILLS
+    visual = getattr(runner.evidence, 'control', False) and function in VISUAL_SKILLS
+    if visual and function in PICKS and 'waypoint_pos' in arguments:
+        raise ValueError('Visual pick must not have a precomputed target')
+    if 'waypoint_pos' in arguments or (visual and function in PICKS):
+        if 'waypoint_pos' in arguments:
+            arguments['waypoint_pos'] = np.asarray(arguments['waypoint_pos'], dtype=float).reshape(-1, 3)
         arguments['waypoint_ori'] = np.asarray(arguments['waypoint_ori'], dtype=float).reshape(-1, 4)
         # Preserve Translator's zero-based index; do not hide stale Translator output.
         if arguments.get('waypoint_ind') != 0:
             raise ValueError('New T1 commands must start at waypoint index zero')
-    context = gate.dispatch(normalized, action_index)
+    context = gate.dispatch(normalized, action_index, visual_required=visual)
     before = motion_sample(agent_map[name], function)
     emit('skill_begin', action=action_index, command=command_index, agent=name,
          skill=function, arguments=arguments, motion_before=before, **context)

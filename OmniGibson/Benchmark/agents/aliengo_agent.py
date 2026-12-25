@@ -221,6 +221,9 @@ class AliengoAgent(XFormPrim, UnitreeArm):
         super()._post_load()
         
         self.cache_links_without_check()
+        if os.environ.get('COHERENT_T4_MODE') == 'vlm' and self.name == 'aliengo_0':
+            from t4_touch import configure_finger_contacts
+            self._t4_touch_setup = configure_finger_contacts(self)
 
         # Search for any sensors this robot might have attached to any of its links
         self._sensor_prim_list = []
@@ -332,6 +335,9 @@ class AliengoAgent(XFormPrim, UnitreeArm):
         post reset articulation and qp_controller
         """
         super().post_reset()
+        if hasattr(self, '_t4_touch_setup'):
+            from t4_touch import invalidate_finger_contacts
+            invalidate_finger_contacts(self)
         # reset
         self.arm_active = False
         self.dog_active = False
@@ -354,10 +360,22 @@ class AliengoAgent(XFormPrim, UnitreeArm):
         return np.asarray(ee_pos), xyzw[[3, 0, 1, 2]]
 
     def _physics_link_pose(self, link_name=None):
+        from physical_agent_pose import read_robot_link
         self.check_dc_interface()
-        handle = (self._root_handle if link_name is None else
-                  self._dc_interface.find_articulation_body(self._handle, link_name))
-        return read_body_pose(self._dc_interface, handle, omni_dc.INVALID_HANDLE)
+        if link_name is None:
+            return read_body_pose(self._dc_interface, self._root_handle, omni_dc.INVALID_HANDLE)
+        # The first tactile read can invalidate the articulation's body
+        # handle. Resolve the live link directly on every measurement.
+        if not hasattr(self, 'arm_pose_diagnostics'):
+            self.arm_pose_diagnostics = {}
+        base = link_name == self.arm_link_names[0]
+        anchor = self.get_curr_position_orientation if base else self.get_arm_base_position_orientation
+        return read_robot_link(
+            self._dc_interface, self.prim_path, link_name, omni_dc.INVALID_HANDLE,
+            # Conservative bounds for the 0.21 m root offset and Z1 chain.
+            anchor=lambda: anchor()[0], reach_m=.35 if base else 1.,
+            reason='arm_base_pose_unavailable' if base else 'wrist_pose_unavailable',
+            diagnostics=self.arm_pose_diagnostics)
 
     
 

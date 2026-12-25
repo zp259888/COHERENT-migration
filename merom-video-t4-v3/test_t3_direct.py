@@ -279,8 +279,8 @@ class TrialTests(unittest.TestCase):
                         rgb=np.arange(48*64*3,dtype=np.uint8).reshape(48,64,3)))
             plant.binding_diagnostics = lambda: dict(contacts=[])
             stack.enter_context(patch('t3_observation.Live', return_value=plant))
-            ok = validate.cooperate(NS(sim=NS(step=plant.step)),env,NS(skill_steps=1200,skill_seconds=120),
-                                    camera=camera)
+            ok = validate._execute_itinerary(NS(sim=NS(step=plant.step)), env,
+                NS(skill_steps=1200,skill_seconds=120), camera, fixture_state=validate.world_state)
             vision = audit_t4(root)
             self.assertTrue(vision['verified'], vision)
             self.assertEqual(vision['task_steps'], 984)

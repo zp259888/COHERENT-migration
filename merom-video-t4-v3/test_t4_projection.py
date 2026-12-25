@@ -111,14 +111,20 @@ class ProjectionTests(unittest.TestCase):
         self.assertLess(shifts.max(), .055*min(self.size))
 
     def test_franka_receiver_and_final_placement(self):
-        # T3-v2-normal-efa2cd86/events.jsonl action_end.after.franka_0
-        # is fixed across all 9 actions. Convert the recorded xyzw to wxyz.
-        base = dict(position=[-1.149999976158142, 7.552999973297119, .7799999713897705],
-                    orientation_wxyz=[1., 0., 0., 0.])
-        picked, _ = self.items['franka_pick']
-        placed, _ = self.items['franka_place']
-        self.project('franka_0', base, picked['grasp_evidence']['target_position'])
-        self.project('franka_0', base, placed['object_m'])
+        # The lens is rigidly attached to panda_hand. Recorded motion gives
+        # the Lula TCP with a half-turn about Z, 100 mm from the hand origin.
+        # A fixed base would place this wrist camera on the table.
+        self.assertEqual(camera.MOUNTS['franka_0'][0], 'panda_hand')
+        for fn in ('franka_pick','franka_place'):
+            info,(_,tcp) = self.items[fn]
+            self.assertTrue(tcp['valid'])
+            self.assertIn('Lula right_gripper',tcp['source'])
+            q = rotation(tcp['orientation_wxyz'])*Rotation.from_euler('z',np.pi)
+            hand = dict(position=tcp['position']-q.apply([0.,0.,.10]),
+                        orientation_wxyz=q.as_quat()[[3,0,1,2]])
+            point = info['grasp_evidence']['target_position'] if fn=='franka_pick' else info['object_m']
+            _,margin = self.project('franka_0',hand,point)
+            self.assertGreater(margin,15.)
 
 
 if __name__ == '__main__':

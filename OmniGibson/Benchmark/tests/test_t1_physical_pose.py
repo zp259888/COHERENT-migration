@@ -27,6 +27,8 @@ class Physics:
         return types.SimpleNamespace(p=np.array(p),r=np.array(q))
     def find_articulation_body(self,handle,name):
         return {'trunk':1,'link00':2,'gripperStator':3}.get(name,0)
+    def get_rigid_body(self,path):
+        return {'/World/aliengo_0/link00':2, '/World/aliengo_0/gripperStator':3}.get(path,0)
     def wake_up_articulation(self,handle): pass
     def set_rigid_body_pose(self,root,pose):
         if self.reject:return False
@@ -54,6 +56,7 @@ def real_agent_methods():
     exec(compile(ast.Module(body=nodes,type_ignores=[]),'real-agent-methods','exec'),ns)
     cls=type('LiveAgent',(),{name:ns[name] for name in names})
     agent=cls();agent._dc_interface=Physics();agent._handle=100;agent._root_handle=1
+    agent.prim_path='/World/aliengo_0'
     agent.arm_link_names=['link00'];agent.eef_link_names='gripperStator'
     agent.check_dc_interface=lambda:None
     # Access to authored parent would fail: native methods must not depend on it.

@@ -31,7 +31,9 @@ BASKET = TARGET_BASKET
 VIDEO = None
 LAST_TARGET_STATE = {}
 from observation import rigid_sample, stability, Recorder
-from t4_contract import CameraUnavailable
+from t4_contract import CameraUnavailable, VALIDATION_STOPS
+from t4_arm_health import ArmHealth, ArmHealthError
+from t4_touch import FingerContactError
 from t1_adapter import run_batch, StepGuard, SkillFailure, expected_budget_case, live_target_state
 
 
@@ -289,9 +291,25 @@ from t3_config import POLICY, POLICY_HASH, VERSION
 
 
 def cooperate(og, env, args, camera=None):
+    """The public T4-VLM-v2.9 entry point has no nonvisual runtime mode."""
+    if args.perception != 'vlm' or os.environ.get('COHERENT_T4_MODEL'):
+        raise ValueError('T4-VLM-v2.9 requires the remote visual controller')
+    if camera is None:
+        raise CameraUnavailable('Visual control requires robot cameras')
+    return _execute_itinerary(og, env, args, camera)
+
+
+def _execute_itinerary(og, env, args, camera, *, fixture_state=None):
+    """Legacy CPU regression fixtures inject their own fake state reader."""
     global PHASE
     import numpy as np
     from haskillset import SkillSet
+    from t4_route import visual_translate
+    control = fixture_state is None
+    stage = os.environ.get('COHERENT_T4_STAGE', 'full') if control else 'full'
+    if stage != 'full' and stage not in VALIDATION_STOPS:
+        raise ValueError('Unknown COHERENT_T4_STAGE')
+    stop = VALIDATION_STOPS.get(stage)
     import tasks
     agent_map = {a.name:a for a in env.agents}
     order = getattr(tasks,'defaults_'+TASK).agent_name_list
@@ -308,7 +326,9 @@ def cooperate(og, env, args, camera=None):
     def inspect_runtime():
         if native()['invalid_physx_transforms']:
             raise RuntimeError('Physical anomaly during execution')
-        current = world_state(og, env)
+        if control:
+            return  # T3 safety checks and separate evaluation retain private measurements.
+        current = fixture_state(og, env)
         for target in list(order)+[APPLE]:
             if not numeric(current[target]):
                 raise RuntimeError('Invalid task entity state: '+target)
@@ -317,22 +337,29 @@ def cooperate(og, env, args, camera=None):
     runner = ExecutionRunner(skill, guard, policy=policy, record=append_execution_event)
     if camera is not None:
         from t4_evidence import live_evidence
-        runner.evidence = live_evidence(OUT, camera, skill)
+        runner.evidence = live_evidence(OUT, camera, skill, control=control)
     save('t3-policy.json', POLICY)
     save('execution-budget.json', dict(verifier=VERSION, config_sha256=POLICY_HASH, episode_id=gate.session['episode_id'], progress_steps=runner.progress_steps, skill_steps=policy.skill_steps, task_steps=policy.task_steps,
         stall_steps=policy.stall_steps, initialization_steps=policy.initialization_steps,
-        command_wall_seconds=args.skill_seconds, case=os.environ.get('T1_CASE','normal'),
+        command_wall_seconds=args.skill_seconds, case=os.environ.get('T1_CASE','normal'), validation_stage=stage,
         global_budget_scope='all dispatched steps including re-observation and final stability; initialization and health separate'))
-    translator, plan = load_translator(lambda:world_state(og, env))
+    def route_state():
+        if control:
+            raise RuntimeError('Scene state unavailable to visual planner')
+        return fixture_state(og, env)
+    translator, plan = load_translator(route_state)
     save('plan.json',plan)
     PHASE='execution'
     evidence = None
     for action_index, text_action in enumerate(plan,1):
         if VIDEO: VIDEO.focus('action {}: {} {}'.format(action_index,text_action[0],text_action[1]),text_action[0])
         event('action_begin', index=action_index, action=text_action)
-        before = world_state(og,env)
-        event('target_pose_evidence', **LAST_TARGET_STATE)
-        try: commands=translator.translate(text_action)
+        if not control:
+            before = fixture_state(og,env)
+            event('target_pose_evidence', **LAST_TARGET_STATE)
+        try:
+            commands = (visual_translate(translator, text_action, agent_map) if control
+                        else translator.translate(text_action))
         except Exception as exc:
             event('translation_failed', index=action_index,error=repr(exc)); raise
         if not commands:
@@ -359,14 +386,29 @@ def cooperate(og, env, args, camera=None):
                     save('goal.json', failed)
                     event('goal_evidence', **failed)
                 raise
+            # run_batch returns only when physical and visual gates both
+            # permit advancement. Stop here, even inside a compound action.
+            if stop and function == stop[0]:
+                if (not terminal['success'] or skill.verifier.stage != stop[1]
+                        or runner.task_steps > policy.task_steps):
+                    raise RuntimeError('Unverified validation stop')
+                gate.finish_plan()
+                event('validation_stop', validation_stage=stage, skill=function,
+                      skills=gate.advanced, task_steps=runner.task_steps)
+                return True
             if function == 'franka_verify_apple_goal':
                 evidence = terminal['info'].get('goal_checks')
                 if not evidence:
                     raise RuntimeError('Goal skill returned no physical evidence')
-        after=world_state(og,env)
-        event('action_end',index=action_index,action=text_action,
-              before={n:before[n] for n in list(order)+[APPLE]},
-              after={n:after[n] for n in list(order)+[APPLE]},attachments=attachments(env))
+        if control:
+            event('action_end', index=action_index, action=text_action)
+        else:
+            after=fixture_state(og,env)
+            event('action_end',index=action_index,action=text_action,
+                  before={n:before[n] for n in list(order)+[APPLE]},
+                  after={n:after[n] for n in list(order)+[APPLE]},attachments=attachments(env))
+    if stop:
+        raise RuntimeError('Requested validation stop was not reached')
     if evidence is None:
         event('goal_evidence', goal_conditions_met=False, goal_blockers=['missing_goal_command'])
         return False
@@ -383,14 +425,15 @@ def cooperate(og, env, args, camera=None):
     return decision['goal_conditions_met']
 
 
-def probe_cameras(camera):
+def probe_cameras(camera, control=False):
     """Optional short health run. Prove two distinct render IDs at a fixed task boundary."""
     from t4_contract import PhysicsAdvanced, SKILLS
     from t4_evidence import encode_rgb
     samples = {}
     for name in SKILLS:
         try:
-            first = camera.capture(name)
+            depth = control and name in ('aliengo_0', 'franka_0')
+            first = camera.capture(name, depth=True) if depth else camera.capture(name)
             second = camera.capture(name)
             if (first['camera_id'] != second['camera_id'] or
                     second['frame_id'] <= first['frame_id']):
@@ -405,6 +448,20 @@ def probe_cameras(camera):
                                  width=second['rgb'].shape[1], height=second['rgb'].shape[0],
                                  frame_source=meta.get('frame_source'),
                                  frame_ids=[first['frame_id'], second['frame_id']])
+            if depth:
+                samples[name]['depth_source'] = first['geometry']['source']
+                if name == 'franka_0':
+                    # No load is expected at startup. Report line of sight only.
+                    from t4_source_geometry import inspect_source
+                    view = inspect_source(first['geometry'], first['rgb'], {})
+                    samples[name]['source_visibility'] = dict(
+                        assessment=('obstructed' if view['status'] == 'occluded' else
+                                    'no_foreground_warning' if view['valid_fraction'] >= .8
+                                    else 'inconclusive'),
+                        valid_fraction=view['valid_fraction'],
+                        foreground_fraction=view['foreground_fraction'],
+                        arm_fraction=view['arm_fraction'])
+                    samples[name]['visibility_frame_id'] = first['frame_id']
         except (PhysicsAdvanced, CameraUnavailable):
             raise
         except Exception as error:
@@ -428,24 +485,40 @@ def camera_stopped(problem):
     event('CAMERA_STOPPED', message=message)
 
 
+def _diagnose_flow():
+    """LK support is diagnostic only. Probe failures must not block RGB-D control."""
+    try:
+        from t4_inspection import flow_capability
+        return flow_capability()
+    except Exception as exc:
+        return dict(available=False, reason='flow_probe_error', error_type=type(exc).__name__)
+
+
 def main():
     global CONSOLE,PHASE,VIDEO
     parser=argparse.ArgumentParser()
     parser.add_argument('--mode',choices=['health','all'],default='all')
     parser.add_argument('--skill-steps',type=int,default=int(os.environ.get('COHERENT_SKILL_STEPS','1200')))
-    parser.add_argument('--skill-seconds',type=float,default=float(os.environ.get('COHERENT_SKILL_SECONDS','120')))
+    parser.add_argument('--skill-seconds',type=float,default=float(os.environ.get('COHERENT_SKILL_SECONDS','240')))
     args,unknown=parser.parse_known_args()
+    args.perception = os.environ.get('COHERENT_T4_MODE', 'vlm')
+    if args.perception != 'vlm' or os.environ.get('COHERENT_T4_MODEL'):
+        parser.error('Unknown COHERENT_T4_MODE')
+    os.environ['COHERENT_T4_MODE'] = args.perception
     if any(arg!='--allow-root' for arg in unknown): parser.error(str(unknown))
     if args.skill_steps<1 or args.skill_seconds<=0: parser.error('Skill limits must be positive')
     case=os.environ.get('T1_CASE','normal')
     if case not in ('normal','skill-budget','task-budget'): parser.error('Unknown T1_CASE')
+    stage = os.environ.get('COHERENT_T4_STAGE','full')
+    if stage != 'full' and (stage not in VALIDATION_STOPS or args.mode!='all' or case!='normal'):
+        parser.error('Partial stages require all normal and pick, handover or receive')
     OUT.mkdir(parents=True,exist_ok=True)
     CONSOLE=os.dup(1)
     raw=os.open(str(OUT/'native.log'),os.O_CREAT|os.O_WRONLY|os.O_TRUNC,0o644)
     os.dup2(raw,1);os.dup2(raw,2);os.close(raw)
     faulthandler.enable();faulthandler.dump_traceback_later(180,repeat=True)
     save('result.json',{'status':'running','mode':args.mode,'transport':'direct_skill_calls_not_ROS'})
-    code=1;og=None;camera=None
+    code=1;og=None;camera=None;arms=None
     try:
         PHASE='load';event('phase_begin')
         import omnigibson as og
@@ -478,12 +551,34 @@ def main():
                          'Benchmark/ros2_hademo_ws/src/hademo_nodes/hademo_nodes/action_publisher.py']:
             path=Path('/repo/OmniGibson')/relative
             sources[relative]=hashlib.sha256(path.read_bytes()).hexdigest()
-        for filename in ('t4_contract.py','t4_camera.py','t4_model.py','t4_evidence.py','t4_audit.py'):
+        for filename in ('t4_contract.py','t4_camera.py','t4_model.py','t4_evidence.py','t4_audit.py',
+                         't4_vlm.py', 't4_localization.py', 't4_temporal.py', 't4_geometry.py',
+                         't4_placement.py', 't4_touch.py', 'physical_agent_pose.py', 't4_arm_health.py',
+                         't4_source.py', 't4_source_geometry.py', 't4_handover.py', 't4_franka_observe.py',
+                         't4_hand.py', 't4_hand_review.py', 't4_hand_audit.py', 't4_task.py', 't4_object_geometry.py',
+                         't4_tracking.py','t4_tracking_audit.py','t4_dog_observe.py',
+                         't4_view_memory.py','t4_search.py','t4_search_policy.py','t4_search_audit.py',
+                         't4_relative_motion.py','t4_relative_audit.py','t4_inspection.py',
+                         't4_cycle.py','t4_fusion.py','t4_cycle_audit.py','t4_review_policy.py','t4_acceptance.py',
+                         't4_support.py','t4_settle.py','t4_decision.py'):
             path = Path('/repo/OmniGibson/Benchmark')/filename
             sources['Benchmark/'+filename] = hashlib.sha256(path.read_bytes()).hexdigest()
-        for filename in ('validate.py','policy.py','observation.py','finalize.py','t1_adapter.py','audit_t3.py','t4_review.py','t4_health.py'):
+        for filename in ('validate.py','policy.py','observation.py','finalize.py','t1_adapter.py','audit_t3.py','t4_review.py','t4_health.py','t4_route.py'):
             sources['validation/'+filename]=hashlib.sha256((Path(__file__).parent/filename).read_bytes()).hexdigest()
-        save('manifest.json',{'validation_version':'video-t4-v3','goal_policy':GOAL_POLICY,'case':case,'validation_policy':VALIDATION_POLICY,'mode':args.mode,'source_sha256':sources,'skill_seconds':args.skill_seconds,
+        from t4_task import task_from_env
+        from t4_route import ROUTE_SOURCES
+        flow_backend = _diagnose_flow()
+        event('OPTICAL_FLOW_CAPABILITY',**flow_backend)
+        save('manifest.json',{'validation_version':'video-t4-v3-vlm2.9','goal_policy':GOAL_POLICY,'case':case,'validation_policy':VALIDATION_POLICY,'mode':args.mode,'source_sha256':sources,'skill_seconds':args.skill_seconds,
+                             'optical_flow':flow_backend, 'optical_flow_mode':'diagnostic_only',
+                             'clock':{'physics_dt_s':float(og.sim.get_physics_dt()),
+                                      'rendering_dt_s':float(og.sim.get_rendering_dt())},
+                             'perception':args.perception, 'route_sources':ROUTE_SOURCES,
+                             't4_release':'T4-VLM-v2.9', 'validation_stage':stage,
+                             'visual_roles':task_from_env(),
+                             'franka_mount':os.getenv('COHERENT_T4_FRANKA_MOUNT', 'wrist'),
+                             'wrist_mount':os.getenv('COHERENT_T4_WRIST_MOUNT', 'original'),
+                             'lift_segments':int(os.getenv('COHERENT_T4_LIFT_SEGMENTS','4')),
                              'skill_steps':args.skill_steps,'scene_variant':intervention,
                              'health_steps':120,'health_sample_steps':[0,30,60,120]})
         focused=[]
@@ -515,20 +610,25 @@ def main():
             else: save('video.json',{'status':'initialization_failed','error':repr(exc)})
             event('VIDEO_ERROR',message=repr(exc))
         snapshots=[snapshot(og,env,'initial')]
+        arms = ArmHealth(env.agents, lambda data: save('arm-pose-diagnostics.json', data))
+        arms.start()
         for step in range(1,121):
             og.sim.step()
+            arms.after_step(step)
             if step in (30,60,120): snapshots.append(snapshot(og,env,'step'+str(step)))
+        event('ARM_HEALTH_PASSED', samples=len(arms.data['samples']))
         # 视频使用任务区域相机，避免旧overview相机被门框遮挡。
         decision=health_decision(snapshots,native());save('health.json',decision)
         if decision['status']!='passed':
             code=2;event('HEALTH_BLOCKED',message=','.join(decision['blockers']))
             result={'status':'health_blocked','cooperation':'not_started','health':decision['status']}
         elif args.mode=='health':
-            probe = probe_cameras(camera)
+            probe = probe_cameras(camera, args.perception == 'vlm')
             code = 0 if probe['verified'] else 1
             event('CAMERA_PROBE', verified=probe['verified'], message=json.dumps(probe['cameras']))
             result = dict(status='health_passed' if not code else 'camera_unverified',
-                          cooperation='not_requested', camera_probe=probe, health='passed')
+                          cooperation='not_requested', camera_probe=probe, health='passed',
+                          optical_flow=flow_backend)
         else:
             event('HEALTH_PASSED')
             verified=cooperate(og,env,args,camera)
@@ -536,34 +636,59 @@ def main():
             post_health=health_decision([post],native());save('post-health.json',post_health)
             verified=verified and post_health['status']=='passed'
             code=0 if verified else 3
-            result={'status':'goal_verified' if verified else 'goal_unverified',
-                    'cooperation':'direct_skill_chain_executed','health_after':post_health['status']}
-            event('GOAL_VERIFIED' if verified else 'GOAL_UNVERIFIED')
+            if stage!='full':
+                result=dict(status='stage_verified' if verified else 'stage_unverified',
+                            cooperation='partial_skill_chain', validation_stage=stage,
+                            health_after=post_health['status'])
+                event('STAGE_VERIFIED' if verified else 'STAGE_UNVERIFIED', validation_stage=stage)
+            else:
+                result={'status':'goal_verified' if verified else 'goal_unverified',
+                        'cooperation':'direct_skill_chain_executed','health_after':post_health['status']}
+                event('GOAL_VERIFIED' if verified else 'GOAL_UNVERIFIED')
             if case != 'normal':
                 code=1
                 result.update(status='budget_not_observed', expected_case=case)
                 event('EXPECTED_BUDGET_NOT_OBSERVED')
         result.update(execution_completed=result.get('cooperation')=='direct_skill_chain_executed',
-                      exit_code=code,transport='direct_skill_calls_not_ROS',phase=PHASE,
-                      verifier=VERSION,config_sha256=POLICY_HASH,interpretation='T3 physical evaluation, T4 shadow perception. Direct skills, simplified grasp. ROS not tested.')
+                      exit_code=code,transport='direct_skill_calls_not_ROS',phase=PHASE, validation_stage=stage,
+                      verifier=VERSION,config_sha256=POLICY_HASH,perception=args.perception,
+                      interpretation='T3 physical evaluation, T4 '+args.perception+'. Direct skills, simplified grasp. ROS not tested.')
         save('result.json',result)
+    except (ArmHealthError, FingerContactError) as exc:
+        code=1
+        if arms is None:
+            save('arm-pose-diagnostics.json', dict(verified=False, failed_phase=PHASE,
+                                                    error=str(exc), samples=[], touch=[]))
+        save('health.json', dict(status='blocked', blockers=[str(exc)]))
+        save('result.json', dict(status='arm_unverified', phase=PHASE, exit_code=code,
+                                 perception=args.perception, cooperation='not_started',
+                                 execution_completed=False, error=str(exc)))
+        event('ARM_HEALTH_BLOCKED', message=str(exc))
     except CameraUnavailable as exc:
         code=1
         camera_stopped(exc)
     except SkillFailure as exc:
         verified=expected_budget_case(case, exc)
         code=0 if verified else 1
-        save('result.json',dict(status='budget_verified' if verified else 'skill_failed',
+        visual = exc.result.get('evidence', {}).get('t4_visual')
+        blocked = (exc.result.get('reason') in ('visual_precondition_blocked','source_observation_blocked') or
+                   (exc.result.get('success') and args.perception == 'vlm'))
+        save('result.json',dict(status='budget_verified' if verified else 'visual_blocked' if blocked else 'skill_failed',
+            perception=args.perception, visual_gate=visual, validation_stage=stage,
             phase=PHASE,case=case,exit_code=code,execution_completed=False,verifier=VERSION,config_sha256=POLICY_HASH,
             transport='direct_skill_calls_not_ROS',failure_agent=exc.agent,
             failure_skill=exc.skill,failure_result=exc.result,
-            interpretation=('Budget-case pass is not whole-task success.' if verified else
+            interpretation=('Visual evidence did not authorize continuation.' if blocked else
+                            'Budget-case pass is not whole-task success.' if verified else
                             'Skill verification failed; this is not a budget-case pass.')))
-        event('T1_BUDGET_VERIFIED' if verified else 'T1_SKILL_FAILED',message=str(exc))
+        event('T4_VISUAL_BLOCKED' if blocked else 'T1_BUDGET_VERIFIED' if verified else 'T1_SKILL_FAILED',
+              message=str(visual) if blocked else str(exc))
     except (Exception,KeyboardInterrupt) as exc:
         traceback.print_exc()
         save('result.json',{'status':'error','phase':PHASE,'error':repr(exc),'exit_code':1})
         event('VALIDATION_ERROR',message=repr(exc));code=1
+    if arms is not None:
+        arms.save()
     if camera is not None:
         save('camera-diagnostics.json', camera.diagnostics)
     # 必须先关闭编码器；Kit的shutdown可能直接结束Python进程。

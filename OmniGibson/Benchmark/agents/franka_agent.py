@@ -191,6 +191,9 @@ class FrankaAgent(XFormPrim, Franka):
         super()._post_load()
 
         self.cache_links_without_check()
+        if os.environ.get('COHERENT_T4_MODE') == 'vlm' and self.name == 'franka_0':
+            from t4_touch import configure_finger_contacts
+            self._t4_touch_setup = configure_finger_contacts(self)
         
         # Search for any sensors this robot might have attached to any of its links
         self._sensor_prim_list = []
@@ -256,6 +259,9 @@ class FrankaAgent(XFormPrim, Franka):
 
     def post_reset(self):
         super().post_reset()
+        if hasattr(self, '_t4_touch_setup'):
+            from t4_touch import invalidate_finger_contacts
+            invalidate_finger_contacts(self)
 
         # reset
         self._active = False
@@ -353,11 +359,15 @@ class FrankaAgent(XFormPrim, Franka):
 
     def get_ee_position_orientation(self):
         # Isaac 2022.2 Lula: hand and right_gripper yaw in link8 are -45 and +135 degrees.
-        from physical_agent_pose import read_body_pose
+        from physical_agent_pose import read_robot_link
         from omni.isaac.dynamic_control import _dynamic_control
         dc = _dynamic_control.acquire_dynamic_control_interface()
-        pos, quat = read_body_pose(dc, dc.get_rigid_body(self.prim_path+'/panda_hand'),
-                                   _dynamic_control.INVALID_HANDLE)
+        if not hasattr(self, 'arm_pose_diagnostics'):
+            self.arm_pose_diagnostics = {}
+        pos, quat = read_robot_link(
+            dc, self.prim_path, 'panda_hand', _dynamic_control.INVALID_HANDLE,
+            anchor=lambda: self.get_arm_base_position_orientation()[0], reach_m=1.5,
+            diagnostics=self.arm_pose_diagnostics)
         link = R.from_quat(quat[[1, 2, 3, 0]])
         tcp = link * R.from_euler('z', np.pi)
         return pos + link.apply([0., 0., .1]), tcp.as_quat()[[3, 0, 1, 2]]
@@ -374,11 +384,13 @@ class FrankaAgent(XFormPrim, Franka):
         return self.get_arm_base_position_orientation()
 
     def get_arm_base_position_orientation(self):
-        from physical_agent_pose import read_body_pose
+        from physical_agent_pose import read_robot_link
         from omni.isaac.dynamic_control import _dynamic_control
         dc = _dynamic_control.acquire_dynamic_control_interface()
-        return read_body_pose(dc, dc.get_rigid_body(self.prim_path+'/panda_link0'),
-                              _dynamic_control.INVALID_HANDLE)
+        if not hasattr(self, 'arm_pose_diagnostics'):
+            self.arm_pose_diagnostics = {}
+        return read_robot_link(dc, self.prim_path, 'panda_link0', _dynamic_control.INVALID_HANDLE,
+                               reason='arm_base_pose_unavailable', diagnostics=self.arm_pose_diagnostics)
 
     ########################
     ## action space

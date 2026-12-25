@@ -137,12 +137,14 @@ class FeedbackGate:
             self.log(dict(message=message, decision=decision))
         return decision
 
-    def dispatch(self, actions, subtask):
+    def dispatch(self, actions, subtask, visual_required=False):
         if not self.session:
             raise ValueError("Cannot dispatch before ready")
-        return self._dispatch(dict(self.session, command_id=uuid.uuid4().hex,
-                                   subtask_id=str(subtask), type="dispatch",
-                                   expected=describe(actions)))
+        request = dict(self.session, command_id=uuid.uuid4().hex,
+                       subtask_id=str(subtask), type="dispatch", expected=describe(actions))
+        if visual_required:
+            request['visual_required'] = True
+        return self._dispatch(request)
 
     def _dispatch(self, request):
         if self.halted or self.complete or self.current or not self.session:
@@ -230,6 +232,16 @@ class FeedbackGate:
             return self._record(message, "observe")
         if not all(item["status"] == "succeeded" for item in results.values()):
             return self._halt(message)
+        if self.current.get('visual_required'):
+            # Preserve physical status for independent evaluation. A missing,
+            # stale, unconfirmed or wrong-scope visual verdict blocks dispatch.
+            from t4_contract import FLIGHT, VISUAL_SKILLS
+            for item in results.values():
+                scope = 'payload_retention' if item['skill'] in FLIGHT else 'skill_outcome'
+                if (item['skill'] not in VISUAL_SKILLS or
+                        item['evidence'].get('t4_visual') != dict(
+                            command_id=self.current['command_id'], state='succeeded', scope=scope)):
+                    return self._halt(message)
         self.current = None
         self.batch_start = max(item["sim_step"] for item in results.values())
         self.advanced += 1

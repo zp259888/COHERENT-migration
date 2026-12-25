@@ -2,33 +2,41 @@
 
 The legacy video path may have no loaded agent sensors. Its viewer camera,
 annotated frames and unclocked get_obs() buffers are never evidence sources.
-We use a separate USD camera and viewport for each robot. At each request the virtual
-mount follows its *live* rigid link, even when the USD hierarchy has lagged
-or contains scale. Only the new camera is moved. No target pose is read.
+Reuse T4's single USD camera and viewport per robot for all samples and depth.
+The mount follows the robot's own rigid link even when the USD hierarchy has
+lagged or contains scale. No target pose is read.
 """
 import numbers
+import os
 
 import numpy as np
 from scipy.spatial.transform import Rotation
 
 from t4_contract import CAMERA_PREFIX, FRAME_SOURCES, PhysicsAdvanced, CameraUnavailable
+from t4_contract import FRANKA_MOUNTS, FRANKA_AIM
 
 
 # Link, lens centre, optical-axis point and approximate up, in link coordinates
-# (metres). The station camera covers both the unload and final basket even
-# after the arm returns home. The UAV camera looks down from behind the rim.
+# (metres). The hand's X offset looks across the pads, normal to closing Y.
+# The Franka optical axis crosses the tool axis beyond the aperture.
+# Keep the opening in the upper field, leaving central rays free for search.
+# Both manipulation cameras follow their wrist, never the object or the room.
 MOUNTS = {
     'aliengo_0': ('gripperStator', (-.02, .10, .03), (.14, 0., .01), (0., 0., 1.)),
     'quadrotor_0': ('basket', (-.10, 0., .21), (0., 0., .01), (0., 0., 1.)),
-    'franka_0': ('panda_link0', (.14, .26, .65), (.50, .04, .14), (0., 0., 1.)),
+    'franka_0': ('panda_hand', FRANKA_MOUNTS['wrist'], FRANKA_AIM, (1., 0., 0.)),
 }
+# Alternative fixed extrinsics on the original robot link. Select once before
+# the first acquisition. Both choices own the same camera path and viewport.
+WRIST_OFFSET = ('gripperStator', (-.02, .12, .03), (.14, 0., 0.), (0., 0., 1.))
 WIDTH, HEIGHT = 640, 480
+FOCAL, APERTURE = 12., 20.
 MAX_RENDERS = 10
 
 
-def _mount_pose(agent, position, wxyz):
+def _mount_pose(agent, position, wxyz, mount=None):
     """Isaac Camera world convention (+X forward, +Z up), scalar first."""
-    _, eye, centre, up = MOUNTS[agent]
+    _, eye, centre, up = MOUNTS[agent] if mount is None else mount
     forward = np.subtract(centre, eye)
     forward /= np.linalg.norm(forward)
     left = np.cross(up, forward)
@@ -54,9 +62,9 @@ def _new_camera(sim, agent):
         raise ValueError('Merom camera mounts require a metre stage')
     lens = UsdGeom.Camera.Define(sim.stage, path)
     lens.GetClippingRangeAttr().Set(Gf.Vec2f(.01, 100.))
-    lens.GetHorizontalApertureAttr().Set(20.)
-    lens.GetVerticalApertureAttr().Set(15.)
-    lens.GetFocalLengthAttr().Set(12.)
+    lens.GetHorizontalApertureAttr().Set(APERTURE)
+    lens.GetVerticalApertureAttr().Set(APERTURE * HEIGHT / WIDTH)
+    lens.GetFocalLengthAttr().Set(FOCAL)
     return _ViewportCamera(path, lens, Gf, UsdGeom)
 
 
@@ -67,6 +75,7 @@ class _ViewportCamera:
         self.position = lens.AddTranslateOp(geom.XformOp.PrecisionDouble)
         self.orientation = lens.AddOrientOp(geom.XformOp.PrecisionDouble)
         self.window = None
+        self.depth_source = None
 
     def set_world_pose(self, position, orientation):
         self.position.Set(self.gf.Vec3d(*map(float, position)))
@@ -98,6 +107,40 @@ class _ViewportCamera:
         for _ in range(2):
             render('warmup_rgb')
         self.check_binding()
+
+    def enable_depth(self, render):
+        """Use the same viewport, projection and render clock as RGB."""
+        from omni.syntheticdata import sensors
+        import omni.syntheticdata._syntheticdata as sd
+
+        self.check_binding()
+        if self.depth_source:
+            return
+        # Legacy VisionSensor in this checkout calls the second pair. Never
+        # substitute normalized depth, radial range, segmentation or a raycast.
+        for name, getter in (('DistanceToImagePlane', 'get_distance_to_image_plane'),
+                             ('DepthLinear', 'get_depth_linear')):
+            kind = getattr(sd.SensorType, name, None)
+            read = getattr(sensors, getter, None)
+            if kind is not None and callable(read):
+                self.depth_sensor = sensors.create_or_retrieve_sensor(self.api, kind)
+                self.read_depth = read
+                self.depth_source = name
+                for _ in range(2):
+                    render('warmup_depth')
+                self.check_binding()
+                return
+        raise CameraUnavailable('No metric image-plane depth sensor')
+
+    def get_depth(self):
+        self.check_binding()
+        data = np.asarray(self.read_depth(viewport=self.api))
+        if data.shape == (HEIGHT, WIDTH, 1):
+            data = data[:, :, 0]
+        if (data.shape != (HEIGHT, WIDTH) or data.dtype.kind != 'f'
+                or not np.any((data > .01) & (data < 100.))):
+            raise ValueError('Invalid viewport depth')
+        return data.astype(np.float32, copy=True)
 
     def check_binding(self):
         bound = str(self.api.get_active_camera())
@@ -161,16 +204,26 @@ class RobotCamera:
     def __init__(self, og, env, checkpoint=None):
         self.sim = og.sim
         self.agents = {a.name for a in env.agents}
+        self.arm = next((a for a in env.agents if a.name == 'franka_0'), None)
+        self.mounts = dict(MOUNTS)
+        if os.environ.get('COHERENT_T4_MODE') == 'vlm':
+            wrist = os.environ.get('COHERENT_T4_WRIST_MOUNT', 'original')
+            if wrist not in ('original', 'offset'):
+                raise ValueError('COHERENT_T4_WRIST_MOUNT must be original or offset')
+            if wrist == 'offset':
+                self.mounts['aliengo_0'] = WRIST_OFFSET
+            if os.environ.get('COHERENT_T4_FRANKA_MOUNT', 'wrist') != 'wrist':
+                raise ValueError('Invalid Franka camera mount')
         self.cameras = {}
         self.last = {}
         self.diagnostics = {}
         self.checkpoint = checkpoint
         self.stopped = None
 
-    def capture(self, agent):
+    def capture(self, agent, depth=False):
         from t3_observation import Live
 
-        if agent not in self.agents or agent not in MOUNTS:
+        if agent not in self.agents or agent not in self.mounts:
             raise ValueError('No T4 mount for ' + str(agent))
         if self.stopped:
             raise CameraUnavailable(self.stopped)
@@ -206,11 +259,12 @@ class RobotCamera:
 
         try:
             try:
-                link = '/World/{}/{}'.format(agent, MOUNTS[agent][0])
-                log.update(mount_link=link, offset_m=list(MOUNTS[agent][1]),
-                           aim_m=list(MOUNTS[agent][2]))
+                mount = self.mounts[agent]
+                link = '/World/{}/{}'.format(agent, mount[0])
+                log.update(mount_link=link, offset_m=list(mount[1]), aim_m=list(mount[2]))
                 mark('read_mount')
-                position, wxyz = _mount_pose(agent, *Live.pose(link))
+                base, base_q = Live.pose(link)
+                position, wxyz = _mount_pose(agent, base, base_q, mount=mount)
                 trace.update(position_m=position.tolist(), usd_wxyz=_usd_quaternion(wxyz).tolist())
                 create = agent not in self.cameras
                 if create:
@@ -224,8 +278,17 @@ class RobotCamera:
                 if create:
                     mark('initialize_viewport')
                     camera.initialize(render)
+                if depth:
+                    mark('initialize_depth')
+                    camera.enable_depth(render)
+                    trace['depth_source'] = camera.depth_source
                 mark('read_clock')
-                shot = self._read(agent, camera, now, render, mark, trace)
+                shot = self._read(agent, camera, now, render, mark, trace, depth)
+                if depth and agent == 'franka_0':
+                    from t4_hand import hand_readings, check_mount
+                    mark('read_arm_encoders')
+                    shot['geometry'].update(hand_readings(self.arm, base, base_q))
+                    check_mount(shot['geometry'])
             finally:
                 check_clock()
         except Exception as exc:
@@ -245,7 +308,7 @@ class RobotCamera:
         mark('accepted')
         return shot
 
-    def _read(self, agent, camera, now, render, mark, trace):
+    def _read(self, agent, camera, now, render, mark, trace, depth=False):
         initial = camera.get_current_frame()
         floor = max(self.last.get(agent, -1), _frame_id(initial))
         attempt = dict(source=FRAME_SOURCES[0], floor=floor, stamps=[],
@@ -273,6 +336,9 @@ class RobotCamera:
             mark('read_rgb')
             try:
                 rgb = _rgb(dict(rgba=camera.get_rgb(), format='rgb'))
+                if depth:
+                    mark('read_depth')
+                    depth_m = camera.get_depth()
             except (TypeError, ValueError) as exc:
                 error = str(exc)
                 continue
@@ -281,5 +347,13 @@ class RobotCamera:
                 continue
             self.last[agent] = number
             attempt.update(accepted=number, sensor_time=None if timestamp is None else float(timestamp))
-            return dict(rgb=rgb, camera_id=CAMERA_PREFIX + agent, frame_id=number)
+            shot = dict(rgb=rgb, camera_id=CAMERA_PREFIX + agent, frame_id=number)
+            if depth:
+                # Keep local calibration out of the model's RGB request.
+                shot['geometry'] = dict(depth_m=depth_m, source=camera.depth_source,
+                                        camera_id=shot['camera_id'], frame_id=number,
+                                        position_m=list(trace['position_m']),
+                                        usd_wxyz=list(trace['usd_wxyz']),
+                                        focal_px=WIDTH * FOCAL / APERTURE)
+            return shot
         raise CameraUnavailable(error or 'No fresh viewport.frame_number ({} updates)'.format(updates))

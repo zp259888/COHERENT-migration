@@ -1,10 +1,63 @@
 """Execution semantics shared by the existing SkillSet; Python 3.7 compatible."""
+import os
+
 import numpy as np
 from t3_config import POLICY
+from physical_agent_pose import PoseUnavailable
+from t4_touch import FingerContactError, finger_contact_reader as _finger_contact_reader
 
 GRASP, TRAY_LIMITS = POLICY["grasp"], POLICY["basket"]
 
 from execution_runtime import ExecutionPolicy
+
+
+def _lift_segments():
+    # Read once per visual pick, before issuing any motion.
+    raw = os.getenv('COHERENT_T4_LIFT_SEGMENTS', '4')
+    if raw not in ('1', '2', '3', '4', '5', '6', '7', '8'):
+        raise ValueError('COHERENT_T4_LIFT_SEGMENTS must be 1..8')
+    return int(raw)
+
+
+def _lift_waypoint(state, ee):
+    """One fixed-path setpoint per runner tick, advanced by wrist feedback."""
+    goal = state['lift']
+    count = state.get('lift_segments', 1)
+    if count == 1:
+        return goal, True, None
+    dz = .060 / count
+    tolerance = min(.006, dz / 3)
+    segment = state.get('lift_segment', 1)
+    target = goal.copy()
+    target[2] -= (count - segment) * dz
+    # A 30 mm generic arrival threshold exceeds the default 15 mm spacing.
+    # Wait for actual movement, including at the final waypoint. A stalled
+    # wrist consumes the normal runner's progress and command budgets.
+    if segment < count and np.linalg.norm(ee - target) <= tolerance:
+        segment += 1
+        target[2] = goal[2] - (count - segment) * dz
+    state['lift_segment'] = segment
+    return target, segment == count, tolerance
+
+
+def _jaw_poses(agent, fingers):
+    """Read only the named robot links, for the open-jaw alignment check."""
+    from omni.isaac.dynamic_control import _dynamic_control
+    dc = _dynamic_control.acquire_dynamic_control_interface()
+    finger_poses = {}
+    for finger in fingers:
+        body = agent.prim_path+'/'+finger
+        try:
+            body_handle = dc.get_rigid_body(body)
+            if body_handle == _dynamic_control.INVALID_HANDLE:
+                finger_poses[body] = {'valid': False, 'reason': 'rigid_body_unavailable'}
+            else:
+                point = np.asarray(dc.get_rigid_body_pose(body_handle).p, dtype=float)
+                valid_point = point.shape == (3,) and bool(np.isfinite(point).all())
+                finger_poses[body] = {'valid': valid_point, 'position': point.tolist() if valid_point else None}
+        except Exception as error:
+            finger_poses[body] = {'valid': False, 'error': str(error)}
+    return finger_poses
 
 
 def _panda_apple_capture_window(offset, evidence):
@@ -210,6 +263,8 @@ class T1SkillMixin:
         self._waypoint_progress = {}
         self._pick_states = {}
         self._last_grasp_evidence = {}
+        # Keep the wrist-local estimate across standing / walking cache resets.
+        self._visual_load_offsets = {}
 
     def begin_command(self, name):
         self._waypoint_progress = {k: v for k, v in self._waypoint_progress.items() if k[0] != name}
@@ -227,6 +282,7 @@ class T1SkillMixin:
     def end_command(self, name, success):
         state = self._pick_states.get(name)
         if not success and state and state.get('attached'):
+            self._visual_load_offsets.pop(name, None)
             self.agents_dict[name].detach()
         # end_command must hold the CURRENT pose, never a cached pre-move pose.
         # Idle ticks still reuse this newly captured anchor until the next command.
@@ -363,12 +419,16 @@ class T1SkillMixin:
             evidence = _shallow_basket_probe(raytest, pos, path, support, (lower,upper), semantic_inside)
         return pos, sorted(set(bodies)), evidence
 
-    def _supported_place(self, name, positions, orientations, index, arm, support):
+    def _supported_place(self, name, positions, orientations, index, arm, support, visual_place=False):
         agent = self.agents_dict[name]
         memory = self.agents_memory_dict[name]
         state = memory.get('placement')
         if not support or not support.startswith('/World/'):
             return True, False, dict(reason='unknown_placement_support', waypoint_ind=index)
+        if visual_place and (support != '/World/quadrotor_0/basket'
+                             or ((state is None or state['phase'] != 'verify_release')
+                                 and name not in self._visual_load_offsets)):
+            return True, False, dict(reason='missing_visual_tray_reference', waypoint_ind=index)
         if state is None:
             if not agent.attached_prim_list:
                 return True, False, dict(reason='no_object_to_place', waypoint_ind=index)
@@ -410,10 +470,24 @@ class T1SkillMixin:
                     state.update(phase='open', release_site=p.copy())
                 return False, False, info
             state['frames'] = 0
-            ee = np.asarray(agent.get_ee_position_orientation()[0])
+            wrist, attitude = agent.get_ee_position_orientation()
+            ee = np.asarray(wrist)
             goal = state.setdefault('reference', ee.copy()).copy()
             start = state.setdefault('start_z', float(ee[2]))
-            if 'inside_basket' in evidence:
+            if visual_place:
+                from t4_placement import carried_point
+                # Keep the physical support veto independent of XY steering.
+                estimated = carried_point(self._visual_load_offsets[name], ee, attitude)
+                lateral = np.asarray(positions).reshape(-1, 3)[-1, :2] - estimated[:2]
+                distance = float(np.linalg.norm(lateral))
+                if np.linalg.norm(goal-ee) < .018:
+                    goal[:2] = ee[:2]+lateral*min(1., .008/max(distance, 1e-9))
+                    if distance <= .012:
+                        goal[2] -= .004
+                    state['reference'] = goal
+                info.update(reference_m=goal.tolist(), measured_tcp_m=ee.tolist(),
+                            steering='visual_fix_and_shared_waypoint')
+            elif 'inside_basket' in evidence:
                 goal, detail = _basket_reference(state, p, ee, evidence)
                 info.update(detail)
                 ticks = state.get('trajectory_ticks', 0)+1
@@ -453,6 +527,7 @@ class T1SkillMixin:
             done, ok, _ = getattr(self, arm+'_open_gripper')(name)
             if done and ok:
                 agent.detach()
+                self._visual_load_offsets.pop(name, None)
                 state.update(phase='verify_release', frames=0)
             return bool(done and not ok), False, info
         state['frames'] += 1
@@ -471,8 +546,10 @@ class T1SkillMixin:
             raise ValueError('Unknown grasp target: '+str(path))
         # Contacts must be observable before any assistive attachment is created.
         for link in obj.links.values():
-            api = PhysxSchema.PhysxContactReportAPI.Apply(link.prim)
-            api.CreateThresholdAttr().Set(0.0)
+            schema = PhysxSchema.PhysxContactReportAPI
+            api = schema(link.prim) if link.prim.HasAPI(schema) else schema.Apply(link.prim)
+            if api.GetThresholdAttr().Get() != 0.:
+                api.CreateThresholdAttr().Set(0.0)
 
     def _grasp_observation(self, name, path):
         import omnigibson as og
@@ -505,19 +582,7 @@ class T1SkillMixin:
         ee = np.asarray(agent.get_ee_position_orientation()[0], dtype=float)
         if position.shape != (3,) or not np.isfinite(position).all() or not np.isfinite(ee).all():
             raise ValueError('Invalid grasp observation')
-        finger_poses = {}
-        for finger in fingers:
-            body = agent.prim_path+'/'+finger
-            try:
-                body_handle = dc.get_rigid_body(body)
-                if body_handle == _dynamic_control.INVALID_HANDLE:
-                    finger_poses[body] = {'valid': False, 'reason': 'rigid_body_unavailable'}
-                else:
-                    point = np.asarray(dc.get_rigid_body_pose(body_handle).p, dtype=float)
-                    valid_point = point.shape == (3,) and bool(np.isfinite(point).all())
-                    finger_poses[body] = {'valid': valid_point, 'position': point.tolist() if valid_point else None}
-            except Exception as error:
-                finger_poses[body] = {'valid': False, 'error': str(error)}
+        finger_poses = _jaw_poses(agent, fingers)
         fk_position = None
         fk_error = None
         fk_observation_error = None
@@ -544,18 +609,30 @@ class T1SkillMixin:
         from apple_approach import AppleApproach, open_jaw_geometry
 
         agent = self.agents_dict[name]
-        position, wrist, _ = self._grasp_observation(name, path)
-        _, wrist_q = agent.get_ee_position_orientation()
-        evidence = dict(self._last_grasp_evidence[name])
+        visual = state.get('visual_target')
+        if visual:
+            reference = np.asarray(positions[0], dtype=float)
+            wrist, wrist_q = agent.get_ee_position_orientation()
+            evidence = dict(gripper_joint_positions=np.asarray(agent.gripper.get_joint_positions()).tolist())
+        else:
+            reference, wrist, _ = self._grasp_observation(name, path)
+            _, wrist_q = agent.get_ee_position_orientation()
+            evidence = dict(self._last_grasp_evidence[name])
         approach = state.get('approach')
         if approach is None:
             try:
                 offset, geometry = open_jaw_geometry(agent)
+            except PoseUnavailable:
+                raise
             except Exception as error:
                 return True, False, dict(phase='calibrate', reason='finger_geometry_unavailable',
                                          detail=str(error), grasp_evidence=evidence)
+            if visual:
+                state['finger_touch'] = _finger_contact_reader(agent, agent.finger_link_names)
             approach = AppleApproach(positions[0], orientations[0], wrist, wrist_q, offset, geometry)
             state['approach'] = approach
+        if visual and approach.phase == 'descend':
+            evidence['touching_fingers'] = state['finger_touch']()
         base, base_q = agent.get_arm_base_position_orientation()
         agent._ik_solver.get_kinematics_solver().set_robot_base_pose(base, base_q)
         def unfold(goal, orientation):
@@ -568,27 +645,44 @@ class T1SkillMixin:
                         approach.geometry['distal_centres_stator_m'])
                     approach.trace[-1]['joint_plan'] = approach.joint_plan.evidence
                 return approach.joint_plan.step(base, base_q, wrist, wrist_q)
+            except PoseUnavailable:
+                raise
             except (ValueError, KeyError, OSError) as error:
                 return True, False, dict(reason='joint_approach_failed', detail=str(error))
 
-        return approach.tick(position, wrist, wrist_q, evidence,
+        return approach.tick(reference, wrist, wrist_q, evidence,
                              lambda p, q: self._aliengo_arm_move_to_pose(name, p, q), unfold)
 
-    def _t1_pick(self, name, path, positions, orientations, index, kind):
+    def _t1_pick(self, name, path, positions, orientations, index, kind, visual_target=False):
+        try:
+            return self._pick_tick(name, path, positions, orientations, index, kind, visual_target)
+        except FingerContactError as error:
+            state = self._pick_states.get(name, {})
+            return True, False, dict(phase=state.get('phase', 'open'),
+                                     waypoint_ind=state.get('index', index),
+                                     reason='finger_contact_unavailable', detail=str(error))
+
+    def _pick_tick(self, name, path, positions, orientations, index, kind, visual_target):
         state = self._pick_states.get(name)
+        wrist_pick = visual_target and kind in ('aliengo_arm', 'franka')
         if state is None:
             if isinstance(index, bool) or not isinstance(index, (int, np.integer)) or index != 0:
                 return True, False, {'reason': 'invalid_waypoint_index', 'waypoint_ind': index}
             if not path or not isinstance(path, str) or not path.startswith('/World/'):
                 return True, False, {'reason': 'missing_grasp_target', 'waypoint_ind': index}
+            segments = _lift_segments() if wrist_pick else 1
             self._prepare_grasp_target(path)
-            state = {'phase': 'open', 'index': 0, 'attached': False, 'target': path}
+            self._visual_load_offsets.pop(name, None)
+            state = {'phase': 'open', 'index': 0, 'attached': False, 'target': path,
+                     'visual_target': visual_target, 'lift_segments': segments}
             self._pick_states[name] = state
             self.agents_memory_dict[name]['prev_gripper_position'] = None
-        if state['target'] != path:
+        if state['target'] != path or state.get('visual_target', visual_target) != visual_target:
             return True, False, {'reason': 'grasp_target_changed', 'waypoint_ind': state['index']}
         phase = state['phase']
         info = {'phase': phase, 'waypoint_ind': state['index'], 'execution_mode': 'contact_gated_assisted'}
+        if visual_target:
+            info['visual_target_m'] = np.asarray(positions[0]).tolist()
         agent = self.agents_dict[name]
         if 'verified_contact' in state:
             info['verified_contact'] = state['verified_contact']
@@ -605,16 +699,20 @@ class T1SkillMixin:
         if state.get('approach') is not None:
             info['approach_trace'] = state['approach'].trace
             info['approach_geometry'] = state['approach'].geometry
-        if phase == 'approach' and kind == 'aliengo_arm' and path == '/World/apple_agveuv_0':
+        if (phase == 'approach' and kind == 'aliengo_arm'
+                and (visual_target or path == '/World/apple_agveuv_0')):
             from apple_approach import rotation
-            # This translator's single apple goal is the object centre.
-            # Other routes can contain intermediate waypoints or a side grasp.
+            # A single top-down visual fix uses the measured Z1 jaw offset.
+            # Preserve the legacy waypoint branch for non-visual commands.
             if (np.shape(positions) == (1, 3) and np.isfinite(positions).all()
                     and np.shape(orientations) == (1, 4) and np.isfinite(orientations).all()
                     and np.linalg.norm(orientations[0]) > 1e-8
                     and rotation(orientations[0]).apply([1., 0., 0.])[2] < -.95):
                 done, success, detail = self._apple_approach_tick(name, path, positions, orientations, state)
                 info.update(detail)
+                if (wrist_pick and detail.get('phase') == 'descend'
+                        and 'commanded_wrist_m' in detail and not (done and not success)):
+                    info['wrist_command'] = 'descend'
                 if done and success:
                     # Cancel the pending descent target before actuating the jaw.
                     self.hold_agent(name)
@@ -625,24 +723,36 @@ class T1SkillMixin:
                     info['waypoint_ind'] = 1
                     self.agents_memory_dict[name]['prev_gripper_position'] = None
                 return done and not success, False, info
-        if (phase == 'approach' and kind == 'franka' and path == '/World/apple_agveuv_0'
+        if (phase == 'approach' and kind == 'franka' and (visual_target or path == '/World/apple_agveuv_0')
                 and np.shape(positions) == (1, 3) and np.shape(orientations) == (1, 4)
                 and abs(orientations[0][1])**2 + abs(orientations[0][2])**2 > .99
                 and np.isclose(np.linalg.norm(orientations[0]), 1.)):
-            # Read the apple after landing. Approach vertically once over the basket.
-            live, ee, contacts = self._grasp_observation(name, path)
-            goal = live.copy()
             descending = state.get('above_basket', False)
+            if visual_target:
+                reference = np.asarray(positions[0], dtype=float)
+                ee = np.asarray(agent.get_ee_position_orientation()[0], dtype=float)
+                evidence = {}
+                if descending:
+                    fingers = ('panda_leftfinger', 'panda_rightfinger')
+                    if 'finger_touch' not in state:
+                        state['finger_touch'] = _finger_contact_reader(agent, fingers)
+                    evidence['finger_world_poses'] = _jaw_poses(agent, fingers)
+            else:
+                reference, ee, _ = self._grasp_observation(name, path)
+                evidence = self._last_grasp_evidence.get(name, {})
+                info['live_apple_m'] = reference.tolist()
+            goal = reference.copy()
             goal[2] += .009 if descending else .08
             done, ok, detail = self._franka_move_to_pose(name, goal, orientations[0], position_tolerance=.002)
             phase = 'basket_descend' if descending else 'basket_align'
-            offset = ee-live if descending else ee-goal
+            if visual_target and descending:
+                info['wrist_command'] = 'descend'
+            offset = ee-reference if descending else ee-goal
             distance = float(np.linalg.norm(ee-goal))
             trace = state.setdefault('basket_trace', [])
-            evidence = self._last_grasp_evidence.get(name, {})
-            info.update(detail, phase=phase, live_apple_m=live.tolist(), wrist_goal_m=goal.tolist(),
+            info.update(detail, phase=phase, wrist_goal_m=goal.tolist(),
                         tcp_m=ee.tolist(), tcp_minus_goal_m=(ee-goal).tolist(),
-                        tcp_minus_apple_m=(ee-live).tolist(), wrist_error_m=float(np.linalg.norm(ee-goal)),
+                        tcp_minus_apple_m=(ee-reference).tolist(), wrist_error_m=distance,
                         grasp_evidence=evidence, basket_trace=trace)
             if done and not ok:
                 return True, False, info
@@ -681,15 +791,38 @@ class T1SkillMixin:
                 state['phase'] = 'close'
                 self.agents_memory_dict[name]['prev_gripper_position'] = None
             return False, False, info
-        position, ee, contacts = self._grasp_observation(name, path)
-        info['grasp_evidence'] = dict(self._last_grasp_evidence.get(name, {}),
-            target_position=np.asarray(position).tolist(), ee_world_position=np.asarray(ee).tolist(),
-            ee_pose_source=getattr(agent, 'ee_pose_source', 'kinematic_fk_world'),
-            distance_to_ee=float(np.linalg.norm(position-ee)), both_fingers_contact=bool(contacts))
+        if visual_target and phase == 'lift':
+            # Motion and waypoint advancement depend solely on the wrist.
+            ee = np.asarray(agent.get_ee_position_orientation()[0], dtype=float)
+            return self._pick_lift(name, kind, state, info, ee)
+
+        # The controller closes against the RGB-D fix. It must independently
+        # request a grasp using both anonymous touch bits before the simulator
+        # is allowed to run its private wrong-body/empty-grasp interlock.
+        if visual_target and phase in ('close','contact_check'):
+            position = np.asarray(positions[0],dtype=float)
+            ee = np.asarray(agent.get_ee_position_orientation()[0],dtype=float)
+            fingers = (('panda_leftfinger','panda_rightfinger') if kind=='franka'
+                       else tuple(agent.finger_link_names))
+            if 'finger_touch' not in state:
+                state['finger_touch'] = _finger_contact_reader(agent, fingers)
+            touched = state['finger_touch']()
+            contacts = len(fingers)==2 and set(touched)==set(fingers)
+            info['grasp_evidence'] = dict(touching_fingers=touched,
+                gripper_joint_positions=np.asarray(agent.gripper.get_joint_positions()).tolist())
+            if kind=='franka' and phase=='close' and not state.get('closing_started'):
+                info['grasp_evidence']['finger_world_poses'] = _jaw_poses(agent,fingers)
+        else:
+            position, ee, contacts = self._grasp_observation(name, path)
+            info['grasp_evidence'] = dict(self._last_grasp_evidence.get(name, {}),
+                target_position=np.asarray(position).tolist(), ee_world_position=np.asarray(ee).tolist(),
+                ee_pose_source=getattr(agent, 'ee_pose_source', 'kinematic_fk_world'),
+                distance_to_ee=float(np.linalg.norm(position-ee)), both_fingers_contact=bool(contacts))
         if phase == 'close':
             approach = state.get('approach')
             if 'basket_trace' in state and not state.get('closing_started'):
-                if not _panda_apple_capture_window(ee-position, info['grasp_evidence']):
+                estimate = np.asarray(positions[0]) if visual_target else position
+                if not _panda_apple_capture_window(ee-estimate, info['grasp_evidence']):
                     return True, False, dict(info, reason='apple_outside_capture_window_before_close')
                 state['closing_started'] = True
                 state['open_joints'] = np.asarray(agent.gripper.get_joint_positions(), dtype=float).copy()
@@ -697,11 +830,16 @@ class T1SkillMixin:
                                                   open_joints=state['open_joints'].tolist()))
             if approach is not None and not state.get('closing_started'):
                 # A physics step separates the last descent sample and first close.
-                if np.linalg.norm(position - approach.anchor) > .025:
+                reference = np.asarray(positions[0]) if visual_target else position
+                if np.linalg.norm(reference - approach.anchor) > .025:
+                    if visual_target:
+                        return True, False, dict(info, reason='visual_pick_outside_close_window')
                     state.update(phase='approach', index=0)
                     return False, False, dict(info, phase='recheck_before_close', waypoint_ind=0)
                 state['closing_started'] = True
             done, success, _ = getattr(self, prefix+'_close_gripper')(name)
+            if wrist_pick:
+                info['wrist_command'] = 'close'
             # Nearness alone and gripper convergence are NOT grasp evidence.
             if done and not success:
                 return True, False, dict(info, reason='gripper_close_failed')
@@ -721,7 +859,16 @@ class T1SkillMixin:
             info['contact_distance_m'] = gap
             valid = bool(contacts and gap <= (GRASP['aliengo_gap_m'] if approach is not None or getattr(self, 'verifier', None) else .12))
             if 'open_joints' in state:
-                _panda_contact_step(agent, state, info)
+                if visual_target:
+                    # The free-finger drive may react to its own tactile bits,
+                    # never to a target-specific contact label from evaluation.
+                    jaw = dict(grasp_evidence=dict(touching_fingers=touched),
+                               contact_distance_m=float(np.linalg.norm(ee - positions[0])))
+                    _panda_contact_step(agent, state, jaw)
+                    if 'pinch_targets_m' in jaw:
+                        info['pinch_targets_m'] = jaw['pinch_targets_m']
+                else:
+                    _panda_contact_step(agent, state, info)
                 actual = np.asarray(agent.gripper.get_joint_positions(),dtype=float)
                 travel = state['open_joints'] - actual
                 info['finger_travel_m'] = travel.tolist()
@@ -730,6 +877,19 @@ class T1SkillMixin:
                 valid = bool(contacts and gap <= GRASP['panda_gap_m'] and np.sum(travel) >= GRASP['panda_travel_m'])
             else:
                 getattr(self, prefix+'_close_gripper')(name)
+                if wrist_pick:
+                    info['wrist_command'] = 'close'
+            if visual_target and valid:
+                # A private physical denial stops this skill. It cannot trigger
+                # repositioning, change a jaw command or supply a perception fix.
+                physical, _, paired = self._grasp_observation(name, path)
+                private_gap = float(np.linalg.norm(physical-(centre if approach is not None else ee)))
+                limit = GRASP['panda_gap_m' if kind=='franka' else 'aliengo_gap_m']
+                if not paired or not private_gap <= limit:
+                    return True, False, dict(info, reason='empty_grasp_or_missing_contact')
+                position = physical
+                gap = private_gap
+                info['contact_distance_m'] = gap
             state['contact_streak'] = state['contact_streak']+1 if valid else 0
             info.update(contact_verification_frames=state['contact_frames'],
                         contact_success_streak=state['contact_streak'])
@@ -749,8 +909,12 @@ class T1SkillMixin:
                                                contact_distance_m=gap))
                 state['start_object'] = position.copy()
                 state['relative'] = position-ee
-                state['lift'] = ee+np.array([0., 0., 0.06])
-                state['orientation'] = agent.get_ee_position_orientation()[1]
+                wrist, state['orientation'] = agent.get_ee_position_orientation()
+                if visual_target:
+                    from t4_placement import offset_from_fix
+                    self._visual_load_offsets[name] = offset_from_fix(
+                        positions[0], wrist, state['orientation'])
+                state['lift'] = (wrist if visual_target else ee)+np.array([0., 0., 0.06])
                 donor = next((other for other_name, other in self.agents_dict.items()
                               if 'quadrotor' in other_name and path in other.attached_prim_list), None)
                 if donor is not None:
@@ -763,19 +927,9 @@ class T1SkillMixin:
                 return True, False, dict(info, reason='empty_grasp_or_missing_contact')
             return False, False, info
         if phase == 'lift':
-            done, success, liftinfo = getattr(self, '_'+kind+'_move_to_pose')(
-                name, state['lift'], state['orientation'])
-            info.update(liftinfo)
-            if done and not success:
-                return True, False, dict(info, reason='lift_failed')
-            # The generic 30 mm position tolerance can finish a 60 mm lift
-            # before the apple has risen the 35 mm required for verification.
             if 'basket_trace' in state:
                 info['lift_height'] = float(position[2]-state['start_object'][2])
-                done = done and np.linalg.norm(ee-state['lift']) <= .012
-            if done:
-                state['phase'], state['stable'] = 'verify', 0
-            return False, False, info
+            return self._pick_lift(name, kind, state, info, ee)
         if phase == 'verify':
             raised = position[2]-state['start_object'][2] >= GRASP['lift_min_m']
             stable = np.linalg.norm((position-ee)-state['relative']) <= GRASP['relative_drift_m']
@@ -785,3 +939,26 @@ class T1SkillMixin:
             info.update(verification_frames=state['stable'], lift_height=float(position[2]-state['start_object'][2]))
             return state['stable'] >= GRASP['stable_frames'], state['stable'] >= GRASP['stable_frames'], info
         raise ValueError('Unknown pick phase: '+phase)
+
+    def _pick_lift(self, name, kind, state, info, ee):
+        goal, final, tolerance = _lift_waypoint(state, ee)
+        done, success, liftinfo = getattr(self, '_'+kind+'_move_to_pose')(
+            name, goal, state['orientation'])
+        info.update(liftinfo)
+        if done and not success:
+            return True, False, dict(info, reason='lift_failed')
+        if state.get('visual_target') and kind in ('aliengo_arm', 'franka'):
+            info.update(wrist_command='lift', lift_segment=state.get('lift_segment', 1),
+                        lift_segments=state.get('lift_segments', 1))
+            if tolerance is not None:
+                done = done and final and np.linalg.norm(ee - goal) <= tolerance
+        # The generic 30 mm position tolerance can finish a 60 mm lift
+        # before the apple has risen the 35 mm required for verification.
+        if 'basket_trace' in state:
+            done = done and np.linalg.norm(ee-state['lift']) <= .012
+        if done:
+            state['phase'], state['stable'] = 'verify', 0
+            if state.get('visual_target') and kind in ('franka','aliengo_arm'):
+                # End of the issued lift, before any private acceptance test.
+                info['wrist_command'] = 'lift_end'
+        return False, False, info

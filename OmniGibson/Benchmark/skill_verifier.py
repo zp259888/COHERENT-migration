@@ -100,7 +100,9 @@ class Check:
         if self.fn in (PICK, UNLOAD, LOAD, PLACE) and self.operation_at is None:
             result['verification'].update(arrival_steps=used, arrival=(
                 'not_arrived' if result.get('status') in ('failed', 'timeout') else 'unconfirmed'))
-        if not used and not self.started and result.get('status') == 'timeout':
+        if not self.started and ((not used and result.get('status') == 'timeout')
+                                 or result.get('reason') == 'visual_precondition_blocked'
+                                 or result.get('source_observation')):
             result['verification']['arrival'] = 'not_evaluated'
         elif self.fn in MOVES and 'arrival' not in self.log:
             result['verification']['arrival'] = ('not_arrived' if result.get('status') in
@@ -343,7 +345,7 @@ class Check:
         if f in (PICK, UNLOAD, LOAD, PLACE):
             if f in (PICK, UNLOAD):
                 require(not self.live.agents[self.name].attached_prim_list, 'gripper_occupied')
-                target = self.live.apple()
+                target = args['waypoint_pos'][0] if args.get('visual_target') else self.live.apple()
             elif f == LOAD:
                 target = tray['position_m']
             else:

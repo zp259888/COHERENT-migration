@@ -8,6 +8,12 @@ from scipy.spatial.transform import Rotation
 from apple_approach import rotation
 
 
+def _valid_pose(position, orientation):
+    return (position.shape == (3,) and orientation.shape == (4,)
+            and np.isfinite(position).all() and np.isfinite(orientation).all()
+            and abs(np.linalg.norm(orientation)-1.) <= .02)
+
+
 def _xyz(element, key):
     value = np.fromstring(element.get(key), sep=' ')
     if value.shape != (3,) or not np.isfinite(value).all():
@@ -98,15 +104,27 @@ class JointApproach:
         return q
 
     def step(self, base, base_q, wrist, wrist_q):
+        info = dict(joint_plan=self.evidence, joint_waypoint=self.index)
+        base, base_q, wrist, wrist_q = [np.asarray(x, dtype=float)
+                                       for x in (base, base_q, wrist, wrist_q)]
+        if not _valid_pose(base, base_q):
+            return True, False, dict(info, reason='arm_base_pose_unavailable')
+        if not _valid_pose(wrist, wrist_q):
+            return True, False, dict(info, reason='wrist_pose_unavailable')
         q = self.read_joints()
         local, local_rot = self.model.pose(q)
         frame = rotation(base_q)
         fk = base + frame.apply(local)
-        info = dict(joint_plan=self.evidence, joint_waypoint=self.index,
+        info.update(measured_wrist_m=wrist.tolist(), fk_wrist_m=fk.tolist(),
                     current_rad=q.tolist(), fk_error_m=float(np.linalg.norm(fk-wrist)),
                     fk_error_rad=float(((frame*local_rot).inv()*rotation(wrist_q)).magnitude()))
         if (np.linalg.norm(base-self.base) > .005 or (frame.inv()*self.frame).magnitude() > .02):
             return True, False, dict(info, reason='arm_base_moved')
+        # Independent last line of defense for a caller bypassing the DC
+        # reader. The URDF link-length sum bounds even a fully extended arm.
+        if (np.linalg.norm(wrist) <= 1.e-8 and
+                np.linalg.norm(base-wrist) > sum(np.linalg.norm(v) for v in self.model.offsets) + .015):
+            return True, False, dict(info, reason='wrist_pose_unavailable')
         if info['fk_error_m'] > .015 or info['fk_error_rad'] > .10:
             return True, False, dict(info, reason='arm_model_pose_mismatch')
         if np.min((wrist+rotation(wrist_q).apply(self.markers))[:, 2]) < self.floor-.005:

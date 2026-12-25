@@ -96,6 +96,8 @@ from omni.isaac.occupancy_map import _occupancy_map
 
 class HASimulationSystem:
     def __init__(self, task_name, env):
+        if os.environ.get('COHERENT_T4_MODE') == 'vlm':
+            raise ValueError('Visual control requires merom-video-t4-v3/run.sh all, not the ROS world model')
         self.task_name = task_name
         self.env = env
         
